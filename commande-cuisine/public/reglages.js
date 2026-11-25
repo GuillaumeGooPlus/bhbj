@@ -15,6 +15,11 @@
       titre: 'Prévenir la caisse quand c\'est prêt',
       texte: 'Quand la cuisine appuie sur FAIT, la caisse affiche « En route : 5 Frites » avec un petit son.',
     },
+    relance: {
+      titre: 'Relance sonore des demandes en retard',
+      texte: 'Si une demande attend depuis plus longtemps que le délai choisi, la cuisine sonne à nouveau chaque minute jusqu\'au FAIT.',
+      choix: { cle: 'delaiRelance', libelle: 'Délai', valeurs: [5, 10, 15], unite: 'min' },
+    },
   };
 
   const conteneur = document.getElementById('options');
@@ -25,11 +30,21 @@
       .filter((cle) => cle in options)
       .map((cle) => {
         const d = DESCRIPTIONS[cle];
+        const choix = d.choix && options[cle] && d.choix.cle in options
+          ? `<div class="choix-valeur" role="group" aria-label="${App.echapper(d.choix.libelle)}">
+               <span>${App.echapper(d.choix.libelle)} :</span>
+               ${d.choix.valeurs
+                 .map((v) => `<button type="button" data-cle="${d.choix.cle}" data-valeur="${v}"
+                               aria-pressed="${options[d.choix.cle] === v}">${v} ${d.choix.unite}</button>`)
+                 .join('')}
+             </div>`
+          : '';
         return `
           <div class="option">
             <div class="texte">
               <h2 id="titre-${cle}">${App.echapper(d.titre)}</h2>
               <p>${App.echapper(d.texte)}</p>
+              ${choix}
             </div>
             <button type="button" class="interrupteur" role="switch" aria-checked="${options[cle]}"
                     aria-labelledby="titre-${cle}" data-cle="${cle}"></button>
@@ -43,7 +58,8 @@
     if (!b) return;
     b.disabled = true;
     try {
-      await App.api('POST', '/api/options', { cle: b.dataset.cle, valeur: !options[b.dataset.cle] });
+      const valeur = 'valeur' in b.dataset ? Number(b.dataset.valeur) : !options[b.dataset.cle];
+      await App.api('POST', '/api/options', { cle: b.dataset.cle, valeur });
       App.toast('Réglage enregistré', 'succes');
     } catch (e) {
       App.toast(e.message, 'erreur');

@@ -27,6 +27,7 @@ Options que le client active ou désactive lui-même :
 - **Annulation des demandes** (désactivée par défaut) : la caisse peut annuler une demande en attente, en deux appuis (« Annuler » puis « Confirmer ? »). La cuisine reçoit une alerte « ANNULÉ ».
 - **Rétablir un FAIT appuyé par erreur** (désactivé par défaut) : après chaque FAIT, la cuisine voit un bouton « ANNULER » pendant 8 secondes, qui remet la demande dans la liste à sa place.
 - **Prévenir la caisse quand c'est prêt** (désactivé par défaut) : au FAIT, la caisse affiche « En route : 5 Frites » avec un petit son.
+- **Relance sonore des demandes en retard** (désactivée par défaut) : si une demande attend plus que le délai choisi (5, 10 ou 15 minutes), la cuisine sonne à nouveau chaque minute jusqu'au FAIT.
 
 ## Modifier la liste des plats
 

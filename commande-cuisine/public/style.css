@@ -191,6 +191,8 @@ button:focus-visible { outline: 3px solid var(--primaire); outline-offset: 2px; 
   font-weight: 600;
 }
 
+a.btn-secondaire { color: var(--texte); text-decoration: none; }
+
 .btn-secondaire[aria-pressed="true"] { background: var(--primaire); color: #fff; border-color: var(--primaire); }
 
 .aide-organiser {
@@ -362,6 +364,21 @@ button:focus-visible { outline: 3px solid var(--primaire); outline-offset: 2px; 
 .interrupteur[aria-checked="true"] { background: var(--succes); }
 
 .interrupteur[aria-checked="true"]::after { transform: translateX(32px); }
+
+.choix-valeur { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+
+.choix-valeur span { font-weight: 600; }
+
+.choix-valeur button {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: var(--fond);
+  border: 1px solid var(--bord);
+  font-weight: 700;
+}
+
+.choix-valeur button[aria-pressed="true"] { background: var(--primaire); border-color: var(--primaire); color: #fff; }
 
 .lien-reglages { color: var(--texte-doux); font-weight: 600; }
 

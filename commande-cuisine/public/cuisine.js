@@ -38,6 +38,7 @@
 
   const alerteNouvelle = () => bip([880, 1175]);
   const alerteUrgente = () => bip([1320, 1320, 1320, 1320], 0.14);
+  const alerteRelance = () => bip([988, 784, 988, 784], 0.2);
 
   function flash() {
     document.body.classList.remove('flash');
@@ -75,8 +76,21 @@
       .join('');
   }
 
+  // Relance sonore (option) : une fois par minute tant qu'une demande dépasse le délai.
+  let derniereRelance = 0;
+  function verifierRelance() {
+    if (!options.relance || Date.now() - derniereRelance < 60000) return;
+    const limite = (options.delaiRelance || 10) * 60000;
+    if (demandes.some((d) => App.maintenant() - d.creeeA >= limite)) {
+      derniereRelance = Date.now();
+      alerteRelance();
+      flash();
+    }
+  }
+
   // Mise à jour des chronomètres sans reconstruire la liste (aucun appui perdu).
   setInterval(() => {
+    verifierRelance();
     for (const carte of el.liste.querySelectorAll('.carte')) {
       const depuis = Number(carte.dataset.depuis);
       carte.querySelector('.temps').textContent = App.duree(App.maintenant() - depuis);

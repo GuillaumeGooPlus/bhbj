@@ -23,12 +23,19 @@ const NB_FAITES_CONSERVEES = 30; // demandes terminées gardées en mémoire
 const QTE_MAX = 99;
 const HEARTBEAT_MS = 15000;
 
-// Options que le client peut activer ou désactiver dans l'écran Réglages.
+// Options réglables dans l'écran Réglages : interrupteurs (oui/non) ou choix parmi des valeurs.
 const OPTIONS = {
   annulation: { defaut: false },
   retablir: { defaut: false },
   alerteCaisse: { defaut: false },
+  relance: { defaut: false },
+  delaiRelance: { defaut: 10, valeurs: [5, 10, 15] }, // minutes
 };
+
+function valeurOptionValide(cle, valeur) {
+  const def = OPTIONS[cle];
+  return def.valeurs ? def.valeurs.includes(valeur) : typeof valeur === 'boolean';
+}
 
 const DELAI_RETABLIR_MS = 60000; // une demande validée peut être rétablie pendant 1 minute
 
@@ -80,7 +87,8 @@ function chargerEtat() {
   // Options : valeurs enregistrées, sinon valeur par défaut.
   const options = {};
   for (const [cle, def] of Object.entries(OPTIONS)) {
-    options[cle] = typeof (etat.options || {})[cle] === 'boolean' ? etat.options[cle] : def.defaut;
+    const enregistree = (etat.options || {})[cle];
+    options[cle] = valeurOptionValide(cle, enregistree) ? enregistree : def.defaut;
   }
   etat.options = options;
   return etat;
@@ -237,7 +245,7 @@ function annulerDemande(id) {
 
 function changerOption(cle, valeur) {
   if (!Object.hasOwn(OPTIONS, cle)) throw new ErreurClient('Option inconnue.');
-  if (typeof valeur !== 'boolean') throw new ErreurClient('Valeur invalide.');
+  if (!valeurOptionValide(cle, valeur)) throw new ErreurClient('Valeur invalide.');
   return modifier(() => {
     etat.options[cle] = valeur;
     return etat.options;
