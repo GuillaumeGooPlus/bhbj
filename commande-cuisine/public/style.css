@@ -2,11 +2,15 @@
 :root {
   --fond: #f3f4f6;
   --surface: #ffffff;
-  --texte: #111827;
+  --texte: #111111;
   --texte-doux: #4b5563;
   --bord: #d1d5db;
-  --primaire: #1d4ed8;
+  /* Couleurs du logo O'Crousti Poulet : noir, blanc, jaune */
+  --primaire: #000000;
   --primaire-texte: #ffffff;
+  --marque: #ffec01;
+  --marque-texte: #000000;
+  --marque-clair: #fff8b3;
   --succes: #15803d;
   --urgent: #dc2626;
   --urgent-fond: #fee2e2;
@@ -54,7 +58,19 @@ button:focus-visible { outline: 3px solid var(--primaire); outline-offset: 2px; 
   border-bottom: 1px solid var(--bord);
 }
 
-.topbar h1 { font-size: 1.3rem; margin: 0; margin-right: auto; }
+.topbar {
+  background: #000;
+  color: #fff;
+  border-bottom-color: #000;
+}
+
+.topbar h1 { font-size: 1.3rem; margin: 0; margin-right: auto; color: var(--marque); }
+
+.topbar .logo { width: 44px; height: 44px; flex: none; }
+
+.topbar .btn-secondaire { background: #fff; color: #000; border-color: #fff; }
+
+.topbar .btn-secondaire[aria-pressed="true"] { background: var(--marque); color: #000; border-color: var(--marque); }
 
 .statut {
   font-size: 0.9rem;
@@ -116,15 +132,21 @@ button:focus-visible { outline: 3px solid var(--primaire); outline-offset: 2px; 
   justify-content: center;
   min-height: 160px;
   border-radius: var(--rayon);
-  background: var(--primaire);
-  color: var(--primaire-texte);
+  background: var(--marque);
+  color: var(--marque-texte);
   font-size: 2rem;
   font-weight: 700;
   text-decoration: none;
   box-shadow: var(--ombre);
 }
 
-.accueil-choix a.cuisine { background: #111827; }
+.accueil-choix a.cuisine { background: #fff; color: #000; }
+
+body.page-accueil { background: #000; color: #fff; }
+
+.accueil .logo { width: min(220px, 50vw); height: auto; }
+
+.page-accueil .lien-reglages { color: #bdbdbd; }
 
 /* ---------- Caisse ---------- */
 .caisse {
@@ -162,7 +184,7 @@ button:focus-visible { outline: 3px solid var(--primaire); outline-offset: 2px; 
 
 .plat:active { transform: scale(0.97); }
 
-.plat.choisi { border-color: var(--primaire); background: #eff6ff; }
+.plat.choisi { border-color: #000; background: var(--marque-clair); box-shadow: 0 0 0 1px #000; }
 
 .plat.epuise {
   flex-direction: column;
@@ -223,8 +245,8 @@ a.btn-secondaire { color: var(--texte); text-decoration: none; }
   margin: 0 0 12px;
   padding: 10px 14px;
   border-radius: 10px;
-  background: #eff6ff;
-  color: var(--primaire);
+  background: var(--marque-clair);
+  color: #000;
   font-weight: 600;
 }
 
@@ -246,8 +268,8 @@ a.btn-secondaire { color: var(--texte); text-decoration: none; }
   margin: 0;
   padding: 14px;
   border-radius: 10px;
-  background: #eff6ff;
-  color: var(--primaire);
+  background: var(--marque-clair);
+  color: #000;
   font-size: 1.6rem;
   font-weight: 800;
   text-align: center;
@@ -299,13 +321,14 @@ a.btn-secondaire { color: var(--texte); text-decoration: none; }
 .btn-envoyer {
   padding: 20px;
   border-radius: var(--rayon);
-  background: var(--succes);
-  color: #fff;
+  background: var(--marque);
+  color: var(--marque-texte);
+  border: 2px solid #000;
   font-size: 1.5rem;
   font-weight: 800;
 }
 
-.btn-envoyer.urgent { background: var(--urgent); }
+.btn-envoyer.urgent { background: var(--urgent); color: #fff; border-color: var(--urgent); }
 
 .attente { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 
@@ -658,7 +681,7 @@ a.btn-secondaire { color: var(--texte); text-decoration: none; }
   background: var(--primaire);
 }
 
-.colonne.active .barre-v { background: #1e3a8a; }
+.colonne.active .barre-v { background: var(--marque); box-shadow: 0 0 0 1px #000; }
 
 .etiquette-heure {
   margin-bottom: -1.6em;
@@ -695,11 +718,11 @@ a.btn-secondaire { color: var(--texte); text-decoration: none; }
 
 /* ---------- Cuisine (thème sombre : lisible de loin, moins de reflets) ---------- */
 body.page-cuisine {
-  --fond: #0b0f17;
-  --surface: #161d2b;
-  --texte: #f9fafb;
+  --fond: #0a0a0a;
+  --surface: #1c1c1c;
+  --texte: #ffffff;
   --texte-doux: #9ca3af;
-  --bord: #2b3446;
+  --bord: #3a3a3a;
   --urgent-fond: #3b0d0d;
   overflow: hidden;
 }
@@ -720,7 +743,7 @@ body.page-cuisine {
   padding: 14px 16px;
   border-radius: var(--rayon);
   background: var(--surface);
-  border-left: 10px solid #3b82f6;
+  border-left: 10px solid #6b6b6b;
 }
 
 .carte.age-1 { border-left-color: var(--alerte); }
@@ -753,7 +776,7 @@ body.page-cuisine {
 
 .carte .quoi { margin: 0; font-size: 2.6rem; font-weight: 800; line-height: 1.1; }
 
-.carte .quoi .q { color: #60a5fa; font-weight: 900; margin-right: 0.3ch; }
+.carte .quoi .q { color: var(--marque); font-weight: 900; margin-right: 0.3ch; }
 
 .btn-fait {
   min-width: 150px;
@@ -876,8 +899,8 @@ body.page-cuisine {
 .overlay > button {
   padding: 40px 48px;
   border-radius: 20px;
-  background: var(--succes);
-  color: #fff;
+  background: var(--marque);
+  color: var(--marque-texte);
   font-size: 2rem;
   font-weight: 800;
   line-height: 1.3;
