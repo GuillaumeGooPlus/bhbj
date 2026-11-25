@@ -26,7 +26,10 @@ const HEARTBEAT_MS = 15000;
 // Options que le client peut activer ou désactiver dans l'écran Réglages.
 const OPTIONS = {
   annulation: { defaut: false },
+  retablir: { defaut: false },
 };
+
+const DELAI_RETABLIR_MS = 60000; // une demande validée peut être rétablie pendant 1 minute
 
 /* ---------- Outils ---------- */
 
@@ -201,6 +204,21 @@ function changerUrgence(id, urgent) {
   });
 }
 
+// Remet en attente une demande validée par erreur : elle retrouve sa place (même heure de création).
+function retablirDemande(id) {
+  if (!etat.options.retablir) throw new ErreurClient("Le rétablissement n'est pas activé dans les réglages.", 403);
+  const demande = etat.faites.find((d) => d.id === id);
+  if (!demande || Date.now() - demande.faiteA > DELAI_RETABLIR_MS) {
+    throw new ErreurClient('Trop tard pour rétablir cette demande.', 404);
+  }
+  return modifier(() => {
+    etat.faites = etat.faites.filter((d) => d !== demande);
+    delete demande.faiteA;
+    etat.demandes.push(demande);
+    return demande;
+  });
+}
+
 function annulerDemande(id) {
   if (!etat.options.annulation) throw new ErreurClient("L'annulation n'est pas activée dans les réglages.", 403);
   const demande = trouverEnAttente(id);
@@ -339,6 +357,9 @@ async function router(req, res) {
     const corps = await lireCorps(req);
     return envoyerJson(res, 200, changerUrgence(m[1], corps.urgent));
   }
+
+  m = chemin.match(/^\/api\/demandes\/([\w-]+)\/retablir$/);
+  if (req.method === 'POST' && m) return envoyerJson(res, 200, retablirDemande(m[1]));
 
   m = chemin.match(/^\/api\/demandes\/([\w-]+)\/annuler$/);
   if (req.method === 'POST' && m) return envoyerJson(res, 200, annulerDemande(m[1]));

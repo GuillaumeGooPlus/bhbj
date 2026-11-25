@@ -7,6 +7,10 @@
       titre: 'Annulation des demandes',
       texte: 'La caisse peut annuler une demande en attente (deux appuis : « Annuler » puis « Confirmer ? »). La cuisine est prévenue par une alerte.',
     },
+    retablir: {
+      titre: 'Rétablir un FAIT appuyé par erreur',
+      texte: 'Après chaque FAIT, la cuisine voit un bouton « ANNULER » pendant 8 secondes pour remettre la demande dans la liste, à sa place.',
+    },
   };
 
   const conteneur = document.getElementById('options');

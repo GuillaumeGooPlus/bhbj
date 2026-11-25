@@ -25,6 +25,7 @@ Petite application locale : la caisse envoie une demande (un plat et une quantit
 **Réglages** (`/reglages`)
 Options que le client active ou désactive lui-même :
 - **Annulation des demandes** (désactivée par défaut) : la caisse peut annuler une demande en attente, en deux appuis (« Annuler » puis « Confirmer ? »). La cuisine reçoit une alerte « ANNULÉ ».
+- **Rétablir un FAIT appuyé par erreur** (désactivé par défaut) : après chaque FAIT, la cuisine voit un bouton « ANNULER » pendant 8 secondes, qui remet la demande dans la liste à sa place.
 
 ## Modifier la liste des plats
 

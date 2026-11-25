@@ -4,6 +4,7 @@
   // Délais au-delà desquels une demande passe à l'orange puis au rouge.
   const MINUTES_ORANGE = 5;
   const MINUTES_ROUGE = 10;
+  const SECONDES_RETABLIR = 8; // durée d'affichage du bandeau « Annuler » après un FAIT
 
   const el = {
     liste: document.getElementById('liste'),
@@ -11,10 +12,18 @@
     compteur: document.getElementById('compteur'),
     statut: document.getElementById('statut'),
     demarrer: document.getElementById('demarrer'),
+    bandeau: document.getElementById('bandeau-retablir'),
+    bandeauTexte: document.getElementById('bandeau-texte'),
+    retablir: document.getElementById('btn-retablir'),
   };
 
+  let options = {};
+  let derniereFaite = null;
+  let minuteurBandeau;
+
   let demandes = [];
-  let connues = null; // id → urgent, pour repérer les nouveautés
+  let connues = null; // id → urgent, pour repérer les demandes passées en urgent
+  const vues = new Set(); // toutes les demandes déjà affichées (une demande rétablie ne resonne pas)
   let audio = null;
 
   /* ---------- Son ---------- */
@@ -56,6 +65,8 @@
     void document.body.offsetWidth; // relance l'animation
     document.body.classList.add('flash');
   }
+
+  document.body.addEventListener('animationend', () => document.body.classList.remove('flash'));
 
   /* ---------- Affichage ---------- */
 
@@ -102,7 +113,8 @@
     b.disabled = true;
     b.textContent = '…';
     try {
-      await App.api('POST', `/api/demandes/${b.dataset.fait}/fait`);
+      const faite = await App.api('POST', `/api/demandes/${b.dataset.fait}/fait`);
+      if (options.retablir) montrerBandeau(faite);
     } catch (e) {
       App.toast(e.message, 'erreur');
       b.disabled = false;
@@ -110,13 +122,44 @@
     }
   });
 
+  /* ---------- Rétablir un FAIT appuyé par erreur ---------- */
+
+  function cacherBandeau() {
+    el.bandeau.hidden = true;
+    derniereFaite = null;
+  }
+
+  function montrerBandeau(d) {
+    derniereFaite = d;
+    el.bandeauTexte.textContent = `Validé : ${d.qte} ${d.nom}`;
+    el.retablir.disabled = false;
+    el.bandeau.hidden = false;
+    clearTimeout(minuteurBandeau);
+    minuteurBandeau = setTimeout(cacherBandeau, SECONDES_RETABLIR * 1000);
+  }
+
+  el.retablir.addEventListener('click', async () => {
+    if (!derniereFaite) return;
+    el.retablir.disabled = true;
+    try {
+      await App.api('POST', `/api/demandes/${derniereFaite.id}/retablir`);
+      App.toast('Demande remise dans la liste', 'succes');
+    } catch (e) {
+      App.toast(e.message, 'erreur');
+    }
+    clearTimeout(minuteurBandeau);
+    cacherBandeau();
+  });
+
   /* ---------- Temps réel ---------- */
 
   App.connecter((etat) => {
     demandes = etat.demandes;
+    options = etat.options || {};
+    if (!options.retablir) cacherBandeau();
 
     if (connues) {
-      const nouvelles = demandes.filter((d) => !connues.has(d.id));
+      const nouvelles = demandes.filter((d) => !vues.has(d.id));
       const devenuesUrgentes = demandes.filter((d) => d.urgent && connues.get(d.id) === false);
       if (nouvelles.some((d) => d.urgent) || devenuesUrgentes.length) {
         alerteUrgente();
@@ -127,6 +170,7 @@
       }
     }
     connues = new Map(demandes.map((d) => [d.id, d.urgent]));
+    for (const d of demandes) vues.add(d.id);
 
     afficher();
   }, el.statut, {
