@@ -23,7 +23,8 @@
   let minuteurBandeau;
 
   let demandes = [];
-  let connues = null; // id → urgent, pour repérer les demandes passées en urgent
+  let connues = null; // id → { urgent, qte }, pour repérer les changements
+  let aMettreEnValeur = new Set(); // demandes dont la quantité vient d'augmenter
   const vues = new Set(); // toutes les demandes déjà affichées (une demande rétablie ne resonne pas)
 
   /* ---------- Son ---------- */
@@ -64,7 +65,7 @@
     el.liste.innerHTML = demandes
       .map(
         (d) => `
-        <li class="carte ${d.urgent ? 'urgent' : ''} ${classeAge(d.creeeA)}" data-id="${d.id}" data-depuis="${d.creeeA}">
+        <li class="carte ${d.urgent ? 'urgent' : ''} ${classeAge(d.creeeA)} ${aMettreEnValeur.has(d.id) ? 'augmentee' : ''}" data-id="${d.id}" data-depuis="${d.creeeA}">
           <div class="info">
             <span class="num">n°${d.numero}</span>
             ${d.urgent ? '<span class="badge-urgent">URGENT</span>' : ''}
@@ -194,16 +195,18 @@
 
     if (connues) {
       const nouvelles = demandes.filter((d) => !vues.has(d.id));
-      const devenuesUrgentes = demandes.filter((d) => d.urgent && connues.get(d.id) === false);
+      const devenuesUrgentes = demandes.filter((d) => d.urgent && connues.has(d.id) && !connues.get(d.id).urgent);
+      const augmentees = demandes.filter((d) => connues.has(d.id) && d.qte > connues.get(d.id).qte);
+      aMettreEnValeur = new Set(augmentees.map((d) => d.id));
       if (nouvelles.some((d) => d.urgent) || devenuesUrgentes.length) {
         alerteUrgente();
         flash();
-      } else if (nouvelles.length) {
+      } else if (nouvelles.length || augmentees.length) {
         alerteNouvelle();
         flash();
       }
     }
-    connues = new Map(demandes.map((d) => [d.id, d.urgent]));
+    connues = new Map(demandes.map((d) => [d.id, { urgent: d.urgent, qte: d.qte }]));
     for (const d of demandes) vues.add(d.id);
 
     afficher();

@@ -24,6 +24,10 @@
       titre: 'Signaler les plats en rupture',
       texte: 'La cuisine dispose d\'un bouton « Ruptures » pour marquer un plat épuisé. Il est alors grisé sur la caisse. Les ruptures s\'effacent chaque jour.',
     },
+    regroupement: {
+      titre: 'Regrouper les demandes identiques',
+      texte: 'Si le même plat attend déjà en cuisine, la nouvelle quantité s\'y ajoute (ex. : 3 Frites + 5 Frites = 8 Frites), à la place de la plus ancienne. La cuisine est alertée du changement.',
+    },
   };
 
   const conteneur = document.getElementById('options');

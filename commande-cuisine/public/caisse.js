@@ -159,7 +159,12 @@
         qte: demande.qte,
         urgent: demande.urgent,
       });
-      App.toast(`Envoyé : ${creee.qte} ${creee.nom}${creee.urgent ? ' (URGENT)' : ''}`, 'succes');
+      App.toast(
+        creee.regroupee
+          ? `Ajouté : ${creee.ajout} ${creee.nom} (total en attente : ${creee.qte})`
+          : `Envoyé : ${creee.qte} ${creee.nom}${creee.urgent ? ' (URGENT)' : ''}`,
+        'succes'
+      );
       demande = nouvelleDemande();
     } catch (e) {
       App.toast(e.message, 'erreur');

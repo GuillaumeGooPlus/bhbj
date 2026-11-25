@@ -23,6 +23,7 @@ const PLATS_FILE = path.join(__dirname, 'plats.json');
 
 const NB_FAITES_CONSERVEES = 30; // demandes terminées gardées en mémoire
 const QTE_MAX = 99;
+const QTE_MAX_REGROUPEE = 999;
 const HEARTBEAT_MS = 15000;
 
 // Options réglables dans l'écran Réglages : interrupteurs (oui/non) ou choix parmi des valeurs.
@@ -32,6 +33,7 @@ const OPTIONS = {
   alerteCaisse: { defaut: false },
   relance: { defaut: false },
   ruptures: { defaut: false },
+  regroupement: { defaut: false },
   delaiRelance: { defaut: 10, valeurs: [5, 10, 15] }, // minutes
 };
 
@@ -175,8 +177,25 @@ function creerDemande(corps) {
   const idClient = typeof corps.idClient === 'string' ? corps.idClient.slice(0, 64) : '';
   if (idClient) {
     // Même demande renvoyée (wifi coupé pendant l'envoi) : on ne la crée pas deux fois.
-    const existante = [...etat.demandes, ...etat.faites].find((d) => d.idClient === idClient);
+    const existante = [...etat.demandes, ...etat.faites].find(
+      (d) => d.idClient === idClient || (d.idsClients || []).includes(idClient)
+    );
     if (existante) return existante;
+  }
+
+  // Regroupement (option) : ajout à la demande du même plat déjà en attente, qui garde sa place.
+  const enAttente = etat.options.regroupement && etat.demandes.find((d) => d.platId === plat.id);
+  if (enAttente) {
+    return modifier(() => {
+      enAttente.qte = Math.min(QTE_MAX_REGROUPEE, enAttente.qte + qte);
+      enAttente.nom = plat.nom;
+      if (idClient) enAttente.idsClients = [...(enAttente.idsClients || []), idClient].slice(-50);
+      if (corps.urgent === true && !enAttente.urgent) {
+        enAttente.urgent = true;
+        enAttente.urgentAt = Date.now();
+      }
+      return { ...enAttente, regroupee: true, ajout: qte };
+    });
   }
 
   return modifier(() => {
