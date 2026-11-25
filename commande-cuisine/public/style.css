@@ -163,6 +163,29 @@ button:focus-visible { outline: 3px solid var(--primaire); outline-offset: 2px; 
 
 .plat.choisi { border-color: var(--primaire); background: #eff6ff; }
 
+.plat.epuise {
+  flex-direction: column;
+  gap: 6px;
+  background: var(--fond);
+  border-style: dashed;
+  color: var(--texte-doux);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.plat.epuise:active { transform: none; }
+
+.plat.epuise .nom-plat { text-decoration: line-through; }
+
+.mention-epuise {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--urgent);
+  color: #fff;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
 .organiser .plat { border-style: dashed; padding-bottom: 56px; cursor: default; }
 
 .plat .fleches {
@@ -462,6 +485,69 @@ body.page-cuisine {
 
 .vide-cuisine { margin-top: 20vh; text-align: center; font-size: 1.8rem; color: var(--texte-doux); }
 
+.btn-ruptures {
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 2px solid var(--bord);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.btn-ruptures.actif { border-color: var(--urgent); color: #fca5a5; }
+
+.feuille {
+  width: min(720px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--texte);
+}
+
+.feuille header { display: flex; align-items: center; gap: 12px; }
+
+.feuille h2 { margin: 0; margin-right: auto; font-size: 1.6rem; }
+
+.feuille p { color: var(--texte-doux); font-size: 1.05rem; }
+
+.btn-fermer {
+  min-height: 56px;
+  padding: 0 22px;
+  border-radius: 12px;
+  background: var(--primaire);
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.liste-ruptures { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+
+.rupture {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 96px;
+  padding: 14px;
+  border-radius: var(--rayon);
+  background: #14532d;
+  border: 2px solid #22c55e;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.rupture strong { font-size: 1rem; color: #86efac; }
+
+.rupture.epuise { background: var(--urgent-fond); border-color: var(--urgent); }
+
+.rupture.epuise span { text-decoration: line-through; }
+
+.rupture:active { transform: scale(0.98); }
+
+.rupture.epuise strong { color: #fca5a5; }
+
 .bandeau-retablir {
   position: fixed;
   left: 50%;
@@ -504,7 +590,7 @@ body.page-cuisine {
   z-index: 100;
 }
 
-.overlay button {
+.overlay > button {
   padding: 40px 48px;
   border-radius: 20px;
   background: var(--succes);

@@ -42,15 +42,16 @@
     el.grille.innerHTML = plats
       .map((p, i) => {
         const choisi = !modeOrganiser && p.id === demande.platId;
+        const epuise = !modeOrganiser && p.epuise;
         const fleches = modeOrganiser
           ? `<span class="fleches">
                <button type="button" data-deplacer="-1" data-index="${i}" aria-label="Avancer ${App.echapper(p.nom)}" ${i === 0 ? 'disabled' : ''}>◀</button>
                <button type="button" data-deplacer="1" data-index="${i}" aria-label="Reculer ${App.echapper(p.nom)}" ${i === plats.length - 1 ? 'disabled' : ''}>▶</button>
              </span>`
           : '';
-        return `<div class="plat ${choisi ? 'choisi' : ''}" data-plat="${p.id}"
-                     ${modeOrganiser ? '' : `role="button" tabindex="0" aria-pressed="${choisi}"`}>
-                  ${App.echapper(p.nom)}${fleches}
+        return `<div class="plat ${choisi ? 'choisi' : ''} ${epuise ? 'epuise' : ''}" data-plat="${p.id}"
+                     ${modeOrganiser ? '' : `role="button" tabindex="${epuise ? -1 : 0}" aria-pressed="${choisi}" aria-disabled="${epuise}"`}>
+                  <span class="nom-plat">${App.echapper(p.nom)}</span>${epuise ? '<span class="mention-epuise">Épuisé</span>' : ''}${fleches}
                 </div>`;
       })
       .join('');
@@ -69,6 +70,8 @@
   }
 
   function choisir(platId) {
+    const plat = plats.find((p) => p.id === platId);
+    if (!plat || plat.epuise) return App.toast(`${plat ? plat.nom : 'Ce plat'} est épuisé`, 'erreur');
     // Toucher à nouveau le même plat ajoute 1 ; un autre plat repart à 1.
     if (demande.platId === platId) demande.qte = Math.min(QTE_MAX, demande.qte + 1);
     else {
@@ -247,6 +250,11 @@
     demandes = etat.demandes;
     options = etat.options || {};
     if (demande.platId && !platChoisi()) demande.platId = null; // plat retiré de la carte
+    if (platChoisi() && platChoisi().epuise) {
+      App.toast(`${platChoisi().nom} vient d'être signalé épuisé`, 'erreur');
+      demande.platId = null;
+      demande.qte = 1;
+    }
     afficherGrille();
     afficherDemande();
     afficherAttente();

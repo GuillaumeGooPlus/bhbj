@@ -29,6 +29,7 @@ const OPTIONS = {
   retablir: { defaut: false },
   alerteCaisse: { defaut: false },
   relance: { defaut: false },
+  ruptures: { defaut: false },
   delaiRelance: { defaut: 10, valeurs: [5, 10, 15] }, // minutes
 };
 
@@ -69,7 +70,7 @@ function chargerPlatsConfig() {
 }
 
 function chargerEtat() {
-  let etat = { plats: [], demandes: [], faites: [], prochainNumero: 1, jour: aujourdhui() };
+  let etat = { plats: [], demandes: [], faites: [], epuises: [], prochainNumero: 1, jour: aujourdhui() };
   try {
     etat = Object.assign(etat, JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')));
   } catch (e) {
@@ -95,6 +96,7 @@ function chargerEtat() {
 }
 
 let etat = chargerEtat();
+etat.epuises = (etat.epuises || []).filter((id) => etat.plats.some((p) => p.id === id));
 
 function sauvegarder() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -112,9 +114,23 @@ function trierDemandes(liste) {
   });
 }
 
+// Chaque nouveau jour : numérotation repartant à 1 et ruptures effacées.
+function nouveauJourSiBesoin() {
+  if (etat.jour === aujourdhui()) return;
+  etat.jour = aujourdhui();
+  etat.prochainNumero = 1;
+  etat.epuises = [];
+  sauvegarder();
+}
+
+function estEpuise(platId) {
+  return etat.options.ruptures && etat.epuises.includes(platId);
+}
+
 function etatPublic() {
+  nouveauJourSiBesoin();
   return {
-    plats: etat.plats,
+    plats: etat.plats.map((p) => ({ ...p, epuise: estEpuise(p.id) })),
     demandes: trierDemandes(etat.demandes),
     faites: etat.faites.slice(0, 10),
     options: etat.options,
@@ -155,6 +171,7 @@ function creerDemande(corps) {
   const plat = etat.plats.find((p) => p.id === corps.platId);
   const qte = Number(corps.qte);
   if (!plat) throw new ErreurClient('Plat inconnu.');
+  if (estEpuise(plat.id)) throw new ErreurClient(`${plat.nom} est épuisé.`, 409);
   if (!Number.isInteger(qte) || qte < 1 || qte > QTE_MAX) throw new ErreurClient('Quantité invalide.');
 
   const idClient = typeof corps.idClient === 'string' ? corps.idClient.slice(0, 64) : '';
@@ -165,10 +182,7 @@ function creerDemande(corps) {
   }
 
   return modifier(() => {
-    if (etat.jour !== aujourdhui()) {
-      etat.jour = aujourdhui();
-      etat.prochainNumero = 1;
-    }
+    nouveauJourSiBesoin();
     const maintenant = Date.now();
     const urgent = corps.urgent === true;
     const demande = {
@@ -249,6 +263,16 @@ function changerOption(cle, valeur) {
   return modifier(() => {
     etat.options[cle] = valeur;
     return etat.options;
+  });
+}
+
+function changerRupture(platId, epuise) {
+  if (!etat.options.ruptures) throw new ErreurClient("Les ruptures ne sont pas activées dans les réglages.", 403);
+  if (!etat.plats.some((p) => p.id === platId)) throw new ErreurClient('Plat inconnu.', 404);
+  return modifier(() => {
+    etat.epuises = etat.epuises.filter((id) => id !== platId);
+    if (epuise === true) etat.epuises.push(platId);
+    return { platId, epuise: epuise === true };
   });
 }
 
@@ -380,6 +404,12 @@ async function router(req, res) {
   if (req.method === 'POST' && chemin === '/api/options') {
     const corps = await lireCorps(req);
     return envoyerJson(res, 200, changerOption(corps.cle, corps.valeur));
+  }
+
+  m = chemin.match(/^\/api\/plats\/([\w-]+)\/rupture$/);
+  if (req.method === 'POST' && m) {
+    const corps = await lireCorps(req);
+    return envoyerJson(res, 200, changerRupture(m[1], corps.epuise));
   }
 
   if (req.method === 'POST' && chemin === '/api/plats/ordre') {

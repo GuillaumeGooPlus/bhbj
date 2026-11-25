@@ -18,6 +18,7 @@
   };
 
   let options = {};
+  let plats = [];
   let derniereFaite = null;
   let minuteurBandeau;
 
@@ -144,11 +145,51 @@
     cacherBandeau();
   });
 
+  /* ---------- Ruptures (option) ---------- */
+
+  const btnRuptures = document.getElementById('btn-ruptures');
+  const panneauRuptures = document.getElementById('panneau-ruptures');
+  const listeRuptures = document.getElementById('liste-ruptures');
+
+  function afficherRuptures() {
+    btnRuptures.hidden = !options.ruptures;
+    if (!options.ruptures) panneauRuptures.hidden = true;
+    const nb = plats.filter((p) => p.epuise).length;
+    btnRuptures.textContent = nb ? `Ruptures (${nb})` : 'Ruptures';
+    btnRuptures.classList.toggle('actif', nb > 0);
+    listeRuptures.innerHTML = plats
+      .map(
+        (p) => `<button type="button" class="rupture ${p.epuise ? 'epuise' : ''}" data-rupture="${p.id}" aria-pressed="${p.epuise}">
+                  <span>${App.echapper(p.nom)}</span>
+                  <strong>${p.epuise ? 'ÉPUISÉ' : 'Disponible'}</strong>
+                </button>`
+      )
+      .join('');
+  }
+
+  btnRuptures.addEventListener('click', () => (panneauRuptures.hidden = false));
+  document.getElementById('fermer-ruptures').addEventListener('click', () => (panneauRuptures.hidden = true));
+
+  listeRuptures.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('[data-rupture]');
+    if (!b) return;
+    const plat = plats.find((p) => p.id === b.dataset.rupture);
+    b.disabled = true;
+    try {
+      await App.api('POST', `/api/plats/${plat.id}/rupture`, { epuise: !plat.epuise });
+    } catch (e) {
+      App.toast(e.message, 'erreur');
+      b.disabled = false;
+    }
+  });
+
   /* ---------- Temps réel ---------- */
 
   App.connecter((etat) => {
     demandes = etat.demandes;
     options = etat.options || {};
+    plats = etat.plats;
+    afficherRuptures();
     if (!options.retablir) cacherBandeau();
 
     if (connues) {
