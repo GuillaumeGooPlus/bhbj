@@ -77,13 +77,9 @@ function chargerEtat() {
     if (e.code !== 'ENOENT') console.error('Lecture de etat.json impossible, démarrage à vide :', e.message);
   }
 
-  // Synchronise la liste des plats avec plats.json en conservant l'ordre choisi par la caisse.
-  const config = chargerPlatsConfig();
-  const parId = new Map(config.map((p) => [p.id, p]));
-  const ordonnes = etat.plats.filter((p) => parId.has(p.id)).map((p) => parId.get(p.id));
-  const dejaLa = new Set(ordonnes.map((p) => p.id));
-  for (const p of config) if (!dejaLa.has(p.id)) ordonnes.push(p);
-  etat.plats = ordonnes;
+  // La liste des plats est gérée depuis l'écran Réglages.
+  // plats.json ne sert qu'à la remplir au tout premier démarrage.
+  if (!Array.isArray(etat.plats) || etat.plats.length === 0) etat.plats = chargerPlatsConfig();
 
   // Options : valeurs enregistrées, sinon valeur par défaut.
   const options = {};
@@ -276,6 +272,55 @@ function changerRupture(platId, epuise) {
   });
 }
 
+const NOM_MAX = 40;
+
+function nomPlatValide(nom, idIgnore) {
+  const propre = String(nom || '').replace(/\s+/g, ' ').trim();
+  if (!propre) throw new ErreurClient('Le nom du plat est vide.');
+  if (propre.length > NOM_MAX) throw new ErreurClient(`Nom trop long (${NOM_MAX} caractères maximum).`);
+  const doublon = etat.plats.find((p) => p.id !== idIgnore && slug(p.nom) === slug(propre));
+  if (doublon) throw new ErreurClient(`« ${doublon.nom} » existe déjà.`, 409);
+  return propre;
+}
+
+function trouverPlat(id) {
+  const plat = etat.plats.find((p) => p.id === id);
+  if (!plat) throw new ErreurClient('Plat introuvable.', 404);
+  return plat;
+}
+
+function ajouterPlat(nom) {
+  const propre = nomPlatValide(nom);
+  let id = slug(propre) || 'plat';
+  for (let n = 2; etat.plats.some((p) => p.id === id); n++) id = `${slug(propre) || 'plat'}-${n}`;
+  return modifier(() => {
+    const plat = { id, nom: propre };
+    etat.plats.push(plat);
+    return plat;
+  });
+}
+
+// Renommer garde le même identifiant : l'ordre et les ruptures sont conservés.
+function renommerPlat(id, nom) {
+  const plat = trouverPlat(id);
+  const propre = nomPlatValide(nom, id);
+  return modifier(() => {
+    plat.nom = propre;
+    return plat;
+  });
+}
+
+// Les demandes déjà envoyées gardent leur nom : elles restent affichées en cuisine.
+function supprimerPlat(id) {
+  const plat = trouverPlat(id);
+  if (etat.plats.length === 1) throw new ErreurClient('Il faut garder au moins un plat.');
+  return modifier(() => {
+    etat.plats = etat.plats.filter((p) => p !== plat);
+    etat.epuises = etat.epuises.filter((x) => x !== id);
+    return plat;
+  });
+}
+
 function changerOrdrePlats(ids) {
   if (!Array.isArray(ids)) throw new ErreurClient('Ordre invalide.');
   const parId = new Map(etat.plats.map((p) => [p.id, p]));
@@ -411,6 +456,20 @@ async function router(req, res) {
     const corps = await lireCorps(req);
     return envoyerJson(res, 200, changerRupture(m[1], corps.epuise));
   }
+
+  if (req.method === 'POST' && chemin === '/api/plats') {
+    const corps = await lireCorps(req);
+    return envoyerJson(res, 201, ajouterPlat(corps.nom));
+  }
+
+  m = chemin.match(/^\/api\/plats\/([\w-]+)\/renommer$/);
+  if (req.method === 'POST' && m) {
+    const corps = await lireCorps(req);
+    return envoyerJson(res, 200, renommerPlat(m[1], corps.nom));
+  }
+
+  m = chemin.match(/^\/api\/plats\/([\w-]+)\/supprimer$/);
+  if (req.method === 'POST' && m) return envoyerJson(res, 200, supprimerPlat(m[1]));
 
   if (req.method === 'POST' && chemin === '/api/plats/ordre') {
     const corps = await lireCorps(req);

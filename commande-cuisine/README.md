@@ -32,7 +32,9 @@ Options que le client active ou désactive lui-même :
 
 ## Modifier la liste des plats
 
-Éditer `plats.json` (un nom par ligne, entre guillemets), puis redémarrer le service. Les plats existants gardent l'ordre choisi par la caisse, les nouveaux s'ajoutent à la fin.
+Depuis l'écran **Réglages** (`/reglages`), section « Plats » : ajouter, renommer ou supprimer un plat. Les changements apparaissent immédiatement sur la caisse et en cuisine. L'ordre des boutons se règle sur la caisse avec « Organiser les plats ».
+
+Le fichier `plats.json` ne sert qu'à remplir la liste au **tout premier démarrage**. Ensuite, la liste est enregistrée dans `data/etat.json`.
 
 ## Installation sur le mini-PC (Ubuntu ou Linux Mint)
 
