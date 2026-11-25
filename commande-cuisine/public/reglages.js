@@ -76,7 +76,7 @@
       champAjout.value = '';
       App.toast(`« ${plat.nom} » ajouté`, 'succes');
     } catch (e) {
-      App.toast(e.message, 'erreur');
+      erreurReglage(e);
     }
   });
 
@@ -108,7 +108,7 @@
         const plat = await App.api('POST', `/api/plats/${id}/supprimer`);
         App.toast(`« ${plat.nom} » supprimé`, 'succes');
       } catch (e) {
-        App.toast(e.message, 'erreur');
+        erreurReglage(e);
         afficherPlats();
       }
     }
@@ -124,7 +124,7 @@
       enEdition = null;
       App.toast(`Renommé en « ${plat.nom} »`, 'succes');
     } catch (e) {
-      App.toast(e.message, 'erreur');
+      erreurReglage(e);
     }
   });
 
@@ -167,10 +167,99 @@
       await App.api('POST', '/api/options', { cle: b.dataset.cle, valeur });
       App.toast('Réglage enregistré', 'succes');
     } catch (e) {
-      App.toast(e.message, 'erreur');
+      erreurReglage(e);
       b.disabled = false;
     }
   });
+
+  /* ---------- Code PIN ---------- */
+
+  const CLE_JETON = 'reglages-jeton';
+  const verrou = document.getElementById('verrou');
+  const contenu = document.getElementById('contenu');
+  const points = document.getElementById('points');
+  const alertePin = document.getElementById('alerte-pin');
+  let saisie = '';
+
+  function afficherPoints() {
+    points.textContent = saisie ? '●'.repeat(saisie.length) : '\u00a0';
+  }
+
+  function verrouiller() {
+    App.definirJeton(null);
+    try { sessionStorage.removeItem(CLE_JETON); } catch { /* sans gravité */ }
+    saisie = '';
+    afficherPoints();
+    contenu.hidden = true;
+    verrou.hidden = false;
+  }
+
+  function deverrouiller(jeton, pinParDefaut) {
+    App.definirJeton(jeton);
+    try { sessionStorage.setItem(CLE_JETON, jeton); } catch { /* sans gravité */ }
+    if (typeof pinParDefaut === 'boolean') alertePin.hidden = !pinParDefaut;
+    verrou.hidden = true;
+    contenu.hidden = false;
+  }
+
+  async function valider() {
+    if (saisie.length < 4) return;
+    try {
+      const r = await App.api('POST', '/api/connexion', { pin: saisie });
+      deverrouiller(r.jeton, r.pinParDefaut);
+    } catch (e) {
+      App.toast(e.message, 'erreur');
+    }
+    saisie = '';
+    afficherPoints();
+  }
+
+  document.getElementById('touches').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button');
+    if (!b) return;
+    if (b.dataset.chiffre && saisie.length < 8) saisie += b.dataset.chiffre;
+    else if (b.dataset.touche === 'effacer') saisie = saisie.slice(0, -1);
+    else if (b.dataset.touche === 'valider') return valider();
+    afficherPoints();
+  });
+
+  // Clavier physique (utile sur le mini-PC).
+  document.addEventListener('keydown', (ev) => {
+    if (verrou.hidden) return;
+    if (/^\d$/.test(ev.key) && saisie.length < 8) saisie += ev.key;
+    else if (ev.key === 'Backspace') saisie = saisie.slice(0, -1);
+    else if (ev.key === 'Enter') return valider();
+    else return;
+    afficherPoints();
+  });
+
+  document.getElementById('btn-verrouiller').addEventListener('click', verrouiller);
+
+  document.getElementById('form-pin').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const p1 = document.getElementById('pin-1');
+    const p2 = document.getElementById('pin-2');
+    if (p1.value !== p2.value) return App.toast('Les deux codes sont différents.', 'erreur');
+    try {
+      await App.api('POST', '/api/pin', { pin: p1.value });
+      p1.value = p2.value = '';
+      alertePin.hidden = true;
+      App.toast('Code PIN changé', 'succes');
+    } catch (e) {
+      erreurReglage(e);
+    }
+  });
+
+  // Session expirée (ou serveur redémarré) : on redemande le code.
+  function erreurReglage(e) {
+    App.toast(e.message, 'erreur');
+    if (e.statut === 401) verrouiller();
+  }
+
+  try {
+    const jeton = sessionStorage.getItem(CLE_JETON);
+    if (jeton) deverrouiller(jeton);
+  } catch { /* stockage indisponible : code demandé */ }
 
   App.connecter((etat) => {
     options = etat.options || {};

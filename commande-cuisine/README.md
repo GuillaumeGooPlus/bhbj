@@ -22,8 +22,9 @@ Petite application locale : la caisse envoie une demande (un plat et une quantit
 - Son et flash de l'écran à chaque nouvelle demande, alerte différente pour une demande urgente.
 - Gros bouton **FAIT** pour valider.
 
-**Réglages** (`/reglages`)
-Options que le client active ou désactive lui-même :
+**Réglages** (`/reglages`), protégés par un **code PIN** (par défaut `1234`, à changer à l'installation, en bas de l'écran Réglages). Après 5 codes faux, la saisie est bloquée 30 secondes. C'est une protection contre les erreurs de manipulation, pas une sécurité forte.
+
+Gestion des plats (ajouter, renommer, supprimer) et options que le client active ou désactive lui-même :
 - **Annulation des demandes** (désactivée par défaut) : la caisse peut annuler une demande en attente, en deux appuis (« Annuler » puis « Confirmer ? »). La cuisine reçoit une alerte « ANNULÉ ».
 - **Rétablir un FAIT appuyé par erreur** (désactivé par défaut) : après chaque FAIT, la cuisine voit un bouton « ANNULER » pendant 8 secondes, qui remet la demande dans la liste à sa place.
 - **Prévenir la caisse quand c'est prêt** (désactivé par défaut) : au FAIT, la caisse affiche « En route : 5 Frites » avec un petit son.

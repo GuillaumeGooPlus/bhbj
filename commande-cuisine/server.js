@@ -10,6 +10,7 @@
  */
 
 const http = require('http');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
@@ -272,6 +273,69 @@ function changerRupture(platId, epuise) {
   });
 }
 
+/* ---------- Code PIN des Réglages ---------- */
+// Protection contre les erreurs de manipulation, pas une sécurité forte (HTTP sur le réseau local).
+
+const PIN_PAR_DEFAUT = '1234';
+const DUREE_SESSION_MS = 12 * 60 * 60 * 1000;
+const ESSAIS_MAX = 5;
+const BLOCAGE_MS = 30000;
+
+const sessions = new Map(); // jeton → date d'expiration
+let essaisRates = 0;
+let bloqueJusqua = 0;
+
+function hacherPin(pin, sel) {
+  return crypto.scryptSync(String(pin), sel, 32).toString('hex');
+}
+
+function pinValide(pin) {
+  return typeof pin === 'string' && /^\d{4,8}$/.test(pin);
+}
+
+function verifierPin(pin) {
+  if (!etat.pin) return pin === PIN_PAR_DEFAUT;
+  const attendu = Buffer.from(etat.pin.hash, 'hex');
+  const recu = Buffer.from(hacherPin(pin, etat.pin.sel), 'hex');
+  return attendu.length === recu.length && crypto.timingSafeEqual(attendu, recu);
+}
+
+function connexion(pin) {
+  const maintenant = Date.now();
+  if (maintenant < bloqueJusqua) {
+    const s = Math.ceil((bloqueJusqua - maintenant) / 1000);
+    throw new ErreurClient(`Trop d'essais. Réessayez dans ${s} secondes.`, 429);
+  }
+  if (!pinValide(pin) || !verifierPin(pin)) {
+    essaisRates++;
+    if (essaisRates >= ESSAIS_MAX) {
+      essaisRates = 0;
+      bloqueJusqua = maintenant + BLOCAGE_MS;
+    }
+    throw new ErreurClient('Code incorrect.', 401);
+  }
+  essaisRates = 0;
+  for (const [j, exp] of sessions) if (exp < maintenant) sessions.delete(j);
+  const jeton = crypto.randomBytes(24).toString('hex');
+  sessions.set(jeton, maintenant + DUREE_SESSION_MS);
+  return { jeton, pinParDefaut: !etat.pin };
+}
+
+function exigerSession(req) {
+  const jeton = req.headers['x-jeton'];
+  const expiration = jeton && sessions.get(jeton);
+  if (!expiration || expiration < Date.now()) throw new ErreurClient('Code PIN requis.', 401);
+}
+
+function changerPin(pin) {
+  if (!pinValide(pin)) throw new ErreurClient('Le code doit contenir de 4 à 8 chiffres.');
+  const sel = crypto.randomBytes(16).toString('hex');
+  modifier(() => {
+    etat.pin = { sel, hash: hacherPin(pin, sel) };
+  });
+  return { ok: true };
+}
+
 const NOM_MAX = 40;
 
 function nomPlatValide(nom, idIgnore) {
@@ -445,6 +509,24 @@ async function router(req, res) {
 
   m = chemin.match(/^\/api\/demandes\/([\w-]+)\/annuler$/);
   if (req.method === 'POST' && m) return envoyerJson(res, 200, annulerDemande(m[1]));
+
+  if (req.method === 'POST' && chemin === '/api/connexion') {
+    const corps = await lireCorps(req);
+    return envoyerJson(res, 200, connexion(corps.pin));
+  }
+
+  // Tout ce qui modifie les réglages exige le code PIN.
+  const reglage =
+    chemin === '/api/options' ||
+    chemin === '/api/pin' ||
+    chemin === '/api/plats' ||
+    /^\/api\/plats\/[\w-]+\/(renommer|supprimer)$/.test(chemin);
+  if (req.method === 'POST' && reglage) exigerSession(req);
+
+  if (req.method === 'POST' && chemin === '/api/pin') {
+    const corps = await lireCorps(req);
+    return envoyerJson(res, 200, changerPin(corps.pin));
+  }
 
   if (req.method === 'POST' && chemin === '/api/options') {
     const corps = await lireCorps(req);

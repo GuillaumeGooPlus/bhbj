@@ -3,6 +3,9 @@
 /* Fonctions partagées par les pages caisse et cuisine. */
 const App = (() => {
   let decalage = 0; // différence entre l'horloge du serveur et celle de la tablette
+  let jeton = null; // session des Réglages (code PIN)
+
+  const definirJeton = (j) => (jeton = j);
 
   const maintenant = () => Date.now() + decalage;
 
@@ -25,13 +28,20 @@ const App = (() => {
     try {
       const res = await fetch(url, {
         method: methode,
-        headers: corps ? { 'Content-Type': 'application/json' } : {},
+        headers: {
+          ...(corps ? { 'Content-Type': 'application/json' } : {}),
+          ...(jeton ? { 'X-Jeton': jeton } : {}),
+        },
         body: corps ? JSON.stringify(corps) : undefined,
         cache: 'no-store',
         signal: ctrl.signal,
       });
       const donnees = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(donnees.erreur || `Erreur ${res.status}`);
+      if (!res.ok) {
+        const err = new Error(donnees.erreur || `Erreur ${res.status}`);
+        err.statut = res.status;
+        throw err;
+      }
       return donnees;
     } catch (e) {
       if (e.name === 'AbortError' || e instanceof TypeError) throw new Error('Pas de connexion au serveur. Réessayez.');
@@ -132,5 +142,5 @@ const App = (() => {
     minuteurToast = setTimeout(() => (el.className = 'toast'), type === 'erreur' ? 5000 : 2500);
   }
 
-  return { maintenant, nouvelId, echapper, duree, api, connecter, toast, debloquerSon, bip };
+  return { maintenant, nouvelId, echapper, duree, api, connecter, toast, debloquerSon, bip, definirJeton };
 })();

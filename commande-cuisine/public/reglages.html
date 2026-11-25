@@ -9,10 +9,13 @@
 <body>
   <header class="topbar">
     <h1>Réglages</h1>
+    <button type="button" id="btn-verrouiller" class="btn-secondaire">Verrouiller</button>
     <a class="btn-secondaire" href="/">Retour</a>
     <span id="statut" class="statut">Connexion…</span>
   </header>
-  <main class="reglages">
+  <main class="reglages" id="contenu" hidden>
+    <p id="alerte-pin" class="alerte-pin" hidden>Le code PIN est encore celui par défaut (1234). Changez-le en bas de cette page.</p>
+
     <h2 class="titre-section">Plats</h2>
     <form id="form-ajout" class="ajout-plat" autocomplete="off">
       <label for="nouveau-plat" class="sr-only">Nom du nouveau plat</label>
@@ -24,7 +27,45 @@
 
     <h2 class="titre-section">Options</h2>
     <div id="options" class="liste-options"></div>
+
+    <h2 class="titre-section">Code PIN</h2>
+    <form id="form-pin" class="option form-pin" autocomplete="off">
+      <div class="texte">
+        <p>Choisissez un nouveau code de 4 à 8 chiffres pour protéger cet écran.</p>
+        <div class="champs-pin">
+          <label>Nouveau code
+            <input id="pin-1" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" required>
+          </label>
+          <label>Confirmer
+            <input id="pin-2" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" required>
+          </label>
+          <button type="submit">Changer le code</button>
+        </div>
+      </div>
+    </form>
   </main>
+
+  <div id="verrou" class="overlay verrou">
+    <section class="pave" aria-labelledby="titre-pin">
+      <h2 id="titre-pin">Code PIN</h2>
+      <p id="points" class="points" aria-live="polite" aria-label="Chiffres saisis">&nbsp;</p>
+      <div class="touches" id="touches">
+        <button type="button" data-chiffre="1">1</button>
+        <button type="button" data-chiffre="2">2</button>
+        <button type="button" data-chiffre="3">3</button>
+        <button type="button" data-chiffre="4">4</button>
+        <button type="button" data-chiffre="5">5</button>
+        <button type="button" data-chiffre="6">6</button>
+        <button type="button" data-chiffre="7">7</button>
+        <button type="button" data-chiffre="8">8</button>
+        <button type="button" data-chiffre="9">9</button>
+        <button type="button" data-touche="effacer" aria-label="Effacer">⌫</button>
+        <button type="button" data-chiffre="0">0</button>
+        <button type="button" data-touche="valider" class="valider">OK</button>
+      </div>
+      <a href="/" class="lien-reglages">Retour à l'accueil</a>
+    </section>
+  </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="/commun.js"></script>
   <script src="/reglages.js"></script>
