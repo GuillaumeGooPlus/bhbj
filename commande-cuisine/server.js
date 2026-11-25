@@ -1,0 +1,326 @@
+'use strict';
+
+/*
+ * Serveur local : demandes de la caisse vers la cuisine.
+ * Aucune dépendance : Node.js (version 18 ou plus) suffit.
+ *
+ * - Les pages web sont servies depuis /public.
+ * - Les tablettes reçoivent l'état en temps réel par Server-Sent Events (/api/events).
+ * - L'état est enregistré dans data/etat.json à chaque modification.
+ */
+
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const PORT = Number(process.env.PORT) || 3000;
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const DATA_DIR = path.join(__dirname, 'data');
+const STATE_FILE = path.join(DATA_DIR, 'etat.json');
+const PLATS_FILE = path.join(__dirname, 'plats.json');
+
+const NB_FAITES_CONSERVEES = 30; // demandes terminées gardées en mémoire
+const QTE_MAX = 99;
+const HEARTBEAT_MS = 15000;
+
+/* ---------- Outils ---------- */
+
+function slug(texte) {
+  return texte
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+function aujourdhui() {
+  const d = new Date();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const jj = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mm}-${jj}`;
+}
+
+/* ---------- État ---------- */
+
+function chargerPlatsConfig() {
+  const noms = JSON.parse(fs.readFileSync(PLATS_FILE, 'utf8'));
+  if (!Array.isArray(noms)) throw new Error('plats.json doit contenir une liste de noms');
+  return noms
+    .map((n) => String(n).trim())
+    .filter(Boolean)
+    .map((nom) => ({ id: slug(nom), nom }));
+}
+
+function chargerEtat() {
+  let etat = { plats: [], demandes: [], faites: [], prochainNumero: 1, jour: aujourdhui() };
+  try {
+    etat = Object.assign(etat, JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')));
+  } catch (e) {
+    if (e.code !== 'ENOENT') console.error('Lecture de etat.json impossible, démarrage à vide :', e.message);
+  }
+
+  // Synchronise la liste des plats avec plats.json en conservant l'ordre choisi par la caisse.
+  const config = chargerPlatsConfig();
+  const parId = new Map(config.map((p) => [p.id, p]));
+  const ordonnes = etat.plats.filter((p) => parId.has(p.id)).map((p) => parId.get(p.id));
+  const dejaLa = new Set(ordonnes.map((p) => p.id));
+  for (const p of config) if (!dejaLa.has(p.id)) ordonnes.push(p);
+  etat.plats = ordonnes;
+  return etat;
+}
+
+let etat = chargerEtat();
+
+function sauvegarder() {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  const tmp = STATE_FILE + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(etat, null, 2));
+  fs.renameSync(tmp, STATE_FILE); // écriture atomique : pas de fichier corrompu en cas de coupure
+}
+
+function trierDemandes(liste) {
+  // Urgentes d'abord (dans l'ordre où elles ont été passées en urgent), puis par ancienneté.
+  return [...liste].sort((a, b) => {
+    if (a.urgent !== b.urgent) return a.urgent ? -1 : 1;
+    if (a.urgent) return a.urgentAt - b.urgentAt;
+    return a.creeeA - b.creeeA;
+  });
+}
+
+function etatPublic() {
+  return {
+    plats: etat.plats,
+    demandes: trierDemandes(etat.demandes),
+    faites: etat.faites.slice(0, 10),
+    heureServeur: Date.now(),
+  };
+}
+
+/* ---------- Temps réel (SSE) ---------- */
+
+const abonnes = new Set();
+
+function diffuser() {
+  const message = `event: etat\ndata: ${JSON.stringify(etatPublic())}\n\n`;
+  for (const res of abonnes) res.write(message);
+}
+
+function modifier(fn) {
+  const resultat = fn();
+  sauvegarder();
+  diffuser();
+  return resultat;
+}
+
+setInterval(() => {
+  for (const res of abonnes) res.write(`event: ping\ndata: ${Date.now()}\n\n`);
+}, HEARTBEAT_MS);
+
+/* ---------- Actions ---------- */
+
+// Une demande = un seul plat et sa quantité (ex. : 5 Frites).
+function creerDemande(corps) {
+  const plat = etat.plats.find((p) => p.id === corps.platId);
+  const qte = Number(corps.qte);
+  if (!plat) throw new ErreurClient('Plat inconnu.');
+  if (!Number.isInteger(qte) || qte < 1 || qte > QTE_MAX) throw new ErreurClient('Quantité invalide.');
+
+  const idClient = typeof corps.idClient === 'string' ? corps.idClient.slice(0, 64) : '';
+  if (idClient) {
+    // Même demande renvoyée (wifi coupé pendant l'envoi) : on ne la crée pas deux fois.
+    const existante = [...etat.demandes, ...etat.faites].find((d) => d.idClient === idClient);
+    if (existante) return existante;
+  }
+
+  return modifier(() => {
+    if (etat.jour !== aujourdhui()) {
+      etat.jour = aujourdhui();
+      etat.prochainNumero = 1;
+    }
+    const maintenant = Date.now();
+    const urgent = corps.urgent === true;
+    const demande = {
+      id: `${maintenant.toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      numero: etat.prochainNumero++,
+      idClient,
+      platId: plat.id,
+      nom: plat.nom,
+      qte,
+      urgent,
+      urgentAt: urgent ? maintenant : null,
+      creeeA: maintenant,
+    };
+    etat.demandes.push(demande);
+    return demande;
+  });
+}
+
+function trouverEnAttente(id) {
+  const demande = etat.demandes.find((d) => d.id === id);
+  if (!demande) throw new ErreurClient('Demande introuvable ou déjà terminée.', 404);
+  return demande;
+}
+
+function terminerDemande(id) {
+  const demande = trouverEnAttente(id);
+  return modifier(() => {
+    etat.demandes = etat.demandes.filter((d) => d !== demande);
+    demande.faiteA = Date.now();
+    etat.faites.unshift(demande);
+    etat.faites = etat.faites.slice(0, NB_FAITES_CONSERVEES);
+    return demande;
+  });
+}
+
+function changerUrgence(id, urgent) {
+  const demande = trouverEnAttente(id);
+  return modifier(() => {
+    demande.urgent = urgent === true;
+    demande.urgentAt = demande.urgent ? Date.now() : null;
+    return demande;
+  });
+}
+
+function changerOrdrePlats(ids) {
+  if (!Array.isArray(ids)) throw new ErreurClient('Ordre invalide.');
+  const parId = new Map(etat.plats.map((p) => [p.id, p]));
+  const nouveau = [];
+  for (const id of ids) {
+    const p = parId.get(id);
+    if (p && !nouveau.includes(p)) nouveau.push(p);
+  }
+  for (const p of etat.plats) if (!nouveau.includes(p)) nouveau.push(p);
+  return modifier(() => {
+    etat.plats = nouveau;
+    return etat.plats;
+  });
+}
+
+/* ---------- HTTP ---------- */
+
+class ErreurClient extends Error {
+  constructor(message, statut = 400) {
+    super(message);
+    this.statut = statut;
+  }
+}
+
+function envoyerJson(res, statut, donnees) {
+  res.writeHead(statut, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(donnees));
+}
+
+function lireCorps(req) {
+  return new Promise((resolve, reject) => {
+    let taille = 0;
+    const morceaux = [];
+    req.on('data', (m) => {
+      taille += m.length;
+      if (taille > 20000) {
+        reject(new ErreurClient('Requête trop volumineuse.', 413));
+        req.destroy();
+        return;
+      }
+      morceaux.push(m);
+    });
+    req.on('end', () => {
+      if (morceaux.length === 0) return resolve({});
+      try {
+        resolve(JSON.parse(Buffer.concat(morceaux).toString('utf8')));
+      } catch {
+        reject(new ErreurClient('JSON invalide.'));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+  '.webmanifest': 'application/manifest+json',
+};
+
+const PAGES = { '/': 'index.html', '/caisse': 'caisse.html', '/cuisine': 'cuisine.html' };
+
+function servirFichier(res, chemin) {
+  const relatif = PAGES[chemin] || chemin.replace(/^\/+/, '');
+  const fichier = path.normalize(path.join(PUBLIC_DIR, relatif));
+  if (!fichier.startsWith(PUBLIC_DIR + path.sep)) {
+    res.writeHead(403);
+    return res.end();
+  }
+  fs.readFile(fichier, (err, contenu) => {
+    if (err) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      return res.end('Page introuvable');
+    }
+    res.writeHead(200, {
+      'Content-Type': TYPES[path.extname(fichier)] || 'application/octet-stream',
+      'Cache-Control': 'no-cache',
+    });
+    res.end(contenu);
+  });
+}
+
+async function router(req, res) {
+  const url = new URL(req.url, 'http://local');
+  const chemin = url.pathname;
+
+  if (req.method === 'GET' && chemin === '/api/events') {
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache',
+      Connection: 'keep-alive',
+    });
+    res.write('retry: 2000\n\n');
+    res.write(`event: etat\ndata: ${JSON.stringify(etatPublic())}\n\n`);
+    abonnes.add(res);
+    req.on('close', () => abonnes.delete(res));
+    return;
+  }
+
+  if (req.method === 'GET' && chemin === '/api/etat') return envoyerJson(res, 200, etatPublic());
+
+  if (req.method === 'POST' && chemin === '/api/demandes') {
+    return envoyerJson(res, 201, creerDemande(await lireCorps(req)));
+  }
+
+  let m = chemin.match(/^\/api\/demandes\/([\w-]+)\/fait$/);
+  if (req.method === 'POST' && m) return envoyerJson(res, 200, terminerDemande(m[1]));
+
+  m = chemin.match(/^\/api\/demandes\/([\w-]+)\/urgent$/);
+  if (req.method === 'POST' && m) {
+    const corps = await lireCorps(req);
+    return envoyerJson(res, 200, changerUrgence(m[1], corps.urgent));
+  }
+
+  if (req.method === 'POST' && chemin === '/api/plats/ordre') {
+    const corps = await lireCorps(req);
+    return envoyerJson(res, 200, changerOrdrePlats(corps.ids));
+  }
+
+  if (req.method === 'GET') return servirFichier(res, chemin);
+
+  envoyerJson(res, 404, { erreur: 'Route inconnue.' });
+}
+
+const serveur = http.createServer((req, res) => {
+  router(req, res).catch((err) => {
+    if (err instanceof ErreurClient) return envoyerJson(res, err.statut, { erreur: err.message });
+    console.error(err);
+    envoyerJson(res, 500, { erreur: 'Erreur interne du serveur.' });
+  });
+});
+
+serveur.listen(PORT, () => {
+  console.log(`Serveur démarré sur le port ${PORT}`);
+  console.log(`  Caisse  : http://<adresse-du-pc>:${PORT}/caisse`);
+  console.log(`  Cuisine : http://<adresse-du-pc>:${PORT}/cuisine`);
+});

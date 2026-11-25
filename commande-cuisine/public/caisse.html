@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>Caisse</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="page-caisse">
+  <header class="topbar">
+    <h1>Caisse</h1>
+    <button type="button" id="btn-organiser" class="btn-secondaire" aria-pressed="false">Organiser les plats</button>
+    <span id="statut" class="statut">Connexion…</span>
+  </header>
+
+  <main class="caisse">
+    <section class="plats" aria-label="Plats">
+      <p id="aide-organiser" class="aide-organiser" hidden>Utilisez les flèches pour déplacer les plats. Touchez « Terminé » quand c'est fini.</p>
+      <div id="grille" class="grille"></div>
+    </section>
+
+    <section class="panneau" aria-label="Demande">
+      <h2>Demande</h2>
+      <p id="choix" class="choix vide">Touchez un plat</p>
+      <div class="quantite" aria-label="Quantité">
+        <button type="button" id="btn-moins" aria-label="Retirer un">−</button>
+        <output id="qte" aria-live="polite">1</output>
+        <button type="button" id="btn-plus" aria-label="Ajouter un">+</button>
+      </div>
+      <div id="qte-rapide" class="qte-rapide" aria-label="Quantités rapides">
+        <button type="button" data-qte="1">1</button>
+        <button type="button" data-qte="2">2</button>
+        <button type="button" data-qte="3">3</button>
+        <button type="button" data-qte="5">5</button>
+        <button type="button" data-qte="10">10</button>
+      </div>
+      <button type="button" id="btn-urgent" class="btn-urgent" aria-pressed="false">URGENT</button>
+      <button type="button" id="btn-envoyer" class="btn-envoyer" disabled>Envoyer en cuisine</button>
+
+      <h2>En attente en cuisine <span id="nb-attente"></span></h2>
+      <ul id="attente" class="attente"></ul>
+      <p id="attente-vide" class="vide">Aucune demande en attente.</p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/commun.js"></script>
+  <script src="/caisse.js"></script>
+</body>
+</html>

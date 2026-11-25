@@ -1,0 +1,107 @@
+# Demandes caisse → cuisine
+
+Petite application locale : la caisse envoie une demande (un plat et une quantité, par exemple « 5 Frites »), la cuisine la voit dans une liste d'attente et la valide avec le bouton **FAIT**.
+
+- Aucune dépendance : seul **Node.js 18 ou plus** est nécessaire.
+- Fonctionne **sans Internet**, sur le réseau local (box + wifi).
+- Les tablettes n'ont rien à installer : un navigateur suffit.
+
+## Fonctionnalités
+
+**Caisse** (`/caisse`)
+- Gros boutons de plats. Toucher un plat le sélectionne, le toucher à nouveau ajoute 1.
+- Quantité avec − / + ou les boutons rapides 1, 2, 3, 5, 10.
+- Bouton **URGENT** : la demande passe en tête de liste en cuisine.
+- Liste des demandes en attente, avec la possibilité de passer une demande déjà envoyée en urgent (ou de retirer l'urgence).
+- **Organiser les plats** : la caisse range ses boutons dans l'ordre qu'elle préfère (ordre enregistré sur le serveur).
+- Aucun doublon si le wifi coupe pendant l'envoi : il suffit de toucher à nouveau « Envoyer ».
+
+**Cuisine** (`/cuisine`)
+- Liste d'attente : les demandes urgentes en haut, puis les autres de la plus ancienne à la plus récente.
+- Chronomètre sur chaque demande : orange après 5 minutes, rouge après 10 minutes (réglable en haut de `public/cuisine.js`).
+- Son et flash de l'écran à chaque nouvelle demande, alerte différente pour une demande urgente.
+- Gros bouton **FAIT** pour valider.
+
+## Modifier la liste des plats
+
+Éditer `plats.json` (un nom par ligne, entre guillemets), puis redémarrer le service. Les plats existants gardent l'ordre choisi par la caisse, les nouveaux s'ajoutent à la fin.
+
+## Installation sur le mini-PC (Ubuntu ou Linux Mint)
+
+### 1. Installer Node.js
+
+```bash
+sudo apt update
+sudo apt install -y curl
+curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
+sudo apt install -y nodejs
+node -v
+```
+
+### 2. Copier l'application
+
+```bash
+sudo mkdir -p /opt/commande-cuisine
+sudo cp -r /chemin/vers/commande-cuisine/* /opt/commande-cuisine/
+sudo chown -R $USER:$USER /opt/commande-cuisine
+```
+
+### 3. Tester
+
+```bash
+cd /opt/commande-cuisine
+node server.js
+```
+
+Sur une tablette du même wifi, ouvrir `http://ADRESSE-DU-PC:3000`. Si la page ne s'affiche pas : `sudo ufw allow 3000/tcp`. Arrêter avec `Ctrl + C`.
+
+### 4. Démarrage automatique
+
+```bash
+sudo nano /etc/systemd/system/commande-cuisine.service
+```
+
+```ini
+[Unit]
+Description=Demandes caisse vers cuisine
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=TON_UTILISATEUR
+WorkingDirectory=/opt/commande-cuisine
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now commande-cuisine
+sudo systemctl status commande-cuisine
+```
+
+Penser aussi à activer dans le BIOS le redémarrage automatique après une coupure de courant.
+
+### Commandes utiles
+
+| Besoin | Commande |
+|---|---|
+| État du service | `sudo systemctl status commande-cuisine` |
+| Redémarrer | `sudo systemctl restart commande-cuisine` |
+| Voir les erreurs | `journalctl -u commande-cuisine -n 50` |
+
+## Tablettes
+
+1. Se connecter au wifi principal (pas au wifi invité).
+2. Ouvrir Chrome sur `http://ADRESSE-DU-PC:3000/caisse` ou `/cuisine`.
+3. Menu de Chrome → « Ajouter à l'écran d'accueil ».
+4. En cuisine : toucher « Toucher pour démarrer » à chaque ouverture, pour activer le son.
+5. Options développeur Android → « Rester activé » pour que l'écran ne se mette pas en veille pendant la charge.
+
+## Données
+
+L'état est enregistré dans `data/etat.json` à chaque modification (écriture sécurisée en cas de coupure). Les numéros de demande repartent à 1 chaque jour.

@@ -1,0 +1,13 @@
+{
+  "name": "commande-cuisine",
+  "version": "1.0.0",
+  "description": "Demandes de réassort de la caisse vers la cuisine, sur tablettes tactiles",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

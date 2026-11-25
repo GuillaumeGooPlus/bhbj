@@ -1,0 +1,436 @@
+/* ---------- Base ---------- */
+:root {
+  --fond: #f3f4f6;
+  --surface: #ffffff;
+  --texte: #111827;
+  --texte-doux: #4b5563;
+  --bord: #d1d5db;
+  --primaire: #1d4ed8;
+  --primaire-texte: #ffffff;
+  --succes: #15803d;
+  --urgent: #dc2626;
+  --urgent-fond: #fee2e2;
+  --alerte: #d97706;
+  --rayon: 14px;
+  --ombre: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation; /* pas de zoom au double tap */
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled { opacity: 0.45; cursor: default; }
+
+button:focus-visible { outline: 3px solid var(--primaire); outline-offset: 2px; }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--bord);
+}
+
+.topbar h1 { font-size: 1.3rem; margin: 0; margin-right: auto; }
+
+.statut {
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--urgent-fond);
+  color: var(--urgent);
+  white-space: nowrap;
+}
+
+.statut.ok { background: #dcfce7; color: var(--succes); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 150%);
+  max-width: calc(100% - 32px);
+  padding: 14px 22px;
+  border-radius: var(--rayon);
+  background: #111827;
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease, visibility 0.2s;
+  visibility: hidden;
+  z-index: 50;
+}
+
+.toast.visible { transform: translate(-50%, 0); visibility: visible; }
+.toast.succes { background: var(--succes); }
+.toast.erreur { background: var(--urgent); }
+
+/* ---------- Accueil ---------- */
+.accueil {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px 16px;
+}
+
+.accueil h1 { margin: 0; text-align: center; }
+
+.accueil-choix {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  width: min(640px, 100%);
+}
+
+.accueil-choix a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  border-radius: var(--rayon);
+  background: var(--primaire);
+  color: var(--primaire-texte);
+  font-size: 2rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--ombre);
+}
+
+.accueil-choix a.cuisine { background: #111827; }
+
+/* ---------- Caisse ---------- */
+.caisse {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  gap: 16px;
+  padding: 16px;
+  height: calc(100% - 61px);
+}
+
+.caisse .plats { overflow-y: auto; }
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.plat {
+  position: relative;
+  min-height: 110px;
+  padding: 12px;
+  border-radius: var(--rayon);
+  background: var(--surface);
+  border: 2px solid var(--bord);
+  box-shadow: var(--ombre);
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.plat:active { transform: scale(0.97); }
+
+.plat.choisi { border-color: var(--primaire); background: #eff6ff; }
+
+.organiser .plat { border-style: dashed; padding-bottom: 56px; cursor: default; }
+
+.plat .fleches {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: 8px;
+}
+
+.plat .fleches button {
+  flex: 1;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--fond);
+  border: 1px solid var(--bord);
+  font-size: 1.2rem;
+}
+
+.btn-secondaire {
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--fond);
+  border: 1px solid var(--bord);
+  font-weight: 600;
+}
+
+.btn-secondaire[aria-pressed="true"] { background: var(--primaire); color: #fff; border-color: var(--primaire); }
+
+.aide-organiser {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: var(--primaire);
+  font-weight: 600;
+}
+
+.panneau {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+  border-radius: var(--rayon);
+  background: var(--surface);
+  box-shadow: var(--ombre);
+}
+
+.panneau h2 { margin: 0; font-size: 1.1rem; color: var(--texte-doux); }
+
+.choix {
+  margin: 0;
+  padding: 14px;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: var(--primaire);
+  font-size: 1.6rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.choix.vide { background: var(--fond); color: var(--texte-doux); font-weight: 600; font-size: 1.2rem; }
+
+.quantite { display: flex; align-items: center; justify-content: center; gap: 16px; }
+
+.quantite button {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--rayon);
+  background: var(--fond);
+  border: 1px solid var(--bord);
+  font-size: 2.2rem;
+  font-weight: 700;
+}
+
+.quantite output { min-width: 80px; text-align: center; font-size: 3rem; font-weight: 900; }
+
+.qte-rapide { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+
+.qte-rapide button {
+  height: 54px;
+  border-radius: 10px;
+  background: var(--fond);
+  border: 1px solid var(--bord);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.qte-rapide button[aria-pressed="true"] { background: var(--primaire); color: #fff; border-color: var(--primaire); }
+
+.vide { margin: 0; color: var(--texte-doux); }
+
+.btn-urgent {
+  padding: 14px;
+  border-radius: var(--rayon);
+  border: 3px solid var(--urgent);
+  background: var(--surface);
+  color: var(--urgent);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.btn-urgent[aria-pressed="true"] { background: var(--urgent); color: #fff; }
+
+.btn-envoyer {
+  padding: 20px;
+  border-radius: var(--rayon);
+  background: var(--succes);
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.btn-envoyer.urgent { background: var(--urgent); }
+
+.attente { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+
+.attente li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--fond);
+  border-left: 6px solid var(--bord);
+}
+
+.attente li.urgent { border-left-color: var(--urgent); background: var(--urgent-fond); }
+
+.attente .resume { flex: 1; min-width: 0; }
+
+.attente .resume strong { display: block; }
+
+.attente .resume span { color: var(--texte-doux); font-size: 0.95rem; }
+
+.attente button {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--urgent);
+  background: var(--surface);
+  color: var(--urgent);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.attente button[aria-pressed="true"] { background: var(--urgent); color: #fff; }
+
+@media (max-width: 760px) {
+  .caisse { grid-template-columns: 1fr; height: auto; }
+  .caisse .plats { overflow: visible; }
+}
+
+/* ---------- Cuisine (thème sombre : lisible de loin, moins de reflets) ---------- */
+body.page-cuisine {
+  --fond: #0b0f17;
+  --surface: #161d2b;
+  --texte: #f9fafb;
+  --texte-doux: #9ca3af;
+  --bord: #2b3446;
+  --urgent-fond: #3b0d0d;
+  overflow: hidden;
+}
+
+.page-cuisine .topbar h1 { font-size: 1.5rem; }
+
+.compteur { font-size: 1.2rem; font-weight: 700; color: var(--texte-doux); }
+
+.page-cuisine main { height: calc(100% - 61px); overflow-y: auto; padding: 12px; }
+
+.liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+
+.carte {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: var(--rayon);
+  background: var(--surface);
+  border-left: 10px solid #3b82f6;
+}
+
+.carte.age-1 { border-left-color: var(--alerte); }
+.carte.age-2 { border-left-color: var(--urgent); }
+
+.carte.urgent {
+  border-left-color: var(--urgent);
+  background: var(--urgent-fond);
+  box-shadow: 0 0 0 3px var(--urgent) inset;
+}
+
+.carte .info { display: flex; flex-direction: column; gap: 6px; }
+
+.carte .num { font-size: 1.1rem; color: var(--texte-doux); font-weight: 700; }
+
+.carte .temps { font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.carte.age-1 .temps { color: #fbbf24; }
+.carte.age-2 .temps { color: #f87171; }
+
+.badge-urgent {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--urgent);
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.carte .quoi { margin: 0; font-size: 2.6rem; font-weight: 800; line-height: 1.1; }
+
+.carte .quoi .q { color: #60a5fa; font-weight: 900; margin-right: 0.3ch; }
+
+.btn-fait {
+  min-width: 150px;
+  min-height: 90px;
+  padding: 0 20px;
+  border-radius: var(--rayon);
+  background: var(--succes);
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 900;
+}
+
+.vide-cuisine { margin-top: 20vh; text-align: center; font-size: 1.8rem; color: var(--texte-doux); }
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 100;
+}
+
+.overlay button {
+  padding: 40px 48px;
+  border-radius: 20px;
+  background: var(--succes);
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.overlay small { display: block; font-size: 1.1rem; font-weight: 500; opacity: 0.9; }
+
+.flash { animation: flash 0.9s ease-out 2; }
+
+@keyframes flash {
+  0% { background: #facc15; }
+  100% { background: var(--fond); }
+}
+
+@media (max-width: 760px) {
+  .carte { grid-template-columns: 1fr; }
+  .carte .info { flex-direction: row; align-items: center; flex-wrap: wrap; }
+  .carte .quoi { font-size: 2rem; }
+  .btn-fait { width: 100%; min-height: 70px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash { animation: none; }
+  .toast { transition: none; }
+}

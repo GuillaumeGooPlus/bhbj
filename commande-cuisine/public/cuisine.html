@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f17">
+  <title>Cuisine</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="page-cuisine">
+  <header class="topbar">
+    <h1>Cuisine</h1>
+    <span id="compteur" class="compteur"></span>
+    <span id="statut" class="statut">Connexion…</span>
+  </header>
+
+  <main>
+    <ol id="liste" class="liste" aria-live="polite"></ol>
+    <p id="vide" class="vide-cuisine">Aucune demande en attente</p>
+  </main>
+
+  <div id="demarrer" class="overlay">
+    <button type="button">Toucher pour démarrer<small>active le son des alertes</small></button>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/commun.js"></script>
+  <script src="/cuisine.js"></script>
+</body>
+</html>
