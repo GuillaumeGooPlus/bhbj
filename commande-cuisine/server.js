@@ -27,6 +27,7 @@ const HEARTBEAT_MS = 15000;
 const OPTIONS = {
   annulation: { defaut: false },
   retablir: { defaut: false },
+  alerteCaisse: { defaut: false },
 };
 
 const DELAI_RETABLIR_MS = 60000; // une demande validée peut être rétablie pendant 1 minute
@@ -186,13 +187,15 @@ function trouverEnAttente(id) {
 
 function terminerDemande(id) {
   const demande = trouverEnAttente(id);
-  return modifier(() => {
+  const faite = modifier(() => {
     etat.demandes = etat.demandes.filter((d) => d !== demande);
     demande.faiteA = Date.now();
     etat.faites.unshift(demande);
     etat.faites = etat.faites.slice(0, NB_FAITES_CONSERVEES);
     return demande;
   });
+  signaler('faite', faite);
+  return faite;
 }
 
 function changerUrgence(id, urgent) {
@@ -211,12 +214,14 @@ function retablirDemande(id) {
   if (!demande || Date.now() - demande.faiteA > DELAI_RETABLIR_MS) {
     throw new ErreurClient('Trop tard pour rétablir cette demande.', 404);
   }
-  return modifier(() => {
+  const retablie = modifier(() => {
     etat.faites = etat.faites.filter((d) => d !== demande);
     delete demande.faiteA;
     etat.demandes.push(demande);
     return demande;
   });
+  signaler('retablie', retablie);
+  return retablie;
 }
 
 function annulerDemande(id) {

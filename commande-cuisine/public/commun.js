@@ -93,6 +93,36 @@ const App = (() => {
     ouvrir();
   }
 
+  /* Son : les navigateurs ne l'autorisent qu'après un premier appui sur l'écran. */
+  let audio = null;
+
+  function debloquerSon() {
+    if (audio) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audio = new Ctx();
+      audio.resume();
+    } catch { /* pas de son disponible : les alertes visuelles restent actives */ }
+  }
+
+  function bip(frequences, dureeNote = 0.18) {
+    if (!audio) return;
+    let t = audio.currentTime;
+    for (const f of frequences) {
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      osc.type = 'square';
+      osc.frequency.value = f;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.5, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dureeNote);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(t);
+      osc.stop(t + dureeNote + 0.02);
+      t += dureeNote + 0.08;
+    }
+  }
+
   let minuteurToast;
   function toast(message, type = 'info') {
     const el = document.getElementById('toast');
@@ -102,5 +132,5 @@ const App = (() => {
     minuteurToast = setTimeout(() => (el.className = 'toast'), type === 'erreur' ? 5000 : 2500);
   }
 
-  return { maintenant, nouvelId, echapper, duree, api, connecter, toast };
+  return { maintenant, nouvelId, echapper, duree, api, connecter, toast, debloquerSon, bip };
 })();

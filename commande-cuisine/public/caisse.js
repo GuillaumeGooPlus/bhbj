@@ -237,6 +237,9 @@
     }
   }, 1000);
 
+  // Le son se débloque au premier appui sur l'écran de caisse.
+  document.addEventListener('pointerdown', App.debloquerSon, { once: true });
+
   /* ---------- Temps réel ---------- */
 
   App.connecter((etat) => {
@@ -247,7 +250,17 @@
     afficherGrille();
     afficherDemande();
     afficherAttente();
-  }, el.statut);
+  }, el.statut, {
+    faite: (d) => {
+      if (!options.alerteCaisse) return;
+      App.toast(`En route : ${d.qte} ${d.nom}`, 'succes');
+      App.bip([1047, 1319]);
+    },
+    retablie: (d) => {
+      if (!options.alerteCaisse) return;
+      App.toast(`Remis en attente : ${d.qte} ${d.nom}`, 'info');
+    },
+  });
 
   afficherDemande();
 })();

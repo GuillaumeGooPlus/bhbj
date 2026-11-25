@@ -24,38 +24,17 @@
   let demandes = [];
   let connues = null; // id → urgent, pour repérer les demandes passées en urgent
   const vues = new Set(); // toutes les demandes déjà affichées (une demande rétablie ne resonne pas)
-  let audio = null;
 
   /* ---------- Son ---------- */
 
+  const bip = App.bip;
+
   // Les navigateurs bloquent le son tant que l'écran n'a pas été touché : d'où le bouton « Démarrer ».
   el.demarrer.addEventListener('click', () => {
-    try {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      audio = new Ctx();
-      audio.resume();
-    } catch { /* pas de son disponible : l'alerte visuelle reste active */ }
+    App.debloquerSon();
     el.demarrer.hidden = true;
     bip([660, 880]);
   });
-
-  function bip(frequences, dureeNote = 0.18) {
-    if (!audio) return;
-    let t = audio.currentTime;
-    for (const f of frequences) {
-      const osc = audio.createOscillator();
-      const gain = audio.createGain();
-      osc.type = 'square';
-      osc.frequency.value = f;
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(0.5, t + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + dureeNote);
-      osc.connect(gain).connect(audio.destination);
-      osc.start(t);
-      osc.stop(t + dureeNote + 0.02);
-      t += dureeNote + 0.08;
-    }
-  }
 
   const alerteNouvelle = () => bip([880, 1175]);
   const alerteUrgente = () => bip([1320, 1320, 1320, 1320], 0.14);

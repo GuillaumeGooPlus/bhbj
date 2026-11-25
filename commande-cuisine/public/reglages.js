@@ -11,6 +11,10 @@
       titre: 'Rétablir un FAIT appuyé par erreur',
       texte: 'Après chaque FAIT, la cuisine voit un bouton « ANNULER » pendant 8 secondes pour remettre la demande dans la liste, à sa place.',
     },
+    alerteCaisse: {
+      titre: 'Prévenir la caisse quand c\'est prêt',
+      texte: 'Quand la cuisine appuie sur FAIT, la caisse affiche « En route : 5 Frites » avec un petit son.',
+    },
   };
 
   const conteneur = document.getElementById('options');
