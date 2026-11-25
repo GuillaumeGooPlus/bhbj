@@ -344,7 +344,9 @@ a.btn-secondaire { color: var(--texte); text-decoration: none; }
 
 .attente li.urgent { border-left-color: var(--urgent); background: var(--urgent-fond); }
 
-.attente .resume { flex: 1; min-width: 0; }
+.attente li { flex-wrap: wrap; }
+
+.attente .resume { flex: 1 1 180px; min-width: 0; }
 
 .attente .resume strong { display: block; }
 
@@ -711,7 +713,8 @@ a.btn-secondaire { color: var(--texte); text-decoration: none; }
 
 .lien-reglages { color: var(--texte-doux); font-weight: 600; }
 
-@media (max-width: 760px) {
+/* Tablette en position verticale ou téléphone : plats au-dessus, demande en dessous. */
+@media (max-width: 900px) {
   .caisse { grid-template-columns: 1fr; height: auto; }
   .caisse .plats { overflow: visible; }
 }
