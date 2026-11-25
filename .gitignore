@@ -50,3 +50,6 @@ testem.log
 #System Files
 .DS_Store
 Thumbs.db
+
+# Archive de livraison générée à partir de commande-cuisine/
+commande-cuisine.zip
