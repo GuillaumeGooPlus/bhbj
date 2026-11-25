@@ -51,6 +51,26 @@ const App = (() => {
     }
   }
 
+  // Téléchargement d'un fichier protégé par le code PIN (export CSV).
+  async function telecharger(url, nomFichier) {
+    const res = await fetch(url, { headers: jeton ? { 'X-Jeton': jeton } : {}, cache: 'no-store' });
+    if (!res.ok) {
+      const donnees = await res.json().catch(() => ({}));
+      const err = new Error(donnees.erreur || `Erreur ${res.status}`);
+      err.statut = res.status;
+      throw err;
+    }
+    const lien = document.createElement('a');
+    lien.href = URL.createObjectURL(await res.blob());
+    lien.download = nomFichier;
+    document.body.appendChild(lien);
+    lien.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(lien.href);
+      lien.remove();
+    }, 1000);
+  }
+
   /* Connexion temps réel, avec reconnexion automatique et surveillance. */
   // autresEvenements : { nomEvenement: fonction(donnees) } pour les signaux ponctuels.
   function connecter(surEtat, elStatut, autresEvenements = {}) {
@@ -142,5 +162,5 @@ const App = (() => {
     minuteurToast = setTimeout(() => (el.className = 'toast'), type === 'erreur' ? 5000 : 2500);
   }
 
-  return { maintenant, nouvelId, echapper, duree, api, connecter, toast, debloquerSon, bip, definirJeton };
+  return { maintenant, nouvelId, echapper, duree, api, connecter, toast, debloquerSon, bip, definirJeton, telecharger };
 })();

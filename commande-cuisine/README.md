@@ -31,6 +31,13 @@ Gestion des plats (ajouter, renommer, supprimer) et options que le client active
 - **Relance sonore des demandes en retard** (désactivée par défaut) : si une demande attend plus que le délai choisi (5, 10 ou 15 minutes), la cuisine sonne à nouveau chaque minute jusqu'au FAIT.
 - **Signaler les plats en rupture** (désactivé par défaut) : la cuisine a un bouton « Ruptures » pour marquer un plat épuisé, qui est alors grisé et bloqué sur la caisse. Les ruptures s'effacent chaque jour.
 
+**Statistiques** (onglet des Réglages, protégé par le code PIN)
+- Période : aujourd'hui, hier, 7 jours ou 30 jours.
+- Portions et demandes, temps moyen de préparation (de l'envoi au FAIT), demandes urgentes et annulées.
+- Portions par plat et par heure, pour anticiper la production avant les rushs.
+- Export CSV (séparateur point-virgule, s'ouvre directement dans Excel).
+- L'historique est enregistré dans `data/historique.jsonl` (environ 20 Ko par jour de service, estimation).
+
 ## Modifier la liste des plats
 
 Depuis l'écran **Réglages** (`/reglages`), section « Plats » : ajouter, renommer ou supprimer un plat. Les changements apparaissent immédiatement sur la caisse et en cuisine. L'ordre des boutons se règle sur la caisse avec « Organiser les plats ».
@@ -115,4 +122,7 @@ Penser aussi à activer dans le BIOS le redémarrage automatique après une coup
 
 ## Données
 
-L'état est enregistré dans `data/etat.json` à chaque modification (écriture sécurisée en cas de coupure). Les numéros de demande repartent à 1 chaque jour.
+- `data/etat.json` : demandes en attente, plats, options, code PIN (haché). Écriture sécurisée en cas de coupure.
+- `data/historique.jsonl` : historique des demandes, pour les statistiques.
+
+Les numéros de demande et les ruptures repartent à zéro chaque jour. Sauvegarder le dossier `data/` suffit pour tout conserver.

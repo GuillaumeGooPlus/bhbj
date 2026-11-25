@@ -14,7 +14,14 @@
     <span id="statut" class="statut">Connexion…</span>
   </header>
   <main class="reglages" id="contenu" hidden>
-    <p id="alerte-pin" class="alerte-pin" hidden>Le code PIN est encore celui par défaut (1234). Changez-le en bas de cette page.</p>
+    <p id="alerte-pin" class="alerte-pin" hidden>Le code PIN est encore celui par défaut (1234). Changez-le en bas de l'onglet « Plats et options ».</p>
+
+    <nav class="onglets" role="tablist" aria-label="Sections">
+      <button type="button" role="tab" id="tab-reglages" aria-controls="onglet-reglages" aria-selected="true">Plats et options</button>
+      <button type="button" role="tab" id="tab-stats" aria-controls="onglet-stats" aria-selected="false">Statistiques</button>
+    </nav>
+
+    <div id="onglet-reglages" role="tabpanel" aria-labelledby="tab-reglages" class="panneau-onglet">
 
     <h2 class="titre-section">Plats</h2>
     <form id="form-ajout" class="ajout-plat" autocomplete="off">
@@ -43,6 +50,44 @@
         </div>
       </div>
     </form>
+    </div>
+
+    <div id="onglet-stats" role="tabpanel" aria-labelledby="tab-stats" class="panneau-onglet" hidden>
+      <div class="barre-stats">
+        <div class="periodes" role="group" aria-label="Période" id="periodes">
+          <button type="button" data-periode="0" aria-pressed="true">Aujourd'hui</button>
+          <button type="button" data-periode="1" aria-pressed="false">Hier</button>
+          <button type="button" data-periode="7" aria-pressed="false">7 jours</button>
+          <button type="button" data-periode="30" aria-pressed="false">30 jours</button>
+        </div>
+        <button type="button" id="btn-export" class="btn-secondaire">Exporter (CSV)</button>
+      </div>
+
+      <div class="tuiles" id="tuiles"></div>
+
+      <section class="carte-stats" aria-labelledby="titre-par-plat">
+        <h3 id="titre-par-plat">Portions par plat</h3>
+        <div class="table-defilante">
+          <table class="table-stats">
+            <thead><tr><th scope="col">Plat</th><th scope="col">Portions</th><th scope="col" class="num">Demandes</th><th scope="col" class="num">Temps moyen</th></tr></thead>
+            <tbody id="par-plat"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="carte-stats" aria-labelledby="titre-par-heure">
+        <h3 id="titre-par-heure">Portions demandées par heure</h3>
+        <div class="histo" id="par-heure" role="img"></div>
+        <div class="infobulle" id="infobulle" role="tooltip" hidden></div>
+        <details class="details-table">
+          <summary>Voir en tableau</summary>
+          <table class="table-stats">
+            <thead><tr><th scope="col">Heure</th><th scope="col" class="num">Portions</th></tr></thead>
+            <tbody id="par-heure-table"></tbody>
+          </table>
+        </details>
+      </section>
+    </div>
   </main>
 
   <div id="verrou" class="overlay verrou">

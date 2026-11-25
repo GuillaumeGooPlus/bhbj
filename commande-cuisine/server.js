@@ -18,6 +18,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const DATA_DIR = path.join(__dirname, 'data');
 const STATE_FILE = path.join(DATA_DIR, 'etat.json');
+const HISTO_FILE = path.join(DATA_DIR, 'historique.jsonl'); // une ligne par événement, pour les statistiques
 const PLATS_FILE = path.join(__dirname, 'plats.json');
 
 const NB_FAITES_CONSERVEES = 30; // demandes terminées gardées en mémoire
@@ -213,6 +214,7 @@ function terminerDemande(id) {
     etat.faites = etat.faites.slice(0, NB_FAITES_CONSERVEES);
     return demande;
   });
+  journaliser(faite, 'faite');
   signaler('faite', faite);
   return faite;
 }
@@ -239,6 +241,7 @@ function retablirDemande(id) {
     etat.demandes.push(demande);
     return demande;
   });
+  journaliser(retablie, 'retablie');
   signaler('retablie', retablie);
   return retablie;
 }
@@ -250,6 +253,7 @@ function annulerDemande(id) {
     etat.demandes = etat.demandes.filter((d) => d !== demande);
     return demande;
   });
+  journaliser({ ...annulee, annuleeA: Date.now() }, 'annulee');
   signaler('annulation', annulee);
   return annulee;
 }
@@ -271,6 +275,125 @@ function changerRupture(platId, epuise) {
     if (epuise === true) etat.epuises.push(platId);
     return { platId, epuise: epuise === true };
   });
+}
+
+/* ---------- Historique et statistiques ---------- */
+
+function journaliser(d, statut) {
+  const ligne = {
+    id: d.id,
+    numero: d.numero,
+    platId: d.platId,
+    nom: d.nom,
+    qte: d.qte,
+    urgent: d.urgent,
+    creeeA: d.creeeA,
+    faiteA: d.faiteA || null,
+    annuleeA: d.annuleeA || null,
+    statut,
+  };
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.appendFileSync(HISTO_FILE, JSON.stringify(ligne) + '\n');
+  } catch (e) {
+    console.error("Écriture de l'historique impossible :", e.message); // ne bloque jamais le service
+  }
+}
+
+function jourLocal(ts) {
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// Demandes de la période : le dernier événement connu de chaque demande fait foi
+// (une demande rétablie puis refaite n'est comptée qu'une fois), plus celles encore en attente.
+function demandesDePeriode(du, au) {
+  const parId = new Map();
+  let contenu = '';
+  try {
+    contenu = fs.readFileSync(HISTO_FILE, 'utf8');
+  } catch (e) {
+    if (e.code !== 'ENOENT') throw e;
+  }
+  for (const ligne of contenu.split('\n')) {
+    if (!ligne) continue;
+    try {
+      const d = JSON.parse(ligne);
+      parId.set(d.id, d);
+    } catch { /* ligne abîmée (coupure de courant) : ignorée */ }
+  }
+  for (const d of etat.demandes) parId.set(d.id, { ...d, statut: 'attente' });
+  return [...parId.values()]
+    .filter((d) => d.statut !== 'retablie')
+    .filter((d) => {
+      const j = jourLocal(d.creeeA);
+      return j >= du && j <= au;
+    })
+    .sort((a, b) => a.creeeA - b.creeeA);
+}
+
+function periodeValide(url) {
+  const du = url.searchParams.get('du');
+  const au = url.searchParams.get('au');
+  const format = /^\d{4}-\d{2}-\d{2}$/;
+  if (!format.test(du || '') || !format.test(au || '') || du > au) throw new ErreurClient('Période invalide.');
+  return { du, au };
+}
+
+function statistiques(du, au) {
+  const liste = demandesDePeriode(du, au);
+  const valides = liste.filter((d) => d.statut !== 'annulee');
+  const faites = valides.filter((d) => d.statut === 'faite' && d.faiteA);
+  const moyenne = (l) => (l.length ? Math.round(l.reduce((s, d) => s + (d.faiteA - d.creeeA), 0) / l.length) : null);
+
+  const plats = new Map();
+  for (const d of valides) {
+    const p = plats.get(d.platId) || { nom: d.nom, portions: 0, demandes: 0, faites: [] };
+    p.nom = d.nom; // nom le plus récent
+    p.portions += d.qte;
+    p.demandes += 1;
+    if (d.statut === 'faite' && d.faiteA) p.faites.push(d);
+    plats.set(d.platId, p);
+  }
+
+  const heures = new Array(24).fill(0);
+  for (const d of valides) heures[new Date(d.creeeA).getHours()] += d.qte;
+
+  return {
+    du,
+    au,
+    totaux: {
+      portions: valides.reduce((s, d) => s + d.qte, 0),
+      demandes: valides.length,
+      urgentes: valides.filter((d) => d.urgent).length,
+      annulees: liste.length - valides.length,
+      tempsMoyenMs: moyenne(faites),
+    },
+    parPlat: [...plats.values()]
+      .map((p) => ({ nom: p.nom, portions: p.portions, demandes: p.demandes, tempsMoyenMs: moyenne(p.faites) }))
+      .sort((a, b) => b.portions - a.portions),
+    parHeure: heures.map((portions, heure) => ({ heure, portions })),
+  };
+}
+
+function exportCsv(du, au) {
+  const champ = (v) => `"${String(v).replace(/"/g, '""')}"`;
+  const lignes = [['Date', 'Heure', 'Numéro', 'Plat', 'Quantité', 'Urgent', 'Statut', 'Temps de préparation (min)']];
+  for (const d of demandesDePeriode(du, au)) {
+    const c = new Date(d.creeeA);
+    lignes.push([
+      jourLocal(d.creeeA),
+      `${String(c.getHours()).padStart(2, '0')}:${String(c.getMinutes()).padStart(2, '0')}`,
+      d.numero,
+      d.nom,
+      d.qte,
+      d.urgent ? 'oui' : 'non',
+      { faite: 'faite', annulee: 'annulée', attente: 'en attente' }[d.statut] || d.statut,
+      d.statut === 'faite' && d.faiteA ? ((d.faiteA - d.creeeA) / 60000).toFixed(1).replace('.', ',') : '',
+    ]);
+  }
+  // Point-virgule et BOM : ouverture directe dans Excel en français.
+  return '\ufeff' + lignes.map((l) => l.map(champ).join(';')).join('\r\n');
 }
 
 /* ---------- Code PIN des Réglages ---------- */
@@ -522,6 +645,23 @@ async function router(req, res) {
     chemin === '/api/plats' ||
     /^\/api\/plats\/[\w-]+\/(renommer|supprimer)$/.test(chemin);
   if (req.method === 'POST' && reglage) exigerSession(req);
+
+  if (req.method === 'GET' && chemin === '/api/stats') {
+    exigerSession(req);
+    const { du, au } = periodeValide(url);
+    return envoyerJson(res, 200, statistiques(du, au));
+  }
+
+  if (req.method === 'GET' && chemin === '/api/stats/export') {
+    exigerSession(req);
+    const { du, au } = periodeValide(url);
+    res.writeHead(200, {
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': `attachment; filename="demandes-${du}-au-${au}.csv"`,
+      'Cache-Control': 'no-store',
+    });
+    return res.end(exportCsv(du, au));
+  }
 
   if (req.method === 'POST' && chemin === '/api/pin') {
     const corps = await lireCorps(req);
