@@ -129,5 +129,10 @@
     connues = new Map(demandes.map((d) => [d.id, d.urgent]));
 
     afficher();
-  }, el.statut);
+  }, el.statut, {
+    annulation: (d) => {
+      App.toast(`ANNULÉ : ${d.qte} ${d.nom} (n°${d.numero})`, 'erreur');
+      bip([440, 330], 0.3);
+    },
+  });
 })();

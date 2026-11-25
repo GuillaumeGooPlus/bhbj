@@ -22,6 +22,10 @@ Petite application locale : la caisse envoie une demande (un plat et une quantit
 - Son et flash de l'écran à chaque nouvelle demande, alerte différente pour une demande urgente.
 - Gros bouton **FAIT** pour valider.
 
+**Réglages** (`/reglages`)
+Options que le client active ou désactive lui-même :
+- **Annulation des demandes** (désactivée par défaut) : la caisse peut annuler une demande en attente, en deux appuis (« Annuler » puis « Confirmer ? »). La cuisine reçoit une alerte « ANNULÉ ».
+
 ## Modifier la liste des plats
 
 Éditer `plats.json` (un nom par ligne, entre guillemets), puis redémarrer le service. Les plats existants gardent l'ordre choisi par la caisse, les nouveaux s'ajoutent à la fin.

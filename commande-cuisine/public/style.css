@@ -313,6 +313,58 @@ button:focus-visible { outline: 3px solid var(--primaire); outline-offset: 2px; 
 
 .attente button[aria-pressed="true"] { background: var(--urgent); color: #fff; }
 
+.attente button.annuler { border-color: var(--texte-doux); color: var(--texte-doux); }
+
+.attente button.annuler.confirmer { background: var(--texte); border-color: var(--texte); color: #fff; }
+
+/* ---------- Réglages ---------- */
+.reglages { width: min(720px, 100%); margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: var(--rayon);
+  background: var(--surface);
+  box-shadow: var(--ombre);
+}
+
+.option .texte { flex: 1; }
+
+.option h2 { margin: 0 0 4px; font-size: 1.15rem; }
+
+.option p { margin: 0; color: var(--texte-doux); }
+
+.interrupteur {
+  flex: none;
+  width: 72px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--bord);
+  position: relative;
+  transition: background 0.15s;
+}
+
+.interrupteur::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--ombre);
+  transition: transform 0.15s;
+}
+
+.interrupteur[aria-checked="true"] { background: var(--succes); }
+
+.interrupteur[aria-checked="true"]::after { transform: translateX(32px); }
+
+.lien-reglages { color: var(--texte-doux); font-weight: 600; }
+
 @media (max-width: 760px) {
   .caisse { grid-template-columns: 1fr; height: auto; }
   .caisse .plats { overflow: visible; }

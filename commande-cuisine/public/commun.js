@@ -42,7 +42,8 @@ const App = (() => {
   }
 
   /* Connexion temps réel, avec reconnexion automatique et surveillance. */
-  function connecter(surEtat, elStatut) {
+  // autresEvenements : { nomEvenement: fonction(donnees) } pour les signaux ponctuels.
+  function connecter(surEtat, elStatut, autresEvenements = {}) {
     let source = null;
     let dernierSignal = 0;
 
@@ -61,6 +62,9 @@ const App = (() => {
         statut(true);
         surEtat(etat);
       });
+      for (const [nom, fn] of Object.entries(autresEvenements)) {
+        source.addEventListener(nom, (ev) => fn(JSON.parse(ev.data)));
+      }
       source.addEventListener('ping', () => {
         dernierSignal = Date.now();
         statut(true);

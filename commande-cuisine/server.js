@@ -23,6 +23,11 @@ const NB_FAITES_CONSERVEES = 30; // demandes terminées gardées en mémoire
 const QTE_MAX = 99;
 const HEARTBEAT_MS = 15000;
 
+// Options que le client peut activer ou désactiver dans l'écran Réglages.
+const OPTIONS = {
+  annulation: { defaut: false },
+};
+
 /* ---------- Outils ---------- */
 
 function slug(texte) {
@@ -67,6 +72,13 @@ function chargerEtat() {
   const dejaLa = new Set(ordonnes.map((p) => p.id));
   for (const p of config) if (!dejaLa.has(p.id)) ordonnes.push(p);
   etat.plats = ordonnes;
+
+  // Options : valeurs enregistrées, sinon valeur par défaut.
+  const options = {};
+  for (const [cle, def] of Object.entries(OPTIONS)) {
+    options[cle] = typeof (etat.options || {})[cle] === 'boolean' ? etat.options[cle] : def.defaut;
+  }
+  etat.options = options;
   return etat;
 }
 
@@ -93,6 +105,7 @@ function etatPublic() {
     plats: etat.plats,
     demandes: trierDemandes(etat.demandes),
     faites: etat.faites.slice(0, 10),
+    options: etat.options,
     heureServeur: Date.now(),
   };
 }
@@ -103,6 +116,12 @@ const abonnes = new Set();
 
 function diffuser() {
   const message = `event: etat\ndata: ${JSON.stringify(etatPublic())}\n\n`;
+  for (const res of abonnes) res.write(message);
+}
+
+// Événement ponctuel (ex. : annulation) envoyé en plus de l'état complet.
+function signaler(evenement, donnees) {
+  const message = `event: ${evenement}\ndata: ${JSON.stringify(donnees)}\n\n`;
   for (const res of abonnes) res.write(message);
 }
 
@@ -182,6 +201,26 @@ function changerUrgence(id, urgent) {
   });
 }
 
+function annulerDemande(id) {
+  if (!etat.options.annulation) throw new ErreurClient("L'annulation n'est pas activée dans les réglages.", 403);
+  const demande = trouverEnAttente(id);
+  const annulee = modifier(() => {
+    etat.demandes = etat.demandes.filter((d) => d !== demande);
+    return demande;
+  });
+  signaler('annulation', annulee);
+  return annulee;
+}
+
+function changerOption(cle, valeur) {
+  if (!Object.hasOwn(OPTIONS, cle)) throw new ErreurClient('Option inconnue.');
+  if (typeof valeur !== 'boolean') throw new ErreurClient('Valeur invalide.');
+  return modifier(() => {
+    etat.options[cle] = valeur;
+    return etat.options;
+  });
+}
+
 function changerOrdrePlats(ids) {
   if (!Array.isArray(ids)) throw new ErreurClient('Ordre invalide.');
   const parId = new Map(etat.plats.map((p) => [p.id, p]));
@@ -247,7 +286,7 @@ const TYPES = {
   '.webmanifest': 'application/manifest+json',
 };
 
-const PAGES = { '/': 'index.html', '/caisse': 'caisse.html', '/cuisine': 'cuisine.html' };
+const PAGES = { '/': 'index.html', '/caisse': 'caisse.html', '/cuisine': 'cuisine.html', '/reglages': 'reglages.html' };
 
 function servirFichier(res, chemin) {
   const relatif = PAGES[chemin] || chemin.replace(/^\/+/, '');
@@ -301,6 +340,14 @@ async function router(req, res) {
     return envoyerJson(res, 200, changerUrgence(m[1], corps.urgent));
   }
 
+  m = chemin.match(/^\/api\/demandes\/([\w-]+)\/annuler$/);
+  if (req.method === 'POST' && m) return envoyerJson(res, 200, annulerDemande(m[1]));
+
+  if (req.method === 'POST' && chemin === '/api/options') {
+    const corps = await lireCorps(req);
+    return envoyerJson(res, 200, changerOption(corps.cle, corps.valeur));
+  }
+
   if (req.method === 'POST' && chemin === '/api/plats/ordre') {
     const corps = await lireCorps(req);
     return envoyerJson(res, 200, changerOrdrePlats(corps.ids));
@@ -323,4 +370,5 @@ serveur.listen(PORT, () => {
   console.log(`Serveur démarré sur le port ${PORT}`);
   console.log(`  Caisse  : http://<adresse-du-pc>:${PORT}/caisse`);
   console.log(`  Cuisine : http://<adresse-du-pc>:${PORT}/cuisine`);
+  console.log(`  Réglages: http://<adresse-du-pc>:${PORT}/reglages`);
 });

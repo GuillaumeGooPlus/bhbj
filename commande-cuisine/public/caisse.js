@@ -22,6 +22,9 @@
 
   let plats = [];
   let demandes = [];
+  let options = {};
+  let aConfirmer = null; // id de la demande dont l'annulation attend confirmation
+  let minuteurConfirmation;
   let modeOrganiser = false;
   let envoiEnCours = false;
 
@@ -180,12 +183,17 @@
             <button type="button" data-urgent="${d.id}" aria-pressed="${d.urgent}">
               ${d.urgent ? 'Urgent ✓' : 'Urgent'}
             </button>
+            ${options.annulation ? `<button type="button" class="annuler ${aConfirmer === d.id ? 'confirmer' : ''}" data-annuler="${d.id}">
+              ${aConfirmer === d.id ? 'Confirmer ?' : 'Annuler'}
+            </button>` : ''}
           </li>`
       )
       .join('');
   }
 
   el.attente.addEventListener('click', async (ev) => {
+    const annuler = ev.target.closest('[data-annuler]');
+    if (annuler) return demanderAnnulation(annuler);
     const b = ev.target.closest('[data-urgent]');
     if (!b) return;
     const d = demandes.find((x) => x.id === b.dataset.urgent);
@@ -199,6 +207,30 @@
     }
   });
 
+  // Annulation en deux appuis : « Annuler » puis « Confirmer ? » dans les 4 secondes.
+  async function demanderAnnulation(bouton) {
+    const id = bouton.dataset.annuler;
+    clearTimeout(minuteurConfirmation);
+    if (aConfirmer !== id) {
+      aConfirmer = id;
+      afficherAttente();
+      minuteurConfirmation = setTimeout(() => {
+        aConfirmer = null;
+        afficherAttente();
+      }, 4000);
+      return;
+    }
+    aConfirmer = null;
+    bouton.disabled = true;
+    try {
+      const d = await App.api('POST', `/api/demandes/${id}/annuler`);
+      App.toast(`Annulé : ${d.qte} ${d.nom}`, 'succes');
+    } catch (e) {
+      App.toast(e.message, 'erreur');
+      afficherAttente();
+    }
+  }
+
   setInterval(() => {
     for (const s of el.attente.querySelectorAll('[data-depuis]')) {
       s.textContent = App.duree(App.maintenant() - Number(s.dataset.depuis));
@@ -210,6 +242,7 @@
   App.connecter((etat) => {
     plats = etat.plats;
     demandes = etat.demandes;
+    options = etat.options || {};
     if (demande.platId && !platChoisi()) demande.platId = null; // plat retiré de la carte
     afficherGrille();
     afficherDemande();
