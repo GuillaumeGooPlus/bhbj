@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fiche équipe – O'Crousti Poulet</title>
+<style>
+  @page { size: A4; margin: 12mm; }
+  :root { --jaune: #ffec01; --noir: #000; --rouge: #c62828; --vert: #15803d; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #111; margin: 0; font-size: 13pt; line-height: 1.35; background: #fff; }
+  header { display: flex; align-items: center; gap: 16px; background: var(--noir); color: #fff; padding: 12px 18px; border-radius: 12px; }
+  header img { width: 70px; height: 70px; }
+  header h1 { margin: 0; font-size: 22pt; color: var(--jaune); }
+  header p { margin: 2px 0 0; font-size: 12pt; color: #ddd; }
+  .colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  section { border: 3px solid #000; border-radius: 12px; padding: 12px 16px; break-inside: avoid; }
+  section h2 { margin: 0 0 8px; font-size: 17pt; }
+  ol { margin: 0; padding-left: 26px; }
+  li { margin: 6px 0; }
+  .bouton { white-space: nowrap; display: inline-block; padding: 1px 8px; border-radius: 6px; font-weight: 800; font-size: 11.5pt; border: 2px solid #000; }
+  .b-jaune { background: var(--jaune); }
+  .b-rouge { background: #fff; color: var(--rouge); border-color: var(--rouge); }
+  .b-vert { background: var(--vert); color: #fff; border-color: var(--vert); }
+  .couleurs { margin-top: 10px; font-size: 11.5pt; }
+  .pastille { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+  .probleme { margin-top: 14px; border-color: var(--rouge); }
+  .probleme h2 { color: var(--rouge); }
+  table { width: 100%; border-collapse: collapse; font-size: 12pt; }
+  td { padding: 7px 6px; border-top: 1px solid #ddd; vertical-align: top; }
+  td:first-child { font-weight: 700; width: 38%; }
+  .important { margin-top: 14px; background: var(--jaune); border: 3px solid #000; border-radius: 12px; padding: 12px 16px; font-size: 15pt; font-weight: 800; text-align: center; }
+  .contact { margin-top: 12px; font-size: 12pt; }
+  .ligne { display: inline-block; min-width: 60%; border-bottom: 1.5px solid #000; }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="../public/logo.png" alt="">
+  <div>
+    <h1>Demandes caisse → cuisine</h1>
+    <p>Mode d'emploi de l'équipe</p>
+  </div>
+</header>
+
+<div class="colonnes">
+  <section>
+    <h2>Caisse</h2>
+    <ol>
+      <li>Touchez le <strong>plat</strong> (ex. : Frites).</li>
+      <li>Choisissez la <strong>quantité</strong> : 1, 2, 3, 5, 10 ou − / +.</li>
+      <li>Besoin rapide ? Touchez <span class="bouton b-rouge">URGENT</span>.</li>
+      <li>Touchez <span class="bouton b-jaune">Envoyer</span>.</li>
+    </ol>
+    <p class="couleurs">La liste « En attente en cuisine » montre ce qui n'est pas encore prêt. Un plat <s>barré</s> « Épuisé » ne peut pas être demandé.</p>
+  </section>
+
+  <section>
+    <h2>Cuisine</h2>
+    <ol>
+      <li>Une demande arrive : <strong>son + flash</strong>.</li>
+      <li>Préparez dans l'ordre de la liste : les <strong>URGENT</strong> sont en haut.</li>
+      <li>Apportez, puis touchez <span class="bouton b-vert">FAIT</span>.</li>
+    </ol>
+    <p class="couleurs">
+      <span class="pastille" style="background:#6b6b6b"></span>moins de 5 min ·
+      <span class="pastille" style="background:#d97706"></span>plus de 5 min ·
+      <span class="pastille" style="background:#dc2626"></span>plus de 10 min
+    </p>
+    <p class="couleurs">À l'ouverture : touchez <strong>« Toucher pour démarrer »</strong>, sinon pas de son.</p>
+  </section>
+</div>
+
+<section class="probleme">
+  <h2>En cas de problème</h2>
+  <table>
+    <tr><td>« Connexion perdue »</td><td>Vérifiez que la tablette est connectée au Wi-Fi. Ça se reconnecte tout seul ensuite.</td></tr>
+    <tr><td>L'écran ne bouge plus</td><td>Fermez l'application et rouvrez-la depuis son icône.</td></tr>
+    <tr><td>Pas de son en cuisine</td><td>Rouvrez l'application et touchez « Toucher pour démarrer ». Vérifiez le volume.</td></tr>
+    <tr><td>Plus rien ne marche</td><td>Vérifiez que le PC serveur est allumé. S'il était éteint, allumez-le et attendez 2 minutes.</td></tr>
+  </table>
+</section>
+
+<div class="important">Ne jamais éteindre ni débrancher le PC serveur.</div>
+
+<p class="contact">Assistance : <span class="ligne">&nbsp;</span></p>
+
+</body>
+</html>

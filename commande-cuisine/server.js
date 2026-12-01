@@ -731,8 +731,9 @@ const serveur = http.createServer((req, res) => {
 });
 
 serveur.listen(PORT, () => {
+  const port = PORT === 80 ? '' : `:${PORT}`;
   console.log(`Serveur démarré sur le port ${PORT}`);
-  console.log(`  Caisse  : http://<adresse-du-pc>:${PORT}/caisse`);
-  console.log(`  Cuisine : http://<adresse-du-pc>:${PORT}/cuisine`);
-  console.log(`  Réglages: http://<adresse-du-pc>:${PORT}/reglages`);
+  console.log(`  Caisse   : http://<adresse-du-pc>${port}/caisse`);
+  console.log(`  Cuisine  : http://<adresse-du-pc>${port}/cuisine`);
+  console.log(`  Réglages : http://<adresse-du-pc>${port}/reglages`);
 });

@@ -45,65 +45,33 @@ Depuis l'écran **Réglages** (`/reglages`), section « Plats » : ajouter, reno
 
 Le fichier `plats.json` ne sert qu'à remplir la liste au **tout premier démarrage**. Ensuite, la liste est enregistrée dans `data/etat.json`.
 
-## Installation sur le mini-PC (Ubuntu ou Linux Mint)
+## Installation sur le PC serveur (Ubuntu, Linux Mint ou Debian)
 
-### 1. Installer Node.js
+Le guide complet de la journée d'installation (BIOS, box, tablettes, tests) est dans `docs/Guide-installation-OCrousti.pdf`. La fiche à afficher pour l'équipe est dans `docs/Fiche-equipe-OCrousti.pdf`.
 
-```bash
-sudo apt update
-sudo apt install -y curl
-curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
-sudo apt install -y nodejs
-node -v
-```
-
-### 2. Copier l'application
+Le PC doit être branché en Ethernet sur la box et connecté à Internet. Depuis le dossier `commande-cuisine` :
 
 ```bash
-sudo mkdir -p /opt/commande-cuisine
-sudo cp -r /chemin/vers/commande-cuisine/* /opt/commande-cuisine/
-sudo chown -R $USER:$USER /opt/commande-cuisine
+sudo bash installer.sh
 ```
 
-### 3. Tester
+Le script :
+- installe Node.js si besoin (version 18 ou plus) ;
+- copie l'application dans `/opt/commande-cuisine` ;
+- crée un compte système dédié `ocrousti`, sans droits administrateur ;
+- crée le service `commande-cuisine`, qui démarre avec le PC et redémarre seul en cas de problème ;
+- utilise le **port 80**, pour des adresses courtes comme `http://192.168.1.50/caisse`, ou bascule sur le port 3000 si le port 80 est déjà pris ;
+- ouvre le pare-feu s'il est actif ;
+- programme une sauvegarde chaque nuit à 3 h 30 dans `/var/backups/commande-cuisine` (30 jours conservés) ;
+- désactive la mise en veille du PC ;
+- vérifie que le serveur répond, puis affiche les adresses à utiliser.
 
-```bash
-cd /opt/commande-cuisine
-node server.js
-```
+**Mise à jour :** extraire la nouvelle version et relancer `sudo bash installer.sh`. Les données sont conservées.
 
-Sur une tablette du même wifi, ouvrir `http://ADRESSE-DU-PC:3000`. Si la page ne s'affiche pas : `sudo ufw allow 3000/tcp`. Arrêter avec `Ctrl + C`.
-
-### 4. Démarrage automatique
-
-```bash
-sudo nano /etc/systemd/system/commande-cuisine.service
-```
-
-```ini
-[Unit]
-Description=Demandes caisse vers cuisine
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-User=TON_UTILISATEUR
-WorkingDirectory=/opt/commande-cuisine
-ExecStart=/usr/bin/node server.js
-Restart=always
-RestartSec=3
-
-[Install]
-WantedBy=multi-user.target
-```
-
-```bash
-sudo systemctl daemon-reload
-sudo systemctl enable --now commande-cuisine
-sudo systemctl status commande-cuisine
-```
-
-Penser aussi à activer dans le BIOS le redémarrage automatique après une coupure de courant.
+Après l'installation :
+1. Réserver l'adresse IP du PC dans la box.
+2. Changer le code PIN dans les Réglages.
+3. Activer dans le BIOS le redémarrage automatique après une coupure de courant.
 
 ### Commandes utiles
 
@@ -112,11 +80,22 @@ Penser aussi à activer dans le BIOS le redémarrage automatique après une coup
 | État du service | `sudo systemctl status commande-cuisine` |
 | Redémarrer | `sudo systemctl restart commande-cuisine` |
 | Voir les erreurs | `journalctl -u commande-cuisine -n 50` |
+| Adresse IP du PC | `hostname -I` |
+| Code PIN oublié (remis à 1234) | `sudo commande-cuisine-reinitialiser-pin` |
+| Sauvegarde immédiate | `sudo commande-cuisine-sauvegarde` |
+
+### Lancer sans installer (test sur un ordinateur)
+
+```bash
+node server.js
+```
+
+Puis ouvrir `http://localhost:3000`.
 
 ## Tablettes
 
-1. Se connecter au wifi principal (pas au wifi invité).
-2. Ouvrir Chrome sur `http://ADRESSE-DU-PC:3000/caisse` ou `/cuisine`.
+1. Se connecter au Wi-Fi principal (pas au Wi-Fi invité).
+2. Ouvrir Chrome sur `http://ADRESSE-DU-PC/caisse` ou `/cuisine`.
 3. Menu de Chrome → « Ajouter à l'écran d'accueil ».
 4. En cuisine : toucher « Toucher pour démarrer » à chaque ouverture, pour activer le son.
 5. Options développeur Android → « Rester activé » pour que l'écran ne se mette pas en veille pendant la charge.

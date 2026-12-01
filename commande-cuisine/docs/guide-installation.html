@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Guide d'installation – O'Crousti Poulet</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  :root { --jaune: #ffec01; --noir: #000; --gris: #555; --fond: #f5f5f5; --rouge: #c62828; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #111; font-size: 10.5pt; line-height: 1.45; margin: 0; background: #fff; }
+  header { display: flex; align-items: center; gap: 14px; background: var(--noir); color: #fff; padding: 14px 18px; border-radius: 10px; }
+  header img { width: 64px; height: 64px; }
+  header h1 { margin: 0; font-size: 18pt; color: var(--jaune); }
+  header p { margin: 2px 0 0; color: #ddd; }
+  h2 { font-size: 13pt; margin: 22px 0 8px; padding: 6px 10px; background: var(--jaune); border-radius: 6px; break-after: avoid; }
+  h2 .duree { float: right; font-weight: 600; font-size: 10pt; }
+  h3 { font-size: 11pt; margin: 14px 0 4px; break-after: avoid; }
+  p, li { margin: 4px 0; }
+  ul, ol { padding-left: 20px; margin: 4px 0; }
+  .case { list-style: none; padding-left: 0; }
+  .case li { padding-left: 24px; position: relative; }
+  .case li::before { content: ""; position: absolute; left: 0; top: 3px; width: 13px; height: 13px; border: 1.5px solid #000; border-radius: 3px; }
+  code, pre { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+  code { background: var(--fond); padding: 1px 5px; border-radius: 4px; font-size: 9.5pt; }
+  pre { background: #111; color: #ffec01; padding: 10px 12px; border-radius: 8px; font-size: 10pt; white-space: pre-wrap; margin: 6px 0; break-inside: avoid; }
+  .attention { border-left: 5px solid var(--rouge); background: #fdecea; padding: 8px 12px; border-radius: 6px; margin: 8px 0; break-inside: avoid; }
+  .astuce { border-left: 5px solid #000; background: var(--fond); padding: 8px 12px; border-radius: 6px; margin: 8px 0; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0; break-inside: avoid; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--fond); }
+  .remplir td:last-child { width: 55%; }
+  .saut { break-before: page; }
+  .petit { color: var(--gris); font-size: 9pt; }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="../public/logo.png" alt="">
+  <div>
+    <h1>Installation du serveur</h1>
+    <p>Demandes caisse → cuisine · O'Crousti Poulet · durée totale estimée : 2 h 30 à 3 h</p>
+  </div>
+</header>
+
+<h2>0. À préparer la veille</h2>
+<ul class="case">
+  <li><strong>Clé USB n°1 (8 Go minimum)</strong> avec l'installateur Ubuntu, seulement si le PC n'est pas déjà sous Ubuntu ou Linux Mint (voir encadré).</li>
+  <li><strong>Clé USB n°2</strong> avec le fichier <code>commande-cuisine.zip</code>.</li>
+  <li>Pour le PC : câble Ethernet (2 à 5 m), clavier, souris, un écran et son câble.</li>
+  <li><strong>Identifiants administrateur de la box</strong> (souvent sur l'étiquette sous la box).</li>
+  <li>Les deux tablettes chargées, leurs chargeurs et le support de la cuisine.</li>
+  <li>Ce guide (sur téléphone ou imprimé) et la <strong>fiche équipe</strong> imprimée.</li>
+</ul>
+
+<div class="astuce">
+  <strong>Créer la clé d'installation Ubuntu.</strong> Télécharger la dernière version <strong>LTS</strong> (support long terme) d'Ubuntu Desktop sur <code>ubuntu.com/download/desktop</code>, puis l'écrire sur la clé avec <strong>balenaEtcher</strong> (Windows, Mac ou Linux) ou <strong>Rufus</strong> (Windows).
+  <br><span class="petit">Configuration conseillée par Ubuntu pour la version Desktop (à vérifier sur leur site) : processeur 64 bits double cœur, 4 Go de mémoire, 25 Go de disque. Si le PC est plus faible, installer Ubuntu Server ou Debian sans bureau : le script d'installation fonctionne aussi.</span>
+</div>
+
+<div class="attention">
+  <strong>Installer Ubuntu efface tout le disque du PC.</strong> Récupérer avant tout ce qui doit être conservé. Si le PC est sous Windows et doit le rester, ne pas suivre l'étape 1 et me prévenir : l'installation se fait autrement.
+</div>
+
+<h2>1. Installer Ubuntu sur le PC <span class="duree">30 à 45 min</span></h2>
+<ol>
+  <li>Brancher le PC <strong>en Ethernet sur la box</strong>, puis l'écran, le clavier et la souris.</li>
+  <li>Démarrer sur la clé USB : au démarrage, appuyer sur la touche du menu de démarrage (souvent <code>F12</code>, <code>F11</code>, <code>F9</code> ou <code>Échap</code>, selon la marque).</li>
+  <li>Choisir « Installer Ubuntu », langue française, clavier français, puis « Effacer le disque et installer Ubuntu ».</li>
+  <li>Nom de l'ordinateur : <code>ocrousti-serveur</code>. Choisir un nom d'utilisateur et un mot de passe, et les <strong>noter dans le tableau en fin de guide</strong>.</li>
+  <li>Une fois Ubuntu installé et redémarré, ouvrir le Terminal (<code>Ctrl + Alt + T</code>) et faire les mises à jour :
+    <pre>sudo apt update &amp;&amp; sudo apt upgrade -y</pre>
+  </li>
+</ol>
+
+<h2>2. Réglage du BIOS <span class="duree">5 min</span></h2>
+<p>But : après une coupure de courant, le PC redémarre seul, sans que personne n'appuie sur le bouton.</p>
+<ol>
+  <li>Redémarrer et entrer dans le BIOS (souvent <code>F2</code>, <code>F10</code>, <code>Suppr</code> ou <code>F1</code>).</li>
+  <li>Chercher le réglage de reprise après coupure. Son nom varie selon la marque : par exemple « After Power Loss », « AC Power Recovery », « Restore on AC Power Loss ».</li>
+  <li>Le mettre sur <strong>Power On</strong> (ou « On »), puis enregistrer et quitter (souvent <code>F10</code>).</li>
+</ol>
+
+<h2>3. Installer l'application <span class="duree">5 à 10 min</span></h2>
+<ol>
+  <li>Copier <code>commande-cuisine.zip</code> de la clé n°2 vers le dossier personnel, clic droit, « Extraire ici ».</li>
+  <li>Dans le Terminal :
+<pre>cd ~/commande-cuisine
+sudo bash installer.sh</pre>
+  </li>
+  <li>Le script installe tout automatiquement (Node.js, service, sauvegarde quotidienne, pare-feu, désactivation de la veille). À la fin, il affiche les adresses à utiliser, par exemple :
+<pre>Caisse   : http://192.168.1.50/caisse
+Cuisine  : http://192.168.1.50/cuisine
+Réglages : http://192.168.1.50/reglages</pre>
+    <strong>Noter l'adresse</strong> dans le tableau en fin de guide.
+  </li>
+</ol>
+<p class="petit">Le script peut être relancé à tout moment (par exemple pour une mise à jour) : il conserve les plats, les options, le code PIN et l'historique.</p>
+
+<h2>4. Fixer l'adresse du PC dans la box <span class="duree">10 min</span></h2>
+<p>Sans ce réglage, la box peut changer l'adresse du PC et les tablettes ne le trouveraient plus.</p>
+<ol>
+  <li>Sur le PC, ouvrir l'interface de la box dans le navigateur (souvent <code>192.168.1.1</code> ou <code>192.168.1.254</code>, voir l'étiquette de la box).</li>
+  <li>Chercher le menu DHCP, puis « bail statique », « baux DHCP », « IP fixe » ou « réservation d'adresse » (le nom dépend de la box).</li>
+  <li>Associer l'appareil <code>ocrousti-serveur</code> à l'adresse affichée par le script, puis enregistrer.</li>
+  <li>Redémarrer le PC et vérifier que l'adresse n'a pas changé :
+    <pre>hostname -I</pre>
+  </li>
+</ol>
+
+<h2 class="saut">5. Préparer les tablettes <span class="duree">15 min chacune</span></h2>
+<ol>
+  <li>Connecter la tablette au <strong>Wi-Fi principal</strong> de la box, <strong>pas au Wi-Fi invité</strong> : celui-ci isole souvent les appareils entre eux.</li>
+  <li>Ouvrir Chrome et taper l'adresse : <code>http://ADRESSE/caisse</code> sur la tablette caisse, <code>http://ADRESSE/cuisine</code> sur la tablette cuisine.</li>
+  <li>Menu ⋮ de Chrome → <strong>« Ajouter à l'écran d'accueil »</strong>. L'application s'ouvre ensuite en plein écran depuis son icône.</li>
+  <li><strong>Écran toujours allumé</strong> pendant la charge : Paramètres → À propos de la tablette → toucher 7 fois « Numéro de build » pour activer les options pour les développeurs, puis Options pour les développeurs → « Rester activé ».</li>
+  <li><strong>Épinglage de l'application</strong> (facultatif, conseillé en cuisine) : il empêche de quitter l'application par erreur. Selon la marque, ce réglage est dans Paramètres → Sécurité.</li>
+  <li>Volume <strong>au maximum</strong> en cuisine, et désactiver le mode « Ne pas déranger ».</li>
+  <li>En cuisine, à chaque ouverture de l'application : toucher <strong>« Toucher pour démarrer »</strong> pour activer le son.</li>
+</ol>
+
+<h2>6. Réglages avec le gérant <span class="duree">15 min</span></h2>
+<ul class="case">
+  <li>Ouvrir <code>http://ADRESSE/reglages</code>, code PIN par défaut <code>1234</code>.</li>
+  <li><strong>Changer le code PIN</strong> (en bas de l'onglet « Plats et options ») et le noter.</li>
+  <li>Vérifier la liste des plats (ajouter, renommer, supprimer si besoin).</li>
+  <li>Sur la caisse : « Organiser les plats » dans l'ordre souhaité.</li>
+  <li>Activer les options choisies par le gérant :
+    <ul class="case">
+      <li>Annulation des demandes par la caisse</li>
+      <li>Rétablir un FAIT appuyé par erreur</li>
+      <li>Prévenir la caisse quand c'est prêt</li>
+      <li>Relance sonore des demandes en retard (délai : 5 / 10 / 15 min)</li>
+      <li>Signaler les plats en rupture</li>
+      <li>Regrouper les demandes identiques</li>
+    </ul>
+  </li>
+</ul>
+
+<h2>7. Tests avant de partir <span class="duree">20 min</span></h2>
+<ul class="case">
+  <li>Envoyer « 5 Frites » depuis la caisse : la demande apparaît en cuisine avec un son.</li>
+  <li>Envoyer une demande <strong>URGENT</strong> : elle passe en tête de liste en cuisine.</li>
+  <li>Appuyer sur <strong>FAIT</strong> en cuisine : la demande disparaît aussi de la caisse.</li>
+  <li>Le son s'entend en cuisine <strong>hottes allumées</strong>.</li>
+  <li>Le Wi-Fi tient à l'emplacement exact de la tablette cuisine (sinon prévoir un point d'accès).</li>
+  <li>Mettre une tablette en mode avion 10 secondes puis le retirer : le bandeau repasse à « Connecté » tout seul.</li>
+  <li><strong>Débrancher le PC</strong> au mur, puis le rebrancher : il doit redémarrer seul, et les tablettes se reconnecter en 1 à 2 minutes sans rien toucher.</li>
+</ul>
+
+<h2>8. Mise en main de l'équipe <span class="duree">10 min</span></h2>
+<ul class="case">
+  <li>Démonstration sur les deux tablettes, avec chaque personne qui envoie et valide une demande.</li>
+  <li>Afficher la <strong>fiche équipe</strong> près de la caisse et en cuisine.</li>
+  <li>Expliquer qu'il ne faut <strong>jamais éteindre ni débrancher le PC serveur</strong>.</li>
+</ul>
+
+<h2 class="saut">Dépannage</h2>
+<table>
+  <tr><th>Problème</th><th>Solution</th></tr>
+  <tr><td>Le script s'arrête sur une erreur</td><td>Lire le message en rouge. Pour voir les erreurs du service : <code>journalctl -u commande-cuisine -n 50</code></td></tr>
+  <tr><td>La tablette n'ouvre pas la page</td><td>Vérifier qu'elle est sur le Wi-Fi principal (pas invité). Sur le PC, vérifier que l'application tourne : <code>sudo systemctl status commande-cuisine</code> (doit indiquer « active (running) »).</td></tr>
+  <tr><td>« Connexion perdue » sur une tablette</td><td>Wi-Fi coupé ou PC éteint. L'application se reconnecte seule dès que c'est rétabli.</td></tr>
+  <tr><td>Pas de son en cuisine</td><td>Toucher « Toucher pour démarrer » (si l'écran est apparu), vérifier le volume et le mode « Ne pas déranger ».</td></tr>
+  <tr><td>Redémarrer l'application</td><td><code>sudo systemctl restart commande-cuisine</code></td></tr>
+  <tr><td>Code PIN oublié</td><td>Sur le PC : <code>sudo commande-cuisine-reinitialiser-pin</code>. Le code redevient <code>1234</code>, à changer aussitôt dans les Réglages.</td></tr>
+  <tr><td>Mettre à jour l'application</td><td>Extraire le nouveau ZIP, puis relancer <code>sudo bash installer.sh</code> depuis ce dossier. Les données sont conservées.</td></tr>
+  <tr><td>Retrouver une sauvegarde</td><td>Dossier <code>/var/backups/commande-cuisine</code> (une par nuit, 30 jours conservés).</td></tr>
+</table>
+
+<h2>Informations à noter (à conserver, ne pas afficher)</h2>
+<table class="remplir">
+  <tr><th>Élément</th><th>Valeur</th></tr>
+  <tr><td>Adresse du PC serveur</td><td>http://</td></tr>
+  <tr><td>Utilisateur Ubuntu</td><td></td></tr>
+  <tr><td>Mot de passe Ubuntu</td><td></td></tr>
+  <tr><td>Code PIN des Réglages</td><td></td></tr>
+  <tr><td>Accès à l'interface de la box</td><td></td></tr>
+  <tr><td>Nom du Wi-Fi utilisé par les tablettes</td><td></td></tr>
+  <tr><td>Options activées</td><td></td></tr>
+  <tr><td>Date d'installation</td><td></td></tr>
+</table>
+
+</body>
+</html>
