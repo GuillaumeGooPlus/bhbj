@@ -39,7 +39,7 @@
   <img src="../public/logo.png" alt="">
   <div>
     <h1>Installation du serveur</h1>
-    <p>Plateforme O'Crousti · application Demandes cuisine · durée totale estimée : 2 h 30 à 3 h</p>
+    <p>Plateforme O'Crousti · 6 applications · durée totale estimée : 3 h à 3 h 30</p>
   </div>
 </header>
 
@@ -50,6 +50,7 @@
   <li>Pour le PC : câble Ethernet (2 à 5 m), clavier, souris, un écran et son câble.</li>
   <li><strong>Identifiants administrateur de la box</strong> (souvent sur l'étiquette sous la box).</li>
   <li>Les deux tablettes chargées, leurs chargeurs et le support de la cuisine.</li>
+  <li>Pour l'écran TV (facultatif) : la TV de la salle et un <strong>câble DisplayPort vers HDMI</strong> assez long pour relier le PC serveur à la TV.</li>
   <li>Ce guide (sur téléphone ou imprimé) et la <strong>fiche équipe</strong> imprimée.</li>
 </ul>
 
@@ -109,23 +110,44 @@ Réglages : http://192.168.1.50/reglages</pre>
   </li>
 </ol>
 
-<h2 class="saut">5. Préparer les tablettes <span class="duree">15 min chacune</span></h2>
+<h2>5. Écran TV des ruptures (facultatif) <span class="duree">15 min</span></h2>
+<p>La TV affiche en salle « Aujourd'hui, il n'y a plus de… », ou le logo quand tout est disponible.</p>
+<ol>
+  <li>Relier la TV au PC serveur (câble DisplayPort vers HDMI) et choisir l'entrée HDMI sur la TV.</li>
+  <li>Dans le Terminal, <strong>sans sudo</strong> :
+<pre>cd ~/ocrousti-plateforme
+bash configurer-ecran-tv.sh</pre>
+  </li>
+  <li>Activer la <strong>connexion automatique</strong> : Paramètres → Système → Utilisateurs → « Connexion automatique ». Sans elle, après une coupure de courant, le PC reste bloqué sur l'écran du mot de passe et la TV n'affiche rien.</li>
+  <li>Redémarrer le PC : l'écran des ruptures doit s'ouvrir seul en plein écran au bout de 15 à 30 secondes. Pour quitter le plein écran : <code>Alt + F4</code>.</li>
+</ol>
+<p class="petit">Variante sans câble : ouvrir <code>http://ADRESSE/ecran</code> dans le navigateur d'une TV connectée. À tester, car certains navigateurs de TV sont très limités.</p>
+
+<h2>6. Préparer les tablettes <span class="duree">15 min chacune</span></h2>
 <ol>
   <li>Connecter la tablette au <strong>Wi-Fi principal</strong> de la box, <strong>pas au Wi-Fi invité</strong> : celui-ci isole souvent les appareils entre eux.</li>
-  <li>Ouvrir Chrome et taper l'adresse : <code>http://ADRESSE/caisse</code> sur la tablette caisse, <code>http://ADRESSE/cuisine</code> sur la tablette cuisine.</li>
-  <li>Menu ⋮ de Chrome → <strong>« Ajouter à l'écran d'accueil »</strong>. L'application s'ouvre ensuite en plein écran depuis son icône.</li>
+  <li>Ouvrir Chrome et ajouter chaque écran utile avec le menu ⋮ → <strong>« Ajouter à l'écran d'accueil »</strong> (chaque écran s'ouvre ensuite en plein écran depuis son icône) :
+    <ul>
+      <li><strong>tablette caisse</strong> : <code>http://ADRESSE/caisse</code> et <code>http://ADRESSE/vitrine</code> ;</li>
+      <li><strong>tablette cuisine</strong> : <code>http://ADRESSE/cuisine</code> et <code>http://ADRESSE/huile</code>.</li>
+    </ul>
+    Le gérant peut ajouter <code>http://ADRESSE/prevision</code> et <code>http://ADRESSE/consignes</code> sur son téléphone, s'il est sur le Wi-Fi du restaurant.
+  </li>
   <li><strong>Écran toujours allumé</strong> pendant la charge : Paramètres → À propos de la tablette → toucher 7 fois « Numéro de build » pour activer les options pour les développeurs, puis Options pour les développeurs → « Rester activé ».</li>
   <li><strong>Épinglage de l'application</strong> (facultatif, conseillé en cuisine) : il empêche de quitter l'application par erreur. Selon la marque, ce réglage est dans Paramètres → Sécurité.</li>
   <li>Volume <strong>au maximum</strong> en cuisine, et désactiver le mode « Ne pas déranger ».</li>
-  <li>En cuisine, à chaque ouverture de l'application : toucher <strong>« Toucher pour démarrer »</strong> pour activer le son.</li>
+  <li>En cuisine, à chaque ouverture de l'application : toucher <strong>« Toucher pour démarrer »</strong> pour activer le son. Sur les autres écrans, le son s'active au premier appui.</li>
 </ol>
 
-<h2>6. Réglages avec le gérant <span class="duree">15 min</span></h2>
+<h2>7. Réglages avec le gérant <span class="duree">25 min</span></h2>
 <ul class="case">
   <li>Ouvrir <code>http://ADRESSE/reglages</code> (Réglages généraux), code PIN par défaut <code>1234</code>.</li>
   <li>Indiquer le <strong>nom et la ville du restaurant</strong> (affichés sur l'écran d'accueil).</li>
   <li><strong>Changer le code PIN</strong> (en bas de la page) et le noter. Ce code protège les réglages de toutes les applications.</li>
-  <li>Toucher « Réglages de l'application » sous <strong>Demandes cuisine</strong>, puis vérifier la liste des plats (ajouter, renommer, supprimer si besoin).</li>
+  <li><strong>Choisir les applications</strong> à garder actives (interrupteurs). Celles qui sont désactivées disparaissent de l'écran d'accueil.</li>
+  <li><strong>Minuteurs de vitrine</strong> (« Réglages de l'application ») : vérifier la liste des produits et <strong>remplacer chaque délai d'exemple</strong> (60 min) par le délai de maintien prévu par le plan d'hygiène du restaurant.</li>
+  <li><strong>Suivi de l'huile</strong> : nommer les friteuses et <strong>remplacer le délai d'exemple</strong> (7 jours) par la fréquence de changement pratiquée. Toucher « Huile changée » si l'huile a été changée aujourd'hui.</li>
+  <li><strong>Demandes cuisine</strong> (« Réglages de l'application ») : vérifier la liste des plats (ajouter, renommer, supprimer si besoin).</li>
   <li>Sur la caisse : « Organiser les plats » dans l'ordre souhaité.</li>
   <li>Activer les options choisies par le gérant :
     <ul class="case">
@@ -139,23 +161,32 @@ Réglages : http://192.168.1.50/reglages</pre>
   </li>
 </ul>
 
-<h2>7. Tests avant de partir <span class="duree">20 min</span></h2>
+<h2>8. Tests avant de partir <span class="duree">30 min</span></h2>
 <ul class="case">
   <li>Envoyer « 5 Frites » depuis la caisse : la demande apparaît en cuisine avec un son.</li>
   <li>Envoyer une demande <strong>URGENT</strong> : elle passe en tête de liste en cuisine.</li>
   <li>Appuyer sur <strong>FAIT</strong> en cuisine : la demande disparaît aussi de la caisse.</li>
   <li>Le son s'entend en cuisine <strong>hottes allumées</strong>.</li>
+  <li><strong>Vitrine</strong> : mettre un bac en vitrine, puis le déclarer « Vendu ». Pour tester l'alerte sans attendre, créer un produit de test avec un délai de 5 minutes, puis le supprimer.</li>
+  <li><strong>Écran TV</strong> : signaler un produit épuisé (Ruptures, en cuisine ou en vitrine) : il apparaît sur la TV en quelques secondes. Le rendre disponible : il disparaît.</li>
+  <li><strong>Consignes</strong> : publier une consigne de test : elle s'affiche en bandeau sur la caisse et en cuisine, pas sur la TV. L'effacer.</li>
   <li>Le Wi-Fi tient à l'emplacement exact de la tablette cuisine (sinon prévoir un point d'accès).</li>
   <li>Mettre une tablette en mode avion 10 secondes puis le retirer : le bandeau repasse à « Connecté » tout seul.</li>
-  <li><strong>Débrancher le PC</strong> au mur, puis le rebrancher : il doit redémarrer seul, et les tablettes se reconnecter en 1 à 2 minutes sans rien toucher.</li>
+  <li><strong>Débrancher le PC</strong> au mur, puis le rebrancher : il doit redémarrer seul, les tablettes se reconnecter en 1 à 2 minutes sans rien toucher, et la TV réafficher l'écran des ruptures.</li>
 </ul>
 
-<h2>8. Mise en main de l'équipe <span class="duree">10 min</span></h2>
+<h2>9. Mise en main de l'équipe <span class="duree">15 min</span></h2>
 <ul class="case">
-  <li>Démonstration sur les deux tablettes, avec chaque personne qui envoie et valide une demande.</li>
+  <li>Démonstration sur les deux tablettes, avec chaque personne qui envoie et valide une demande, met un bac en vitrine et le déclare vendu.</li>
+  <li>Insister sur un point : <strong>chaque bac mis en vitrine doit être enregistré</strong>. C'est ce qui alimente les alertes, le bilan des pertes et la prévision.</li>
   <li>Afficher la <strong>fiche équipe</strong> près de la caisse et en cuisine.</li>
   <li>Expliquer qu'il ne faut <strong>jamais éteindre ni débrancher le PC serveur</strong>.</li>
 </ul>
+
+<h2>Mode démonstration (pour présenter sans toucher aux vraies données)</h2>
+<p>Depuis le dossier <code>ocrousti-plateforme</code>, sur le PC serveur ou sur un ordinateur portable avec Node.js :</p>
+<pre>node demo/demarrer-demo.js</pre>
+<p>La plateforme démarre sur le port <strong>8080</strong> avec 5 semaines d'historique fictif (prévision et statistiques remplies). Les adresses à taper sur les tablettes s'affichent, par exemple <code>http://192.168.1.50:8080/</code>. Les vraies données ne sont jamais modifiées. Arrêter avec <code>Ctrl + C</code>.</p>
 
 <h2 class="saut">Dépannage</h2>
 <table>
@@ -164,6 +195,8 @@ Réglages : http://192.168.1.50/reglages</pre>
   <tr><td>La tablette n'ouvre pas la page</td><td>Vérifier qu'elle est sur le Wi-Fi principal (pas invité). Sur le PC, vérifier que l'application tourne : <code>sudo systemctl status ocrousti</code> (doit indiquer « active (running) »).</td></tr>
   <tr><td>« Connexion perdue » sur une tablette</td><td>Wi-Fi coupé ou PC éteint. L'application se reconnecte seule dès que c'est rétabli.</td></tr>
   <tr><td>Pas de son en cuisine</td><td>Toucher « Toucher pour démarrer » (si l'écran est apparu), vérifier le volume et le mode « Ne pas déranger ».</td></tr>
+  <tr><td>La TV n'affiche rien après un redémarrage</td><td>Vérifier la connexion automatique (étape 5). Pour relancer l'écran à la main : <code>bash configurer-ecran-tv.sh</code> puis redémarrer.</td></tr>
+  <tr><td>Une application n'apparaît pas sur l'accueil</td><td>Elle est désactivée : Réglages généraux → interrupteur de l'application.</td></tr>
   <tr><td>Redémarrer l'application</td><td><code>sudo systemctl restart ocrousti</code></td></tr>
   <tr><td>Code PIN oublié</td><td>Sur le PC : <code>sudo ocrousti-reinitialiser-pin</code>. Le code redevient <code>1234</code>, à changer aussitôt dans les Réglages généraux.</td></tr>
   <tr><td>Mettre à jour l'application</td><td>Extraire le nouveau ZIP, puis relancer <code>sudo bash installer.sh</code> depuis ce dossier. Les données sont conservées.</td></tr>
@@ -179,7 +212,8 @@ Réglages : http://192.168.1.50/reglages</pre>
   <tr><td>Code PIN des Réglages</td><td></td></tr>
   <tr><td>Accès à l'interface de la box</td><td></td></tr>
   <tr><td>Nom du Wi-Fi utilisé par les tablettes</td><td></td></tr>
-  <tr><td>Options activées</td><td></td></tr>
+  <tr><td>Applications et options activées</td><td></td></tr>
+  <tr><td>Délais réglés (vitrine, huile)</td><td></td></tr>
   <tr><td>Date d'installation</td><td></td></tr>
 </table>
 
