@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/logo-192.png">
+  <title>Réglages · Suivi de l'huile</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <img class="logo" src="/logo-192.png" alt="O'Crousti Poulet">
+    <h1>Réglages · Huile</h1>
+    <button type="button" id="btn-verrouiller" class="btn-secondaire">Verrouiller</button>
+    <a class="btn-secondaire" href="/reglages">Réglages généraux</a>
+    <span id="statut" class="statut">Connexion…</span>
+  </header>
+
+  <main class="reglages" id="contenu" hidden>
+    <h2 class="titre-section">Friteuses</h2>
+    <p id="alerte-exemple" class="alerte-pin" hidden>
+      Certains délais sont des <strong>valeurs d'exemple</strong>. Réglez-les selon l'usage de chaque friteuse et vos procédures.
+    </p>
+    <form id="form-ajout" class="ajout-plat" autocomplete="off">
+      <label for="nouveau-nom" class="sr-only">Nom de la friteuse</label>
+      <input id="nouveau-nom" type="text" maxlength="30" placeholder="Nom de la friteuse" required>
+      <label for="nouveau-seuil" class="sr-only">Changer tous les combien de jours</label>
+      <input id="nouveau-seuil" class="champ-delai" type="number" min="1" max="60" step="1" placeholder="Jours" required>
+      <button type="submit">Ajouter</button>
+    </form>
+    <ul id="friteuses" class="gestion-plats"></ul>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/commun.js"></script>
+  <script src="/apps/huile/reglages.js"></script>
+</body>
+</html>

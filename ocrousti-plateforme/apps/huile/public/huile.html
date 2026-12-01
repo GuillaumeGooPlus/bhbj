@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/logo-192.png">
+  <title>Suivi de l'huile</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <img class="logo" src="/logo-192.png" alt="O'Crousti Poulet">
+    <h1>Huile des friteuses</h1>
+    <a class="btn-secondaire" href="/">Accueil</a>
+    <span id="statut" class="statut">Connexion…</span>
+  </header>
+
+  <main class="reglages">
+    <div id="friteuses" class="friteuses"></div>
+
+    <h2 class="titre-section">Derniers changements</h2>
+    <ul id="historique" class="historique-huile"></ul>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/commun.js"></script>
+  <script src="/apps/huile/huile.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/logo-192.png">
+  <title>Consignes du jour</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <img class="logo" src="/logo-192.png" alt="O'Crousti Poulet">
+    <h1>Consignes du jour</h1>
+    <button type="button" id="btn-verrouiller" class="btn-secondaire">Verrouiller</button>
+    <a class="btn-secondaire" href="/">Accueil</a>
+    <span id="statut" class="statut">Connexion…</span>
+  </header>
+
+  <main class="reglages" id="contenu" hidden>
+    <p class="note">Le message s'affiche en bandeau jaune sur toutes les tablettes de l'équipe (pas sur l'écran TV des clients).</p>
+    <form id="form-consigne" class="option form-consigne" autocomplete="off">
+      <div class="texte">
+        <label for="message" class="titre-champ">Message</label>
+        <textarea id="message" maxlength="160" rows="3" placeholder="Ex. : Livraison de poulet à 15 h, prévoir de la place en chambre froide."></textarea>
+        <p class="compteur-car"><span id="nb-car">0</span> / 160</p>
+        <label class="case-option">
+          <input type="checkbox" id="effacer-lendemain" checked>
+          Effacer automatiquement le lendemain
+        </label>
+        <div class="actions-consigne">
+          <button type="submit">Publier</button>
+          <button type="button" id="btn-effacer" class="secondaire">Effacer la consigne</button>
+        </div>
+      </div>
+    </form>
+    <p id="publiee" class="note"></p>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/commun.js"></script>
+  <script src="/apps/consignes/consignes.js"></script>
+</body>
+</html>

@@ -1138,3 +1138,84 @@ body.page-ecran { background: #000; color: #fff; overflow: hidden; cursor: none;
 .dates-reference { font-weight: 400; }
 
 .detail-valeurs { color: var(--texte-doux); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- Suivi de l'huile ---------- */
+.friteuses { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+
+.friteuse {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--rayon);
+  background: var(--surface);
+  border-top: 10px solid var(--succes);
+  box-shadow: var(--ombre);
+}
+
+.friteuse.bientot { border-top-color: var(--alerte); }
+
+.friteuse.a-changer { border-top-color: var(--urgent); background: var(--urgent-fond); }
+
+.friteuse.inconnu { border-top-color: var(--bord); }
+
+.friteuse h2 { margin: 0; font-size: 1.4rem; }
+
+.friteuse p { margin: 4px 0 0; }
+
+.friteuse-statut { font-size: 1.5rem; font-weight: 800; color: var(--succes); }
+
+.friteuse.bientot .friteuse-statut { color: #b45309; }
+
+.friteuse.a-changer .friteuse-statut { color: var(--urgent); }
+
+.friteuse.inconnu .friteuse-statut { color: var(--texte-doux); }
+
+.friteuse-depuis, .friteuse-seuil { color: var(--texte-doux); }
+
+.btn-huile {
+  margin-top: auto;
+  min-height: 72px;
+  border-radius: var(--rayon);
+  background: var(--primaire);
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.btn-huile.confirmer { background: var(--marque); color: #000; }
+
+.historique-huile { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+
+.historique-huile li { padding: 10px 14px; border-radius: 10px; background: var(--surface); }
+
+/* ---------- Consignes du jour ---------- */
+.form-consigne .texte { display: flex; flex-direction: column; gap: 10px; }
+
+.titre-champ { font-weight: 700; font-size: 1.1rem; }
+
+.form-consigne textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 2px solid var(--bord);
+  font: inherit;
+  font-size: 1.15rem;
+  resize: vertical;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.form-consigne textarea:focus { outline: none; border-color: var(--primaire); }
+
+.compteur-car { margin: 0; color: var(--texte-doux); text-align: right; }
+
+.case-option { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+
+.case-option input { width: 24px; height: 24px; }
+
+.actions-consigne { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.actions-consigne button { min-height: 56px; padding: 0 22px; border-radius: 10px; background: var(--primaire); color: #fff; font-weight: 800; font-size: 1.1rem; }
+
+.actions-consigne button.secondaire { background: var(--surface); color: var(--texte); border: 2px solid var(--bord); }
