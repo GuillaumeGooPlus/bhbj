@@ -7,7 +7,18 @@ Serveur local qui héberge les applications du restaurant, sur les tablettes de 
 - Les tablettes n'ont rien à installer : un navigateur suffit.
 - Plusieurs applications sur un seul serveur, avec un **portail d'accueil**, un **code PIN commun** et des **réglages par application**.
 
-Application disponible : **Demandes cuisine** (la caisse demande des plats à la cuisine, qui les valide une fois prêts).
+Applications disponibles (chacune s'active ou se désactive dans les Réglages généraux) :
+
+| Application | Adresse | En bref |
+|---|---|---|
+| **Demandes cuisine** | `/caisse`, `/cuisine` | La caisse demande des plats à la cuisine, qui les valide une fois prêts. |
+| **Minuteurs de vitrine** | `/vitrine` | Un minuteur par bac en vitrine, alerte à la fin du délai de maintien, vendu ou jeté, ruptures, bilan des pertes. |
+| **Prévision de production** | `/prevision` | Combien préparer pour un jour donné : moyenne des 4 derniers mêmes jours, produit par produit et heure par heure. |
+| **Écran TV des ruptures** | `/ecran` | Page plein écran pour la TV de la salle : « Aujourd'hui, il n'y a plus de… ». Logo quand tout est disponible. |
+| **Suivi de l'huile** | `/huile` | Dernier changement d'huile de chaque friteuse, alerte quand il est temps de la changer, historique. |
+| **Consignes du jour** | `/consignes` | Message du gérant affiché en bandeau jaune sur toutes les tablettes de l'équipe (pas sur l'écran TV). |
+
+**Valeurs d'exemple.** Les délais de maintien en vitrine (60 min) et de changement d'huile (7 jours) livrés par défaut sont des **exemples de démonstration, pas des normes**. Ils sont signalés « exemple » à l'écran tant que le gérant ne les a pas réglés selon son plan de maîtrise sanitaire et ses procédures.
 
 ## Organisation
 
@@ -16,12 +27,17 @@ ocrousti-plateforme/
 ├── server.js        noyau : serveur, portail, code PIN, temps réel, chargement des applications
 ├── noyau/           briques communes (HTTP, stockage, temps réel, sécurité)
 ├── apps/
-│   ├── cuisine/     application « Demandes cuisine »
+│   ├── cuisine/     Demandes cuisine
+│   ├── vitrine/     Minuteurs de vitrine
+│   ├── prevision/   Prévision de production
+│   ├── ecran/       Écran TV des ruptures
+│   ├── huile/       Suivi de l'huile
+│   ├── consignes/   Consignes du jour
 │   └── _modele/     modèle à copier pour créer une application (voir son README)
 ├── public/          portail, Réglages généraux, styles, logo, fonctions communes (commun.js)
 ├── data/            données du restaurant (créé à l'exécution, jamais écrasé par une mise à jour)
 │   ├── plateforme.json   nom du restaurant, applications actives, code PIN (haché)
-│   └── cuisine/          données de l'application Demandes cuisine
+│   └── <application>/    données de chaque application (cuisine/, vitrine/, huile/…)
 ├── installer.sh     installation et mise à jour sur le PC serveur
 └── docs/            guide d'installation et fiche équipe (PDF)
 ```
@@ -34,6 +50,20 @@ ocrousti-plateforme/
 | `/reglages` | Réglages généraux (code PIN) : applications actives, nom du restaurant, code PIN |
 | `/caisse`, `/cuisine` | Demandes cuisine |
 | `/reglages/cuisine` | Réglages de Demandes cuisine : plats, options, statistiques |
+| `/vitrine`, `/reglages/vitrine` | Minuteurs de vitrine et leurs réglages (produits, délais, pertes) |
+| `/prevision` | Prévision de production |
+| `/ecran` | Écran TV des ruptures |
+| `/huile`, `/reglages/huile` | Suivi de l'huile et ses réglages (friteuses, délais) |
+| `/consignes` | Consignes du jour (code PIN) |
+
+## Écran TV des ruptures : installation
+
+La TV affiche la page `http://ADRESSE-DU-PC/ecran`. Deux possibilités :
+
+1. **TV branchée au PC serveur** (câble DisplayPort vers HDMI). Sur le PC, lancer Chromium ou Chrome en plein écran sur cette page, par exemple : `chromium --kiosk http://localhost/ecran` (ou `google-chrome --kiosk …`). Pour le démarrage automatique, ajouter cette commande aux « Applications au démarrage » d'Ubuntu.
+2. **TV connectée** : ouvrir l'adresse dans le navigateur de la TV. À tester sur place : certains navigateurs de TV sont très limités.
+
+La page n'affiche jamais d'erreur aux clients : si le serveur ou une application ne répond plus, elle réessaie seule.
 
 ## Demandes cuisine : fonctionnalités
 
