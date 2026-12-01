@@ -1090,3 +1090,36 @@ body.page-cuisine {
 @media (prefers-reduced-motion: reduce) {
   .bac.depasse { animation: none; box-shadow: 0 0 0 3px var(--urgent) inset; }
 }
+
+/* ---------- Écran TV des ruptures (lisible de loin, tailles relatives à l'écran) ---------- */
+body.page-ecran { background: #000; color: #fff; overflow: hidden; cursor: none; }
+
+.ecran { height: 100%; display: flex; align-items: center; justify-content: center; padding: 4vh 5vw; }
+
+.ecran-accueil { display: flex; flex-direction: column; align-items: center; gap: 3vh; }
+
+.ecran-accueil img { width: min(40vh, 60vw); height: auto; }
+
+.ecran-nom { margin: 0; color: var(--marque); font-size: 4vh; font-weight: 700; }
+
+.ecran-ruptures { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4vh; }
+
+.ecran-ruptures header { display: flex; align-items: center; gap: 3vw; }
+
+.ecran-ruptures header img { width: 12vh; height: 12vh; }
+
+.ecran-ruptures h1 { margin: 0; font-size: 6vh; color: var(--marque); }
+
+.ecran-ruptures ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2.5vh 3vw; }
+
+.ecran-ruptures li {
+  padding: 2vh 3vw;
+  border: 0.6vh solid var(--marque);
+  border-radius: 2vh;
+  font-size: 7vh;
+  font-weight: 800;
+}
+
+.ecran-ruptures ul.nombreuses li { font-size: 4.5vh; padding: 1.5vh 2vw; }
+
+.ecran-excuse { margin: 0; color: #bdbdbd; font-size: 3.2vh; }

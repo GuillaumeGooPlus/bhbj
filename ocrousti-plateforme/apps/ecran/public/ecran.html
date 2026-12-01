@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/logo-192.png">
+  <title>O'Crousti · Écran</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<!-- data-consignes="non" : les consignes sont réservées à l'équipe, pas affichées aux clients. -->
+<body class="page-ecran" data-consignes="non">
+  <main class="ecran">
+    <section id="tout-dispo" class="ecran-accueil">
+      <img src="/logo.png" alt="O'Crousti Poulet">
+      <p id="nom-restaurant" class="ecran-nom"></p>
+    </section>
+
+    <section id="ruptures" class="ecran-ruptures" hidden aria-live="polite">
+      <header>
+        <img src="/logo-192.png" alt="O'Crousti Poulet">
+        <h1>Aujourd'hui, il n'y a plus de :</h1>
+      </header>
+      <ul id="liste"></ul>
+      <p class="ecran-excuse">Merci de votre compréhension.</p>
+    </section>
+  </main>
+  <script src="/commun.js"></script>
+  <script src="/apps/ecran/ecran.js"></script>
+</body>
+</html>
