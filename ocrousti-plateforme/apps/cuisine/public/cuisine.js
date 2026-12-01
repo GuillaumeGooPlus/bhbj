@@ -108,7 +108,7 @@
     b.disabled = true;
     b.textContent = '…';
     try {
-      const faite = await App.api('POST', `/api/demandes/${b.dataset.fait}/fait`);
+      const faite = await App.api('POST', `/api/cuisine/demandes/${b.dataset.fait}/fait`);
       if (options.retablir) montrerBandeau(faite);
     } catch (e) {
       App.toast(e.message, 'erreur');
@@ -137,7 +137,7 @@
     if (!derniereFaite) return;
     el.retablir.disabled = true;
     try {
-      await App.api('POST', `/api/demandes/${derniereFaite.id}/retablir`);
+      await App.api('POST', `/api/cuisine/demandes/${derniereFaite.id}/retablir`);
       App.toast('Demande remise dans la liste', 'succes');
     } catch (e) {
       App.toast(e.message, 'erreur');
@@ -177,7 +177,7 @@
     const plat = plats.find((p) => p.id === b.dataset.rupture);
     b.disabled = true;
     try {
-      await App.api('POST', `/api/plats/${plat.id}/rupture`, { epuise: !plat.epuise });
+      await App.api('POST', `/api/cuisine/plats/${plat.id}/rupture`, { epuise: !plat.epuise });
     } catch (e) {
       App.toast(e.message, 'erreur');
       b.disabled = false;
@@ -186,7 +186,7 @@
 
   /* ---------- Temps réel ---------- */
 
-  App.connecter((etat) => {
+  App.connecter('/api/cuisine/events', (etat) => {
     demandes = etat.demandes;
     options = etat.options || {};
     plats = etat.plats;

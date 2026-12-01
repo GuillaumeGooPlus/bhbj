@@ -1,7 +1,7 @@
 'use strict';
 
 (() => {
-  // Textes affichés pour chaque option (les clés correspondent à OPTIONS dans server.js).
+  // Textes affichés pour chaque option (les clés correspondent à OPTIONS dans apps/cuisine/app.js).
   const DESCRIPTIONS = {
     annulation: {
       titre: 'Annulation des demandes',
@@ -76,7 +76,7 @@
   formAjout.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     try {
-      const plat = await App.api('POST', '/api/plats', { nom: champAjout.value });
+      const plat = await App.api('POST', '/api/cuisine/plats', { nom: champAjout.value });
       champAjout.value = '';
       App.toast(`« ${plat.nom} » ajouté`, 'succes');
     } catch (e) {
@@ -109,7 +109,7 @@
       aSupprimer = null;
       b.disabled = true;
       try {
-        const plat = await App.api('POST', `/api/plats/${id}/supprimer`);
+        const plat = await App.api('POST', `/api/cuisine/plats/${id}/supprimer`);
         App.toast(`« ${plat.nom} » supprimé`, 'succes');
       } catch (e) {
         erreurReglage(e);
@@ -122,7 +122,7 @@
     ev.preventDefault();
     const form = ev.target.closest('[data-renommer]');
     try {
-      const plat = await App.api('POST', `/api/plats/${form.dataset.renommer}/renommer`, {
+      const plat = await App.api('POST', `/api/cuisine/plats/${form.dataset.renommer}/renommer`, {
         nom: form.querySelector('input').value,
       });
       enEdition = null;
@@ -168,7 +168,7 @@
     b.disabled = true;
     try {
       const valeur = 'valeur' in b.dataset ? Number(b.dataset.valeur) : !options[b.dataset.cle];
-      await App.api('POST', '/api/options', { cle: b.dataset.cle, valeur });
+      await App.api('POST', '/api/cuisine/options', { cle: b.dataset.cle, valeur });
       App.toast('Réglage enregistré', 'succes');
     } catch (e) {
       erreurReglage(e);
@@ -176,89 +176,10 @@
     }
   });
 
-  /* ---------- Code PIN ---------- */
-
-  const CLE_JETON = 'reglages-jeton';
-  const verrou = document.getElementById('verrou');
   const contenu = document.getElementById('contenu');
-  const points = document.getElementById('points');
-  const alertePin = document.getElementById('alerte-pin');
-  let saisie = '';
-
-  function afficherPoints() {
-    points.textContent = saisie ? '●'.repeat(saisie.length) : '\u00a0';
-  }
-
-  function verrouiller() {
-    App.definirJeton(null);
-    try { sessionStorage.removeItem(CLE_JETON); } catch { /* sans gravité */ }
-    saisie = '';
-    afficherPoints();
-    contenu.hidden = true;
-    verrou.hidden = false;
-  }
-
-  function deverrouiller(jeton, pinParDefaut) {
-    App.definirJeton(jeton);
-    try { sessionStorage.setItem(CLE_JETON, jeton); } catch { /* sans gravité */ }
-    if (typeof pinParDefaut === 'boolean') alertePin.hidden = !pinParDefaut;
-    verrou.hidden = true;
-    contenu.hidden = false;
-  }
-
-  async function valider() {
-    if (saisie.length < 4) return;
-    try {
-      const r = await App.api('POST', '/api/connexion', { pin: saisie });
-      deverrouiller(r.jeton, r.pinParDefaut);
-    } catch (e) {
-      App.toast(e.message, 'erreur');
-    }
-    saisie = '';
-    afficherPoints();
-  }
-
-  document.getElementById('touches').addEventListener('click', (ev) => {
-    const b = ev.target.closest('button');
-    if (!b) return;
-    if (b.dataset.chiffre && saisie.length < 8) saisie += b.dataset.chiffre;
-    else if (b.dataset.touche === 'effacer') saisie = saisie.slice(0, -1);
-    else if (b.dataset.touche === 'valider') return valider();
-    afficherPoints();
-  });
-
-  // Clavier physique (utile sur le mini-PC).
-  document.addEventListener('keydown', (ev) => {
-    if (verrou.hidden) return;
-    if (/^\d$/.test(ev.key) && saisie.length < 8) saisie += ev.key;
-    else if (ev.key === 'Backspace') saisie = saisie.slice(0, -1);
-    else if (ev.key === 'Enter') return valider();
-    else return;
-    afficherPoints();
-  });
-
-  document.getElementById('btn-verrouiller').addEventListener('click', verrouiller);
-
-  document.getElementById('form-pin').addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    const p1 = document.getElementById('pin-1');
-    const p2 = document.getElementById('pin-2');
-    if (p1.value !== p2.value) return App.toast('Les deux codes sont différents.', 'erreur');
-    try {
-      await App.api('POST', '/api/pin', { pin: p1.value });
-      p1.value = p2.value = '';
-      alertePin.hidden = true;
-      App.toast('Code PIN changé', 'succes');
-    } catch (e) {
-      erreurReglage(e);
-    }
-  });
-
-  // Session expirée (ou serveur redémarré) : on redemande le code.
-  function erreurReglage(e) {
-    App.toast(e.message, 'erreur');
-    if (e.statut === 401) verrouiller();
-  }
+  // Défini en fin de fichier, une fois tous les éléments de la page prêts.
+  let verrou = null;
+  const erreurReglage = (e) => verrou.erreur(e);
 
   /* ---------- Onglets ---------- */
 
@@ -419,7 +340,7 @@
     chargementEnCours = true;
     const { du, au } = periode();
     try {
-      afficherStats(await App.api('GET', `/api/stats?du=${du}&au=${au}`));
+      afficherStats(await App.api('GET', `/api/cuisine/stats?du=${du}&au=${au}`));
     } catch (e) {
       erreurReglage(e);
     } finally {
@@ -438,7 +359,7 @@
   elStats.export.addEventListener('click', async () => {
     const { du, au } = periode();
     try {
-      await App.telecharger(`/api/stats/export?du=${du}&au=${au}`, `demandes-${du}-au-${au}.csv`);
+      await App.telecharger(`/api/cuisine/stats/export?du=${du}&au=${au}`, `demandes-${du}-au-${au}.csv`);
     } catch (e) {
       erreurReglage(e);
     }
@@ -446,12 +367,11 @@
 
   setInterval(chargerStats, 60000); // actualisation pendant le service
 
-  try {
-    const jeton = sessionStorage.getItem(CLE_JETON);
-    if (jeton) deverrouiller(jeton);
-  } catch { /* stockage indisponible : code demandé */ }
+  /* ---------- Code PIN (commun à la plateforme) ---------- */
 
-  App.connecter((etat) => {
+  verrou = App.protegerParCode({ contenu, surDeverrouillage: () => chargerStats() });
+
+  App.connecter('/api/cuisine/events', (etat) => {
     options = etat.options || {};
     plats = etat.plats;
     if (enEdition && !plats.some((p) => p.id === enEdition)) enEdition = null;

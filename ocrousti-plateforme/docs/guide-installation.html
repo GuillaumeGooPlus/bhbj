@@ -39,14 +39,14 @@
   <img src="../public/logo.png" alt="">
   <div>
     <h1>Installation du serveur</h1>
-    <p>Demandes caisse → cuisine · O'Crousti Poulet · durée totale estimée : 2 h 30 à 3 h</p>
+    <p>Plateforme O'Crousti · application Demandes cuisine · durée totale estimée : 2 h 30 à 3 h</p>
   </div>
 </header>
 
 <h2>0. À préparer la veille</h2>
 <ul class="case">
   <li><strong>Clé USB n°1 (8 Go minimum)</strong> avec l'installateur Ubuntu, seulement si le PC n'est pas déjà sous Ubuntu ou Linux Mint (voir encadré).</li>
-  <li><strong>Clé USB n°2</strong> avec le fichier <code>commande-cuisine.zip</code>.</li>
+  <li><strong>Clé USB n°2</strong> avec le fichier <code>ocrousti-plateforme.zip</code>.</li>
   <li>Pour le PC : câble Ethernet (2 à 5 m), clavier, souris, un écran et son câble.</li>
   <li><strong>Identifiants administrateur de la box</strong> (souvent sur l'étiquette sous la box).</li>
   <li>Les deux tablettes chargées, leurs chargeurs et le support de la cuisine.</li>
@@ -83,13 +83,14 @@
 
 <h2>3. Installer l'application <span class="duree">5 à 10 min</span></h2>
 <ol>
-  <li>Copier <code>commande-cuisine.zip</code> de la clé n°2 vers le dossier personnel, clic droit, « Extraire ici ».</li>
+  <li>Copier <code>ocrousti-plateforme.zip</code> de la clé n°2 vers le dossier personnel, clic droit, « Extraire ici ».</li>
   <li>Dans le Terminal :
-<pre>cd ~/commande-cuisine
+<pre>cd ~/ocrousti-plateforme
 sudo bash installer.sh</pre>
   </li>
   <li>Le script installe tout automatiquement (Node.js, service, sauvegarde quotidienne, pare-feu, désactivation de la veille). À la fin, il affiche les adresses à utiliser, par exemple :
-<pre>Caisse   : http://192.168.1.50/caisse
+<pre>Accueil  : http://192.168.1.50/
+Caisse   : http://192.168.1.50/caisse
 Cuisine  : http://192.168.1.50/cuisine
 Réglages : http://192.168.1.50/reglages</pre>
     <strong>Noter l'adresse</strong> dans le tableau en fin de guide.
@@ -121,9 +122,10 @@ Réglages : http://192.168.1.50/reglages</pre>
 
 <h2>6. Réglages avec le gérant <span class="duree">15 min</span></h2>
 <ul class="case">
-  <li>Ouvrir <code>http://ADRESSE/reglages</code>, code PIN par défaut <code>1234</code>.</li>
-  <li><strong>Changer le code PIN</strong> (en bas de l'onglet « Plats et options ») et le noter.</li>
-  <li>Vérifier la liste des plats (ajouter, renommer, supprimer si besoin).</li>
+  <li>Ouvrir <code>http://ADRESSE/reglages</code> (Réglages généraux), code PIN par défaut <code>1234</code>.</li>
+  <li>Indiquer le <strong>nom et la ville du restaurant</strong> (affichés sur l'écran d'accueil).</li>
+  <li><strong>Changer le code PIN</strong> (en bas de la page) et le noter. Ce code protège les réglages de toutes les applications.</li>
+  <li>Toucher « Réglages de l'application » sous <strong>Demandes cuisine</strong>, puis vérifier la liste des plats (ajouter, renommer, supprimer si besoin).</li>
   <li>Sur la caisse : « Organiser les plats » dans l'ordre souhaité.</li>
   <li>Activer les options choisies par le gérant :
     <ul class="case">
@@ -158,14 +160,14 @@ Réglages : http://192.168.1.50/reglages</pre>
 <h2 class="saut">Dépannage</h2>
 <table>
   <tr><th>Problème</th><th>Solution</th></tr>
-  <tr><td>Le script s'arrête sur une erreur</td><td>Lire le message en rouge. Pour voir les erreurs du service : <code>journalctl -u commande-cuisine -n 50</code></td></tr>
-  <tr><td>La tablette n'ouvre pas la page</td><td>Vérifier qu'elle est sur le Wi-Fi principal (pas invité). Sur le PC, vérifier que l'application tourne : <code>sudo systemctl status commande-cuisine</code> (doit indiquer « active (running) »).</td></tr>
+  <tr><td>Le script s'arrête sur une erreur</td><td>Lire le message en rouge. Pour voir les erreurs du service : <code>journalctl -u ocrousti -n 50</code></td></tr>
+  <tr><td>La tablette n'ouvre pas la page</td><td>Vérifier qu'elle est sur le Wi-Fi principal (pas invité). Sur le PC, vérifier que l'application tourne : <code>sudo systemctl status ocrousti</code> (doit indiquer « active (running) »).</td></tr>
   <tr><td>« Connexion perdue » sur une tablette</td><td>Wi-Fi coupé ou PC éteint. L'application se reconnecte seule dès que c'est rétabli.</td></tr>
   <tr><td>Pas de son en cuisine</td><td>Toucher « Toucher pour démarrer » (si l'écran est apparu), vérifier le volume et le mode « Ne pas déranger ».</td></tr>
-  <tr><td>Redémarrer l'application</td><td><code>sudo systemctl restart commande-cuisine</code></td></tr>
-  <tr><td>Code PIN oublié</td><td>Sur le PC : <code>sudo commande-cuisine-reinitialiser-pin</code>. Le code redevient <code>1234</code>, à changer aussitôt dans les Réglages.</td></tr>
+  <tr><td>Redémarrer l'application</td><td><code>sudo systemctl restart ocrousti</code></td></tr>
+  <tr><td>Code PIN oublié</td><td>Sur le PC : <code>sudo ocrousti-reinitialiser-pin</code>. Le code redevient <code>1234</code>, à changer aussitôt dans les Réglages généraux.</td></tr>
   <tr><td>Mettre à jour l'application</td><td>Extraire le nouveau ZIP, puis relancer <code>sudo bash installer.sh</code> depuis ce dossier. Les données sont conservées.</td></tr>
-  <tr><td>Retrouver une sauvegarde</td><td>Dossier <code>/var/backups/commande-cuisine</code> (une par nuit, 30 jours conservés).</td></tr>
+  <tr><td>Retrouver une sauvegarde</td><td>Dossier <code>/var/backups/ocrousti</code> (une par nuit, 30 jours conservés).</td></tr>
 </table>
 
 <h2>Informations à noter (à conserver, ne pas afficher)</h2>

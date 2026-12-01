@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/logo-192.png">
+  <title>Modèle</title>
+  <!-- Styles communs de la plateforme (couleurs O'Crousti, boutons, en-tête…) -->
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <img class="logo" src="/logo-192.png" alt="O'Crousti Poulet">
+    <h1>Modèle</h1>
+    <a class="btn-secondaire" href="/">Accueil</a>
+    <span id="statut" class="statut">Connexion…</span>
+  </header>
+
+  <main class="reglages">
+    <p id="message" class="choix"></p>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <!-- Fonctions communes : App.api, App.connecter, App.toast, App.protegerParCode… -->
+  <script src="/commun.js"></script>
+  <!-- Les fichiers de l'application sont servis sous /apps/<id>/ -->
+  <script src="/apps/modele/app-client.js"></script>
+</body>
+</html>

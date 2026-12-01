@@ -63,7 +63,7 @@
     [plats[i], plats[j]] = [plats[j], plats[i]];
     afficherGrille();
     try {
-      await App.api('POST', '/api/plats/ordre', { ids: plats.map((p) => p.id) });
+      await App.api('POST', '/api/cuisine/plats/ordre', { ids: plats.map((p) => p.id) });
     } catch (e) {
       App.toast(e.message, 'erreur');
     }
@@ -153,7 +153,7 @@
     envoiEnCours = true;
     afficherDemande();
     try {
-      const creee = await App.api('POST', '/api/demandes', {
+      const creee = await App.api('POST', '/api/cuisine/demandes', {
         idClient: demande.idClient,
         platId: demande.platId,
         qte: demande.qte,
@@ -208,7 +208,7 @@
     if (!d) return;
     b.disabled = true;
     try {
-      await App.api('POST', `/api/demandes/${d.id}/urgent`, { urgent: !d.urgent });
+      await App.api('POST', `/api/cuisine/demandes/${d.id}/urgent`, { urgent: !d.urgent });
     } catch (e) {
       App.toast(e.message, 'erreur');
       b.disabled = false;
@@ -231,7 +231,7 @@
     aConfirmer = null;
     bouton.disabled = true;
     try {
-      const d = await App.api('POST', `/api/demandes/${id}/annuler`);
+      const d = await App.api('POST', `/api/cuisine/demandes/${id}/annuler`);
       App.toast(`Annulé : ${d.qte} ${d.nom}`, 'succes');
     } catch (e) {
       App.toast(e.message, 'erreur');
@@ -250,7 +250,7 @@
 
   /* ---------- Temps réel ---------- */
 
-  App.connecter((etat) => {
+  App.connecter('/api/cuisine/events', (etat) => {
     plats = etat.plats;
     demandes = etat.demandes;
     options = etat.options || {};

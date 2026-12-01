@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/logo-192.png">
+  <title>Réglages</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <img class="logo" src="/logo-192.png" alt="O'Crousti Poulet">
+    <h1>Réglages</h1>
+    <button type="button" id="btn-verrouiller" class="btn-secondaire">Verrouiller</button>
+    <a class="btn-secondaire" href="/">Accueil</a>
+    <span id="statut" class="statut">Connexion…</span>
+  </header>
+
+  <main class="reglages" id="contenu" hidden>
+    <p id="alerte-pin" class="alerte-pin" hidden>Le code PIN est encore celui par défaut (1234). Changez-le en bas de cette page.</p>
+
+    <h2 class="titre-section">Applications</h2>
+    <div id="applications" class="liste-options"></div>
+
+    <h2 class="titre-section">Restaurant</h2>
+    <form id="form-restaurant" class="option" autocomplete="off">
+      <div class="texte">
+        <p>Affiché sur l'écran d'accueil de toutes les tablettes.</p>
+        <div class="champs-pin">
+          <label>Nom
+            <input id="restaurant-nom" class="champ-texte" type="text" maxlength="50" required>
+          </label>
+          <label>Ville
+            <input id="restaurant-ville" class="champ-texte" type="text" maxlength="50">
+          </label>
+          <button type="submit">Enregistrer</button>
+        </div>
+      </div>
+    </form>
+
+    <h2 class="titre-section">Code PIN</h2>
+    <form id="form-pin" class="option" autocomplete="off">
+      <div class="texte">
+        <p>Un seul code protège les réglages de toutes les applications. De 4 à 8 chiffres.</p>
+        <div class="champs-pin">
+          <label>Nouveau code
+            <input id="pin-1" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" required>
+          </label>
+          <label>Confirmer
+            <input id="pin-2" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" required>
+          </label>
+          <button type="submit">Changer le code</button>
+        </div>
+      </div>
+    </form>
+
+    <p class="note" id="version"></p>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/commun.js"></script>
+  <script src="/reglages.js"></script>
+</body>
+</html>

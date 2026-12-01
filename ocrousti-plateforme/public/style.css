@@ -140,11 +140,36 @@ button:focus-visible { outline: 3px solid var(--primaire); outline-offset: 2px; 
   box-shadow: var(--ombre);
 }
 
-.accueil-choix a.cuisine { background: #fff; color: #000; }
+.accueil-choix a.secondaire { background: #fff; color: #000; }
+
+.nom-restaurant { margin: -8px 0 0; color: var(--marque); font-size: 1.2rem; font-weight: 700; text-align: center; }
+
+.portail { width: min(640px, 100%); display: flex; flex-direction: column; gap: 24px; }
+
+.portail.compact .accueil-choix a { min-height: 100px; font-size: 1.6rem; }
+
+.rubrique-app h2 { margin: 0 0 10px; font-size: 1.2rem; color: #d4d4d4; }
+
+.vide-portail { color: #d4d4d4; text-align: center; }
+
+.pied-accueil { display: flex; align-items: center; gap: 16px; margin: 0; color: #8a8a8a; font-size: 0.9rem; }
 
 body.page-accueil { background: #000; color: #fff; }
 
 .accueil .logo { width: min(220px, 50vw); height: auto; }
+
+.champs-pin input.champ-texte { width: 240px; letter-spacing: normal; font-size: 1.1rem; }
+
+.btn-lien {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--primaire);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
 
 .page-accueil .lien-reglages { color: #bdbdbd; }
 

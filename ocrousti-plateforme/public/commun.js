@@ -1,6 +1,6 @@
 'use strict';
 
-/* Fonctions partagées par les pages caisse et cuisine. */
+/* Fonctions partagées par toutes les pages de la plateforme (portail, réglages, applications). */
 const App = (() => {
   let decalage = 0; // différence entre l'horloge du serveur et celle de la tablette
   let jeton = null; // session des Réglages (code PIN)
@@ -72,8 +72,9 @@ const App = (() => {
   }
 
   /* Connexion temps réel, avec reconnexion automatique et surveillance. */
+  // url : canal de l'application (ex. : /api/cuisine/events).
   // autresEvenements : { nomEvenement: fonction(donnees) } pour les signaux ponctuels.
-  function connecter(surEtat, elStatut, autresEvenements = {}) {
+  function connecter(url, surEtat, elStatut, autresEvenements = {}) {
     let source = null;
     let dernierSignal = 0;
 
@@ -84,11 +85,11 @@ const App = (() => {
 
     function ouvrir() {
       if (source) source.close();
-      source = new EventSource('/api/events');
+      source = new EventSource(url);
       source.addEventListener('etat', (ev) => {
         dernierSignal = Date.now();
         const etat = JSON.parse(ev.data);
-        decalage = etat.heureServeur - Date.now();
+        if (etat.heureServeur) decalage = etat.heureServeur - Date.now();
         statut(true);
         surEtat(etat);
       });
@@ -153,6 +154,99 @@ const App = (() => {
     }
   }
 
+  /* Pavé du code PIN, commun à tous les écrans de réglages. */
+  const CLE_JETON = 'ocrousti-jeton';
+
+  // contenu : élément affiché une fois le code saisi.
+  // surDeverrouillage(infos) : appelé avec { pinParDefaut } après un code correct.
+  function protegerParCode({ contenu, surDeverrouillage = () => {} }) {
+    const verrou = document.createElement('div');
+    verrou.className = 'overlay verrou';
+    verrou.innerHTML = `
+      <section class="pave" aria-labelledby="titre-pin">
+        <h2 id="titre-pin">Code PIN</h2>
+        <p class="points" aria-live="polite" aria-label="Chiffres saisis">&nbsp;</p>
+        <div class="touches">
+          ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((c) => `<button type="button" data-chiffre="${c}">${c}</button>`).join('')}
+          <button type="button" data-touche="effacer" aria-label="Effacer">⌫</button>
+          <button type="button" data-chiffre="0">0</button>
+          <button type="button" data-touche="valider" class="valider">OK</button>
+        </div>
+        <a href="/" class="lien-reglages">Retour à l'accueil</a>
+      </section>`;
+    document.body.appendChild(verrou);
+    const points = verrou.querySelector('.points');
+    let saisie = '';
+
+    const afficherPoints = () => (points.textContent = saisie ? '●'.repeat(saisie.length) : '\u00a0');
+
+    function verrouiller() {
+      definirJeton(null);
+      try { sessionStorage.removeItem(CLE_JETON); } catch { /* sans gravité */ }
+      saisie = '';
+      afficherPoints();
+      contenu.hidden = true;
+      verrou.hidden = false;
+    }
+
+    function deverrouiller(j, infos = {}) {
+      definirJeton(j);
+      try { sessionStorage.setItem(CLE_JETON, j); } catch { /* sans gravité */ }
+      verrou.hidden = true;
+      contenu.hidden = false;
+      surDeverrouillage(infos);
+    }
+
+    async function valider() {
+      if (saisie.length < 4) return;
+      try {
+        const r = await api('POST', '/api/connexion', { pin: saisie });
+        deverrouiller(r.jeton, { pinParDefaut: r.pinParDefaut });
+      } catch (e) {
+        toast(e.message, 'erreur');
+      }
+      saisie = '';
+      afficherPoints();
+    }
+
+    verrou.querySelector('.touches').addEventListener('click', (ev) => {
+      const b = ev.target.closest('button');
+      if (!b) return;
+      if (b.dataset.chiffre && saisie.length < 8) saisie += b.dataset.chiffre;
+      else if (b.dataset.touche === 'effacer') saisie = saisie.slice(0, -1);
+      else if (b.dataset.touche === 'valider') return valider();
+      afficherPoints();
+    });
+
+    // Clavier physique (utile sur le PC serveur).
+    document.addEventListener('keydown', (ev) => {
+      if (verrou.hidden) return;
+      if (/^\d$/.test(ev.key) && saisie.length < 8) saisie += ev.key;
+      else if (ev.key === 'Backspace') saisie = saisie.slice(0, -1);
+      else if (ev.key === 'Enter') return valider();
+      else return;
+      afficherPoints();
+    });
+
+    const btnVerrouiller = document.getElementById('btn-verrouiller');
+    if (btnVerrouiller) btnVerrouiller.addEventListener('click', verrouiller);
+
+    // Session déjà ouverte dans cet onglet (ex. : passage des Réglages généraux à ceux d'une application).
+    let jetonExistant = null;
+    try { jetonExistant = sessionStorage.getItem(CLE_JETON); } catch { /* code demandé */ }
+    if (jetonExistant) deverrouiller(jetonExistant);
+    else verrouiller();
+
+    return {
+      verrouiller,
+      // Affiche l'erreur ; si la session a expiré (ou si le serveur a redémarré), redemande le code.
+      erreur(e) {
+        toast(e.message, 'erreur');
+        if (e.statut === 401) verrouiller();
+      },
+    };
+  }
+
   let minuteurToast;
   function toast(message, type = 'info') {
     const el = document.getElementById('toast');
@@ -162,5 +256,5 @@ const App = (() => {
     minuteurToast = setTimeout(() => (el.className = 'toast'), type === 'erreur' ? 5000 : 2500);
   }
 
-  return { maintenant, nouvelId, echapper, duree, api, connecter, toast, debloquerSon, bip, definirJeton, telecharger };
+  return { maintenant, nouvelId, echapper, duree, api, connecter, toast, debloquerSon, bip, telecharger, protegerParCode };
 })();

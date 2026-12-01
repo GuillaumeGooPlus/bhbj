@@ -51,6 +51,6 @@ testem.log
 .DS_Store
 Thumbs.db
 
-# Archive de livraison générée à partir de commande-cuisine/
-commande-cuisine.zip
+# Archives de livraison générées (code et captures d'écran)
+ocrousti-plateforme.zip
 ecrans-ocrousti-poulet.zip

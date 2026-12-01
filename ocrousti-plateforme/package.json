@@ -1,7 +1,7 @@
 {
-  "name": "commande-cuisine",
+  "name": "ocrousti-plateforme",
   "version": "1.0.0",
-  "description": "Demandes de réassort de la caisse vers la cuisine, sur tablettes tactiles",
+  "description": "Plateforme locale d'applications pour les restaurants O'Crousti",
   "main": "server.js",
   "private": true,
   "scripts": {
