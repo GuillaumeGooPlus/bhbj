@@ -99,7 +99,7 @@ DEJA_INSTALLE=0
 [ -f "$DESTINATION/server.js" ] && DEJA_INSTALLE=1
 
 mkdir -p "$DESTINATION/data"
-for element in server.js package.json README.md installer.sh noyau apps public; do
+for element in server.js package.json README.md installer.sh noyau apps public demo; do
   [ -e "$SOURCE/$element" ] || continue
   if [ "$SOURCE" != "$DESTINATION" ]; then
     rm -rf "${DESTINATION:?}/$element"

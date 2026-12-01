@@ -26,7 +26,8 @@ const PORT = Number(process.env.PORT) || 3000;
 const RACINE = __dirname;
 const PUBLIC_DIR = path.join(RACINE, 'public');
 const APPS_DIR = path.join(RACINE, 'apps');
-const DATA_DIR = path.join(RACINE, 'data');
+// Dossier des données : data/ par défaut, ou OCROUSTI_DATA (utilisé par le mode démonstration).
+const DATA_DIR = process.env.OCROUSTI_DATA ? path.resolve(process.env.OCROUSTI_DATA) : path.join(RACINE, 'data');
 const VERSION = JSON.parse(fs.readFileSync(path.join(RACINE, 'package.json'), 'utf8')).version;
 
 /* ---------- Migration depuis la version 1 (application unique) ---------- */

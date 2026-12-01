@@ -56,6 +56,19 @@ ocrousti-plateforme/
 | `/huile`, `/reglages/huile` | Suivi de l'huile et ses réglages (friteuses, délais) |
 | `/consignes` | Consignes du jour (code PIN) |
 
+## Mode démonstration
+
+Pour présenter la plateforme avec des **données fictives** (5 semaines d'historique, demandes en cours, bacs en vitrine, ruptures, friteuses, consigne), sur n'importe quel ordinateur équipé de Node.js 18 ou plus (Windows, Mac ou Linux), depuis le dossier `ocrousti-plateforme` :
+
+```bash
+node demo/demarrer-demo.js
+```
+
+- Port **8080** par défaut (`node demo/demarrer-demo.js 9000` pour un autre port). Les adresses à ouvrir sur les tablettes s'affichent au lancement.
+- Les données sont créées dans un dossier temporaire séparé et **recréées à chaque lancement**. Les vraies données du restaurant ne sont jamais touchées, même si la démonstration tourne sur le PC serveur en même temps que la vraie plateforme.
+- Le portail affiche « O'Crousti Poulet · Démonstration ». Code PIN : `1234`.
+- Arrêter avec `Ctrl + C`.
+
 ## Écran TV des ruptures : installation
 
 La TV affiche la page `http://ADRESSE-DU-PC/ecran`. Deux possibilités :
