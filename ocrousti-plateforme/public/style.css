@@ -102,6 +102,15 @@ button:focus-visible { outline: 3px solid var(--primaire); outline-offset: 2px; 
   z-index: 50;
 }
 
+.bandeau-consigne {
+  padding: 10px 16px;
+  background: var(--marque);
+  color: #000;
+  font-size: 1.15rem;
+  font-weight: 600;
+  text-align: center;
+}
+
 .toast.visible { transform: translate(-50%, 0); visibility: visible; }
 .toast.succes { background: var(--succes); }
 .toast.erreur { background: var(--urgent); }
@@ -148,6 +157,16 @@ button:focus-visible { outline: 3px solid var(--primaire); outline-offset: 2px; 
 
 .portail.compact .accueil-choix a { min-height: 100px; font-size: 1.6rem; }
 
+.cartes-apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+
+.carte-app { padding: 14px; border-radius: var(--rayon); background: #161616; border: 1px solid #333; }
+
+.carte-app h2 { margin: 0 0 10px; font-size: 1.05rem; color: #d4d4d4; }
+
+.carte-app .accueil-choix { grid-template-columns: 1fr; gap: 8px; }
+
+.portail .carte-app .accueil-choix a { min-height: 64px; font-size: 1.25rem; }
+
 .rubrique-app h2 { margin: 0 0 10px; font-size: 1.2rem; color: #d4d4d4; }
 
 .vide-portail { color: #d4d4d4; text-align: center; }
@@ -174,12 +193,16 @@ body.page-accueil { background: #000; color: #fff; }
 .page-accueil .lien-reglages { color: #bdbdbd; }
 
 /* ---------- Caisse ---------- */
+/* En-tête, bandeau éventuel des consignes, puis l'écran qui occupe le reste de la hauteur. */
+body.page-caisse, body.page-cuisine { display: flex; flex-direction: column; }
+
 .caisse {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
   gap: 16px;
   padding: 16px;
-  height: calc(100% - 61px);
+  flex: 1;
+  min-height: 0;
 }
 
 .caisse .plats { overflow-y: auto; }
@@ -740,6 +763,7 @@ a.btn-secondaire { color: var(--texte); text-decoration: none; }
 
 /* Tablette en position verticale ou téléphone : plats au-dessus, demande en dessous. */
 @media (max-width: 900px) {
+  body.page-caisse { display: block; }
   .caisse { grid-template-columns: 1fr; height: auto; }
   .caisse .plats { overflow: visible; }
 }
@@ -759,7 +783,7 @@ body.page-cuisine {
 
 .compteur { font-size: 1.2rem; font-weight: 700; color: var(--texte-doux); }
 
-.page-cuisine main { height: calc(100% - 61px); overflow-y: auto; padding: 12px; }
+.page-cuisine main { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; }
 
 .liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 
@@ -959,4 +983,110 @@ body.page-cuisine {
 @media (prefers-reduced-motion: reduce) {
   .flash, .carte.augmentee .quoi { animation: none; }
   .toast { transition: none; }
+}
+
+/* ---------- Minuteurs de vitrine ---------- */
+.vitrine { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
+
+.vitrine .titre-section { margin: 4px 0 10px; }
+
+.produit { flex-direction: column; gap: 4px; min-height: 96px; }
+
+.produit .plus { font-size: 1.6rem; line-height: 1; font-weight: 900; }
+
+.produit.epuise-vitrine { border-style: dashed; background: var(--fond); }
+
+.bacs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+
+.bac {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 14px;
+  border-radius: var(--rayon);
+  background: var(--surface);
+  border-left: 10px solid var(--succes);
+  box-shadow: var(--ombre);
+}
+
+.bac.bientot { border-left-color: var(--alerte); }
+
+.bac.depasse { border-left-color: var(--urgent); background: var(--urgent-fond); animation: clignote 1s steps(2) infinite; }
+
+@keyframes clignote { 50% { box-shadow: 0 0 0 3px var(--urgent) inset; } }
+
+.bac-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+
+.bac-info strong { font-size: 1.3rem; }
+
+.bac-info > span { color: var(--texte-doux); }
+
+.barre-temps { display: block; height: 8px; border-radius: 4px; background: var(--fond); overflow: hidden; }
+
+.barre-temps span { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--succes); }
+
+.bac.bientot .barre-temps span { background: var(--alerte); }
+
+.bac-temps { min-width: 120px; text-align: right; font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.bac.bientot .bac-temps { color: #b45309; }
+
+.bac.depasse .bac-temps { color: var(--urgent); font-size: 1.3rem; }
+
+.bac-actions { display: flex; gap: 8px; }
+
+.bac-actions button { min-height: 60px; min-width: 96px; padding: 0 14px; border-radius: 12px; font-size: 1.15rem; font-weight: 800; }
+
+.bac-actions .vendu { background: var(--succes); color: #fff; }
+
+.bac-actions .jete { background: var(--surface); color: var(--texte); border: 2px solid var(--bord); }
+
+/* Panneau des ruptures sur fond clair */
+.page-vitrine .rupture { background: #dcfce7; border-color: var(--succes); color: #111; }
+
+.page-vitrine .rupture strong { color: var(--succes); }
+
+.page-vitrine .rupture.epuise { background: var(--urgent-fond); border-color: var(--urgent); }
+
+.page-vitrine .rupture.epuise strong { color: var(--urgent); }
+
+/* Réglages : ligne produit avec délai */
+.ligne-produit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
+
+.ligne-produit .champ-nom { flex: 1 1 180px; }
+
+.ligne-produit input, .ajout-plat .champ-delai {
+  min-height: 52px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 2px solid var(--bord);
+  font: inherit;
+  font-size: 1.05rem;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.champ-delai { width: 110px; }
+
+.ajout-plat .champ-delai { flex: 0 0 140px; }
+
+.champ-delai-libelle { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+
+.badge-exemple { padding: 2px 8px; border-radius: 999px; background: #fef3c7; color: #92400e; font-size: 0.85rem; font-weight: 700; }
+
+.ligne-produit button { min-height: 52px; padding: 0 16px; border-radius: 10px; background: var(--primaire); color: #fff; font-weight: 700; }
+
+.ligne-produit button.danger { background: var(--surface); color: var(--urgent); border: 2px solid var(--urgent); }
+
+.ligne-produit button.danger.confirmer { background: var(--urgent); color: #fff; }
+
+@media (max-width: 760px) {
+  .bac { grid-template-columns: 1fr auto; }
+  .bac-actions { grid-column: 1 / -1; }
+  .bac-actions button { flex: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bac.depasse { animation: none; box-shadow: 0 0 0 3px var(--urgent) inset; }
 }

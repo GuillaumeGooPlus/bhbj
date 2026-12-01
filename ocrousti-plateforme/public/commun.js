@@ -247,6 +247,39 @@ const App = (() => {
     };
   }
 
+  /* Consignes du jour : bandeau affiché sous l'en-tête de chaque page (si l'application Consignes est active). */
+  function bandeauConsignes() {
+    const entete = document.querySelector('.topbar');
+    if (!entete || document.body.dataset.consignes === 'non') return;
+    const bandeau = document.createElement('div');
+    bandeau.className = 'bandeau-consigne';
+    bandeau.setAttribute('role', 'status');
+    bandeau.hidden = true;
+    entete.after(bandeau);
+
+    let source = null;
+    function ouvrir() {
+      if (source) source.close();
+      source = new EventSource('/api/consignes/events');
+      source.addEventListener('etat', (ev) => {
+        const { message } = JSON.parse(ev.data);
+        bandeau.hidden = !message;
+        bandeau.innerHTML = message ? `<strong>Consigne :</strong> ${echapper(message)}` : '';
+      });
+      // Application absente ou désactivée : nouvel essai dans une minute, sans insister.
+      source.onerror = () => {
+        if (source.readyState === EventSource.CLOSED) {
+          bandeau.hidden = true;
+          setTimeout(ouvrir, 60000);
+        }
+      };
+    }
+    ouvrir();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bandeauConsignes);
+  else bandeauConsignes();
+
   let minuteurToast;
   function toast(message, type = 'info') {
     const el = document.getElementById('toast');

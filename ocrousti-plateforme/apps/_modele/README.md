@@ -26,6 +26,9 @@ Les dossiers dont le nom commence par `_` (comme celui-ci) sont ignorés par la 
 | Message d'erreur sur la tablette | `throw new ctx.ErreurClient('Message', codeHttp)` |
 | Réserver une action au gérant | `protege: true` sur la route ; côté page : `App.protegerParCode({ contenu })` |
 | Appeler l'API depuis une page | `App.api('POST', '/api/<id>/...', corps)` |
+| Lire les données d'une autre application | `ctx.lireDonneesDe('vitrine').lireLignes('historique.jsonl')` (lecture seule) |
+| Savoir si une autre application est active | `ctx.applicationActive('cuisine')` |
+| Position sur le portail | propriété `ordre` dans `app.js` (plus petit = en premier) |
 | Styles, logo, couleurs | `/style.css`, `/logo.png`, `/logo-192.png` |
 | Son, notifications | `App.debloquerSon()`, `App.bip([fréquences])`, `App.toast(message, 'succes' / 'erreur')` |
 

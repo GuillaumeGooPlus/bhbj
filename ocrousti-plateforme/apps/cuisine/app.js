@@ -50,6 +50,7 @@ module.exports = {
   id: 'cuisine',
   nom: 'Demandes cuisine',
   description: 'La caisse demande des plats à la cuisine, qui les valide une fois prêts.',
+  ordre: 10,
   // Boutons affichés sur le portail d'accueil.
   entrees: [
     { chemin: '/caisse', libelle: 'Caisse' },

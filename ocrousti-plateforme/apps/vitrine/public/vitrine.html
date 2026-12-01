@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/logo-192.png">
+  <title>Vitrine</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="page-vitrine">
+  <header class="topbar">
+    <img class="logo" src="/logo-192.png" alt="O'Crousti Poulet">
+    <h1>Vitrine</h1>
+    <button type="button" id="btn-ruptures" class="btn-secondaire">Ruptures</button>
+    <a class="btn-secondaire" href="/">Accueil</a>
+    <span id="statut" class="statut">Connexion…</span>
+  </header>
+
+  <main class="vitrine">
+    <section aria-labelledby="titre-ajout">
+      <h2 id="titre-ajout" class="titre-section">Mettre un bac en vitrine</h2>
+      <div id="produits" class="grille"></div>
+    </section>
+
+    <section aria-labelledby="titre-bacs">
+      <h2 id="titre-bacs" class="titre-section">En vitrine <span id="nb-bacs"></span></h2>
+      <ol id="bacs" class="bacs"></ol>
+      <p id="aucun-bac" class="vide">Aucun bac en vitrine.</p>
+    </section>
+  </main>
+
+  <div id="panneau-ruptures" class="overlay" hidden>
+    <section class="feuille" role="dialog" aria-modal="true" aria-labelledby="titre-ruptures">
+      <header>
+        <h2 id="titre-ruptures">Ruptures</h2>
+        <button type="button" id="fermer-ruptures" class="btn-fermer">Fermer</button>
+      </header>
+      <p>Touchez un produit pour le signaler épuisé : il s'affiche sur l'écran TV de la salle. Remettre un bac en vitrine le rend de nouveau disponible.</p>
+      <div id="liste-ruptures" class="liste-ruptures"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/commun.js"></script>
+  <script src="/apps/vitrine/vitrine.js"></script>
+</body>
+</html>

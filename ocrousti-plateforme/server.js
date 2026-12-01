@@ -72,6 +72,7 @@ const securite = creerSecurite({
 /* ---------- Chargement des applications ---------- */
 
 const applications = new Map(); // id → { definition, routes, canal, etat, dossierPublic }
+const estActive = (id) => config.applications[id] !== false;
 
 function compilerChemin(modele) {
   const noms = [];
@@ -84,6 +85,7 @@ function compilerChemin(modele) {
 
 function chargerApplications() {
   if (!fs.existsSync(APPS_DIR)) return;
+  const definitions = [];
   for (const nomDossier of fs.readdirSync(APPS_DIR).sort()) {
     // Les dossiers commençant par « _ » ou « . » sont ignorés (ex. : le modèle).
     if (/^[_.]/.test(nomDossier)) continue;
@@ -95,6 +97,14 @@ function chargerApplications() {
     if (!/^[a-z0-9-]+$/.test(id || '') || id === 'plateforme' || id !== nomDossier) {
       throw new Error(`Application ${nomDossier} : l'id doit être en minuscules et identique au nom du dossier.`);
     }
+    definitions.push({ definition, dossier });
+  }
+
+  // Ordre d'affichage sur le portail : propriété « ordre » (plus petit = en premier), puis id.
+  definitions.sort((a, b) => (a.definition.ordre ?? 100) - (b.definition.ordre ?? 100) || a.definition.id.localeCompare(b.definition.id));
+
+  for (const { definition, dossier } of definitions) {
+    const id = definition.id;
 
     const entree = { definition, routes: [], canal: null, etat: () => ({}), dossierPublic: path.join(dossier, 'public') };
     entree.canal = creerCanal(() => ({ ...entree.etat(), heureServeur: Date.now() }));
@@ -108,6 +118,14 @@ function chargerApplications() {
       publierEtat: () => entree.canal.envoyer('etat', { ...entree.etat(), heureServeur: Date.now() }),
       // Envoie un événement ponctuel (ex. : « annulation »).
       signaler: (evenement, donnees) => entree.canal.envoyer(evenement, donnees),
+      // Lecture seule des données d'une autre application (ex. : la prévision lit l'historique de la vitrine).
+      lireDonneesDe: (autreId) => {
+        if (!/^[a-z0-9-]+$/.test(autreId)) throw new Error(`Application inconnue : ${autreId}`);
+        const s = creerStockage(path.join(DATA_DIR, autreId));
+        return { lireJson: s.lireJson, lireLignes: s.lireLignes };
+      },
+      // Indique si une autre application est installée et active.
+      applicationActive: (autreId) => applications.has(autreId) && estActive(autreId),
     };
 
     const instance = definition.demarrer(ctx);
@@ -131,8 +149,6 @@ function chargerApplications() {
 
 chargerApplications();
 sauvegarderConfig();
-
-const estActive = (id) => config.applications[id] !== false;
 
 /* ---------- Plateforme : état public et canal ---------- */
 

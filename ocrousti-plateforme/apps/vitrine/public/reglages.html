@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/logo-192.png">
+  <title>Réglages · Minuteurs de vitrine</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <img class="logo" src="/logo-192.png" alt="O'Crousti Poulet">
+    <h1>Réglages · Vitrine</h1>
+    <button type="button" id="btn-verrouiller" class="btn-secondaire">Verrouiller</button>
+    <a class="btn-secondaire" href="/reglages">Réglages généraux</a>
+    <span id="statut" class="statut">Connexion…</span>
+  </header>
+
+  <main class="reglages" id="contenu" hidden>
+    <h2 class="titre-section">Produits et délais de maintien</h2>
+    <p id="alerte-exemple" class="alerte-pin" hidden>
+      Certains délais sont des <strong>valeurs d'exemple</strong>. Réglez-les selon le plan de maîtrise sanitaire du restaurant.
+    </p>
+    <form id="form-ajout" class="ajout-plat" autocomplete="off">
+      <label for="nouveau-nom" class="sr-only">Nom du nouveau produit</label>
+      <input id="nouveau-nom" type="text" maxlength="40" placeholder="Nom du nouveau produit" required>
+      <label for="nouveau-delai" class="sr-only">Délai en minutes</label>
+      <input id="nouveau-delai" class="champ-delai" type="number" min="5" max="600" step="1" placeholder="Délai (min)" required>
+      <button type="submit">Ajouter</button>
+    </form>
+    <ul id="produits" class="gestion-plats"></ul>
+
+    <h2 class="titre-section">Pertes</h2>
+    <div class="barre-stats">
+      <div class="periodes" role="group" aria-label="Période" id="periodes">
+        <button type="button" data-periode="0" aria-pressed="false">Aujourd'hui</button>
+        <button type="button" data-periode="7" aria-pressed="true">7 jours</button>
+        <button type="button" data-periode="30" aria-pressed="false">30 jours</button>
+      </div>
+    </div>
+    <div class="tuiles" id="tuiles"></div>
+    <section class="carte-stats" aria-labelledby="titre-pertes">
+      <h3 id="titre-pertes">Par produit</h3>
+      <div class="table-defilante">
+        <table class="table-stats">
+          <thead><tr><th scope="col">Produit</th><th scope="col" class="num">Bacs</th><th scope="col" class="num">Vendus</th><th scope="col" class="num">Jetés</th><th scope="col" class="num">Pertes</th><th scope="col" class="num">Délai dépassé</th></tr></thead>
+          <tbody id="par-produit"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/commun.js"></script>
+  <script src="/apps/vitrine/reglages.js"></script>
+</body>
+</html>
