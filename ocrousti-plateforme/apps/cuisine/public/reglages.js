@@ -50,7 +50,7 @@
           return `<li class="plat-edition">
               <form data-renommer="${p.id}" autocomplete="off">
                 <label class="sr-only" for="renommer-${p.id}">Nouveau nom</label>
-                <input id="renommer-${p.id}" type="text" maxlength="40" value="${App.echapper(p.nom)}" required>
+                <input id="renommer-${p.id}" type="text" maxlength="80" value="${App.echapper(p.nom)}" required>
                 <button type="submit">Enregistrer</button>
                 <button type="button" class="secondaire" data-action="annuler-edition">Annuler</button>
               </form>

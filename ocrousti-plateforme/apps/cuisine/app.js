@@ -16,7 +16,7 @@ const NB_FAITES_CONSERVEES = 30;
 const QTE_MAX = 99;
 const QTE_MAX_REGROUPEE = 999;
 const DELAI_RETABLIR_MS = 60000; // une demande validée peut être rétablie pendant 1 minute
-const NOM_MAX = 40;
+const NOM_MAX = 80; // noms en plusieurs langues (ex. : Frites - بطاطس مقلية - ফ্রাই)
 
 // Options réglables : interrupteurs (oui/non) ou choix parmi des valeurs.
 const OPTIONS = {

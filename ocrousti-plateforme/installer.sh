@@ -71,6 +71,15 @@ else
 fi
 NODE_BIN="$(command -v node)"
 
+# ---------------------------------------------------------------- Polices
+etape "Polices arabes et bengalies (noms des plats, écran TV)"
+
+if apt-get install -y -qq fonts-noto-core >/dev/null 2>&1; then
+  ok "polices Noto installées"
+else
+  alerte "polices non installées : les noms en arabe ou en bengali peuvent mal s'afficher sur l'écran TV"
+fi
+
 # ---------------------------------------------------------------- Utilisateur dédié
 etape "Compte système dédié"
 
