@@ -38,6 +38,7 @@
   const listePlats = document.getElementById('plats');
   const formAjout = document.getElementById('form-ajout');
   const champAjout = document.getElementById('nouveau-plat');
+  const champAjoutCuisine = document.getElementById('nouveau-plat-cuisine');
   let plats = [];
   let enEdition = null; // id du plat en cours de renommage
   let aSupprimer = null; // id du plat dont la suppression attend confirmation
@@ -49,8 +50,11 @@
         if (p.id === enEdition) {
           return `<li class="plat-edition">
               <form data-renommer="${p.id}" autocomplete="off">
-                <label class="sr-only" for="renommer-${p.id}">Nouveau nom</label>
-                <input id="renommer-${p.id}" type="text" maxlength="80" value="${App.echapper(p.nom)}" required>
+                <label class="sr-only" for="renommer-${p.id}">Nom</label>
+                <input id="renommer-${p.id}" class="champ-nom" type="text" maxlength="40" value="${App.echapper(p.nom)}" required>
+                <label class="sr-only" for="renommer-cuisine-${p.id}">Nom affiché en cuisine</label>
+                <input id="renommer-cuisine-${p.id}" class="champ-nom-cuisine" type="text" maxlength="80"
+                       value="${App.echapper(p.nomCuisine || '')}" placeholder="Nom affiché en cuisine (facultatif)">
                 <button type="submit">Enregistrer</button>
                 <button type="button" class="secondaire" data-action="annuler-edition">Annuler</button>
               </form>
@@ -58,7 +62,9 @@
         }
         const confirmer = aSupprimer === p.id;
         return `<li>
-            <span class="nom">${App.echapper(p.nom)}</span>
+            <span class="nom">${App.echapper(p.nom)}${p.nomCuisine
+              ? `<span class="nom-cuisine">En cuisine : ${App.echapper(p.nomCuisine)}</span>`
+              : ''}</span>
             <button type="button" class="secondaire" data-action="renommer" data-id="${p.id}">Renommer</button>
             <button type="button" class="danger ${confirmer ? 'confirmer' : ''}" data-action="supprimer" data-id="${p.id}">
               ${confirmer ? 'Confirmer ?' : 'Supprimer'}
@@ -76,8 +82,8 @@
   formAjout.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     try {
-      const plat = await App.api('POST', '/api/cuisine/plats', { nom: champAjout.value });
-      champAjout.value = '';
+      const plat = await App.api('POST', '/api/cuisine/plats', { nom: champAjout.value, nomCuisine: champAjoutCuisine.value });
+      champAjout.value = champAjoutCuisine.value = '';
       App.toast(`« ${plat.nom} » ajouté`, 'succes');
     } catch (e) {
       erreurReglage(e);
@@ -123,7 +129,8 @@
     const form = ev.target.closest('[data-renommer]');
     try {
       const plat = await App.api('POST', `/api/cuisine/plats/${form.dataset.renommer}/renommer`, {
-        nom: form.querySelector('input').value,
+        nom: form.querySelector('.champ-nom').value,
+        nomCuisine: form.querySelector('.champ-nom-cuisine').value,
       });
       enEdition = null;
       App.toast(`Renommé en « ${plat.nom} »`, 'succes');

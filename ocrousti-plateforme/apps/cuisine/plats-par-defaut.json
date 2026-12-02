@@ -1,9 +1,9 @@
 [
-  "Riz Tasty Thaï - أرز تايلاندي - থাই ভাত",
-  "Riz Tasty Curry - أرز بالكاري - কারি ভাত",
-  "Pâtes Cremo - معكرونة بالكريمة - ক্রিম পাস্তা",
-  "Riz Oriental - أرز شرقي - ওরিয়েন্টাল ভাত",
-  "Frites - بطاطس مقلية - ফ্রাই",
-  "Patates sautées - بطاطس سوتيه - ভাজা আলু",
-  "Allocos - موز مقلي - কাঁচকলা ভাজা"
+  { "nom": "Riz Tasty Thaï", "cuisine": "Riz Tasty Thaï - أرز تايلاندي - থাই ভাত" },
+  { "nom": "Riz Tasty Curry", "cuisine": "Riz Tasty Curry - أرز بالكاري - কারি ভাত" },
+  { "nom": "Pâtes Cremo", "cuisine": "Pâtes Cremo - معكرونة بالكريمة - ক্রিম পাস্তা" },
+  { "nom": "Riz Oriental", "cuisine": "Riz Oriental - أرز شرقي - ওরিয়েন্টাল ভাত" },
+  { "nom": "Frites", "cuisine": "Frites - بطاطس مقلية - ফ্রাই" },
+  { "nom": "Patates sautées", "cuisine": "Patates sautées - بطاطس سوتيه - ভাজা আলু" },
+  { "nom": "Allocos", "cuisine": "Allocos - موز مقلي - কাঁচকলা ভাজা" }
 ]

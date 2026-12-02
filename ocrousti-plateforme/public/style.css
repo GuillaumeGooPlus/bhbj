@@ -232,10 +232,6 @@ body.page-caisse, body.page-cuisine { display: flex; flex-direction: column; }
 
 .plat:active { transform: scale(0.97); }
 
-.plat .ligne-nom { display: block; }
-
-.plat .ligne-nom + .ligne-nom { margin-top: 2px; font-size: 0.92em; font-weight: 600; }
-
 .plat.choisi { border-color: #000; background: var(--marque-clair); box-shadow: 0 0 0 1px #000; }
 
 .plat.epuise {
@@ -537,6 +533,8 @@ a.btn-secondaire { color: var(--texte); text-decoration: none; }
 }
 
 .gestion-plats .nom { flex: 1 1 160px; font-size: 1.15rem; font-weight: 700; }
+
+.gestion-plats .nom-cuisine { display: block; margin-top: 2px; color: var(--texte-doux); font-size: 0.95rem; font-weight: 500; }
 
 .gestion-plats .plat-edition form { width: 100%; }
 

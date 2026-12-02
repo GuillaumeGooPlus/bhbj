@@ -16,7 +16,9 @@ const NB_FAITES_CONSERVEES = 30;
 const QTE_MAX = 99;
 const QTE_MAX_REGROUPEE = 999;
 const DELAI_RETABLIR_MS = 60000; // une demande validée peut être rétablie pendant 1 minute
-const NOM_MAX = 80; // noms en plusieurs langues (ex. : Frites - بطاطس مقلية - ফ্রাই)
+const NOM_MAX = 40;
+// Nom affiché seulement sur l'écran cuisine, par exemple en plusieurs langues (« Frites - بطاطس مقلية - ফ্রাই »).
+const NOM_CUISINE_MAX = 80;
 
 // Options réglables : interrupteurs (oui/non) ou choix parmi des valeurs.
 const OPTIONS = {
@@ -70,8 +72,13 @@ module.exports = {
     /* ---------- État ---------- */
 
     function platsParDefaut() {
-      const noms = JSON.parse(fs.readFileSync(path.join(ctx.dossierApp, 'plats-par-defaut.json'), 'utf8'));
-      return noms.map((n) => String(n).trim()).filter(Boolean).map((nom) => ({ id: slug(nom), nom }));
+      // Chaque entrée : un nom simple, ou { nom, cuisine } avec le nom affiché en cuisine.
+      const entrees = JSON.parse(fs.readFileSync(path.join(ctx.dossierApp, 'plats-par-defaut.json'), 'utf8'));
+      return entrees
+        .map((e) => (typeof e === 'string' ? { nom: e } : e))
+        .map((e) => ({ nom: String(e.nom || '').trim(), nomCuisine: String(e.cuisine || '').trim() }))
+        .filter((e) => e.nom)
+        .map((e) => ({ id: slug(e.nom), nom: e.nom, nomCuisine: e.nomCuisine }));
     }
 
     const etat = Object.assign(
@@ -295,23 +302,33 @@ module.exports = {
       return plat;
     }
 
-    function ajouterPlat(nom) {
+    // Nom affiché en cuisine : facultatif (vide = le nom normal est utilisé).
+    function nomCuisineValide(valeur) {
+      const propre = String(valeur || '').replace(/\s+/g, ' ').trim();
+      if (propre.length > NOM_CUISINE_MAX) throw new ErreurClient(`Nom en cuisine trop long (${NOM_CUISINE_MAX} caractères maximum).`);
+      return propre;
+    }
+
+    function ajouterPlat(nom, nomCuisine) {
       const propre = nomPlatValide(nom);
+      const enCuisine = nomCuisineValide(nomCuisine);
       let id = slug(propre) || 'plat';
       for (let n = 2; etat.plats.some((p) => p.id === id); n++) id = `${slug(propre) || 'plat'}-${n}`;
       return modifier(() => {
-        const plat = { id, nom: propre };
+        const plat = { id, nom: propre, nomCuisine: enCuisine };
         etat.plats.push(plat);
         return plat;
       });
     }
 
     // Renommer garde le même identifiant : l'ordre et les ruptures sont conservés.
-    function renommerPlat(id, nom) {
+    function renommerPlat(id, nom, nomCuisine) {
       const plat = trouverPlat(id);
       const propre = nomPlatValide(nom, id);
+      const enCuisine = nomCuisineValide(nomCuisine);
       return modifier(() => {
         plat.nom = propre;
+        plat.nomCuisine = enCuisine;
         return plat;
       });
     }
@@ -439,8 +456,8 @@ module.exports = {
 
         // Réglages (code PIN exigé)
         { methode: 'POST', chemin: '/options', protege: true, gestion: ({ corps }) => changerOption(corps.cle, corps.valeur) },
-        { methode: 'POST', chemin: '/plats', protege: true, statut: 201, gestion: ({ corps }) => ajouterPlat(corps.nom) },
-        { methode: 'POST', chemin: '/plats/:id/renommer', protege: true, gestion: ({ params, corps }) => renommerPlat(params.id, corps.nom) },
+        { methode: 'POST', chemin: '/plats', protege: true, statut: 201, gestion: ({ corps }) => ajouterPlat(corps.nom, corps.nomCuisine) },
+        { methode: 'POST', chemin: '/plats/:id/renommer', protege: true, gestion: ({ params, corps }) => renommerPlat(params.id, corps.nom, corps.nomCuisine) },
         { methode: 'POST', chemin: '/plats/:id/supprimer', protege: true, gestion: ({ params }) => supprimerPlat(params.id) },
         {
           methode: 'GET',

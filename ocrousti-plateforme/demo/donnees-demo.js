@@ -34,11 +34,6 @@ function generer(dossier) {
   const vitrine = { 'Cuisses braisées': 14, 'Pilons braisés': 10, Tenders: 12, 'Ailes de poulet': 6, 'Blanc de poulet': 5, 'Poulet entier': 4, Nems: 4, Bricks: 3, Alloco: 5 };
   const cuisine = { Frites: 60, 'Riz Tasty Thaï': 30, 'Riz Oriental': 28, 'Pâtes Cremo': 22, 'Patates sautées': 18, 'Riz Tasty Curry': 15, Allocos: 10 };
 
-  // Noms des plats tels que définis dans l'application (ex. : en plusieurs langues).
-  const nomsPlats = new Map(
-    JSON.parse(fs.readFileSync(path.join(racine, 'apps/cuisine/plats-par-defaut.json'), 'utf8')).map((nom) => [slug(nom), nom])
-  );
-
   /* ---------- Historique de 5 semaines ---------- */
   const histoVitrine = [];
   const histoCuisine = [];
@@ -64,7 +59,7 @@ function generer(dossier) {
           reste -= qte;
           const creeeA = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, Math.floor(alea() * 60)).getTime();
           histoCuisine.push({
-            id: `c${n++}`, numero: numero++, platId: slug(nom), nom: nomsPlats.get(slug(nom)) || nom, qte, urgent: alea() < 0.12,
+            id: `c${n++}`, numero: numero++, platId: slug(nom), nom, qte, urgent: alea() < 0.12,
             creeeA, faiteA: creeeA + (3 + alea() * 6) * 60000, annuleeA: null, statut: 'faite',
           });
         }
@@ -76,7 +71,9 @@ function generer(dossier) {
 
   /* ---------- Situation « en plein service » ---------- */
   const jour = jourLocal(auj);
-  const plats = JSON.parse(fs.readFileSync(path.join(racine, 'apps/cuisine/plats-par-defaut.json'), 'utf8')).map((nom) => ({ id: slug(nom), nom }));
+  const plats = JSON.parse(fs.readFileSync(path.join(racine, 'apps/cuisine/plats-par-defaut.json'), 'utf8'))
+    .map((e) => (typeof e === 'string' ? { nom: e } : e))
+    .map((e) => ({ id: slug(e.nom), nom: e.nom, nomCuisine: e.cuisine || '' }));
   const nomPlat = (id) => plats.find((p) => p.id === id).nom;
   const demande = (numero, platId, qte, minutes, urgent = false) => ({
     id: `demo${numero}`, numero, idClient: '', platId, nom: nomPlat(platId), qte, urgent,

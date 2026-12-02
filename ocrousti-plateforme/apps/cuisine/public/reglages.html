@@ -28,11 +28,13 @@
     <h2 class="titre-section">Plats</h2>
     <form id="form-ajout" class="ajout-plat" autocomplete="off">
       <label for="nouveau-plat" class="sr-only">Nom du nouveau plat</label>
-      <input id="nouveau-plat" type="text" maxlength="80" placeholder="Nom du nouveau plat" required>
+      <input id="nouveau-plat" type="text" maxlength="40" placeholder="Nom du nouveau plat" required>
+      <label for="nouveau-plat-cuisine" class="sr-only">Nom affiché en cuisine</label>
+      <input id="nouveau-plat-cuisine" type="text" maxlength="80" placeholder="Nom en cuisine (facultatif, ex. : plusieurs langues)">
       <button type="submit">Ajouter</button>
     </form>
     <ul id="plats" class="gestion-plats"></ul>
-    <p class="note">L'ordre des boutons se règle sur la caisse, avec « Organiser les plats ».</p>
+    <p class="note">Le « nom en cuisine » s'affiche uniquement sur l'écran de la cuisine (par exemple en plusieurs langues : « Frites - بطاطس مقلية - ফ্রাই »). La caisse, les statistiques et l'écran TV utilisent le nom normal. L'ordre des boutons se règle sur la caisse, avec « Organiser les plats ».</p>
 
     <h2 class="titre-section">Options</h2>
     <div id="options" class="liste-options"></div>

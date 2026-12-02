@@ -113,7 +113,7 @@ Gestion des plats (ajouter, renommer, supprimer) et options que le client active
 
 ## Modifier la liste des plats
 
-Depuis les réglages de l'application (`/reglages/cuisine`), section « Plats » : ajouter, renommer ou supprimer un plat. Les changements apparaissent immédiatement sur la caisse et en cuisine. L'ordre des boutons se règle sur la caisse avec « Organiser les plats ».
+Depuis les réglages de l'application (`/reglages/cuisine`), section « Plats » : ajouter, renommer ou supprimer un plat. Chaque plat peut avoir un **nom affiché en cuisine** (facultatif), par exemple en plusieurs langues : « Frites - بطاطس مقلية - ফ্রাই ». Il ne s'affiche que sur l'écran de la cuisine ; la caisse, les statistiques et l'écran TV utilisent le nom normal. Les changements apparaissent immédiatement sur la caisse et en cuisine. L'ordre des boutons se règle sur la caisse avec « Organiser les plats ».
 
 Le fichier `apps/cuisine/plats-par-defaut.json` ne sert qu'à remplir la liste au **tout premier démarrage**. Ensuite, la liste est enregistrée dans `data/cuisine/etat.json`.
 

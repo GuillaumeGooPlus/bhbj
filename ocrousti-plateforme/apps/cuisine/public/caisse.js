@@ -33,14 +33,6 @@
   const nouvelleDemande = () => ({ idClient: App.nouvelId(), platId: null, qte: 1, urgent: false });
   let demande = nouvelleDemande();
 
-  // Nom en plusieurs langues (« Frites - بطاطس مقلية - ফ্রাই ») : une langue par ligne sur les boutons,
-  // chacune avec son propre sens d'écriture (l'arabe s'écrit de droite à gauche).
-  const lignesNom = (nom) =>
-    nom
-      .split(' - ')
-      .map((partie) => `<span class="ligne-nom" dir="auto">${App.echapper(partie)}</span>`)
-      .join('');
-
   const platChoisi = () => plats.find((p) => p.id === demande.platId);
 
   /* ---------- Boutons des plats ---------- */
@@ -59,7 +51,7 @@
           : '';
         return `<div class="plat ${choisi ? 'choisi' : ''} ${epuise ? 'epuise' : ''}" data-plat="${p.id}"
                      ${modeOrganiser ? '' : `role="button" tabindex="${epuise ? -1 : 0}" aria-pressed="${choisi}" aria-disabled="${epuise}"`}>
-                  <span class="nom-plat">${lignesNom(p.nom)}</span>${epuise ? '<span class="mention-epuise">Épuisé</span>' : ''}${fleches}
+                  <span class="nom-plat">${App.echapper(p.nom)}</span>${epuise ? '<span class="mention-epuise">Épuisé</span>' : ''}${fleches}
                 </div>`;
       })
       .join('');

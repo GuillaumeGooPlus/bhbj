@@ -19,6 +19,12 @@
 
   let options = {};
   let plats = [];
+
+  // Nom affiché en cuisine (ex. : en plusieurs langues) ; à défaut, le nom normal du plat.
+  const nomCuisine = (platId, nomParDefaut) => {
+    const plat = plats.find((p) => p.id === platId);
+    return (plat && plat.nomCuisine) || nomParDefaut;
+  };
   let derniereFaite = null;
   let minuteurBandeau;
 
@@ -71,7 +77,7 @@
             ${d.urgent ? '<span class="badge-urgent">URGENT</span>' : ''}
             <span class="temps">${App.duree(App.maintenant() - d.creeeA)}</span>
           </div>
-          <p class="quoi"><span class="q">${d.qte}</span>${App.echapper(d.nom)}</p>
+          <p class="quoi"><span class="q">${d.qte}</span>${App.echapper(nomCuisine(d.platId, d.nom))}</p>
           <button type="button" class="btn-fait" data-fait="${d.id}" aria-label="Terminé : ${d.qte} ${App.echapper(d.nom)}">FAIT</button>
         </li>`
       )
@@ -126,7 +132,7 @@
 
   function montrerBandeau(d) {
     derniereFaite = d;
-    el.bandeauTexte.textContent = `Validé : ${d.qte} ${d.nom}`;
+    el.bandeauTexte.textContent = `Validé : ${d.qte} ${nomCuisine(d.platId, d.nom)}`;
     el.retablir.disabled = false;
     el.bandeau.hidden = false;
     clearTimeout(minuteurBandeau);
@@ -161,7 +167,7 @@
     listeRuptures.innerHTML = plats
       .map(
         (p) => `<button type="button" class="rupture ${p.epuise ? 'epuise' : ''}" data-rupture="${p.id}" aria-pressed="${p.epuise}">
-                  <span>${App.echapper(p.nom)}</span>
+                  <span>${App.echapper(p.nomCuisine || p.nom)}</span>
                   <strong>${p.epuise ? 'ÉPUISÉ' : 'Disponible'}</strong>
                 </button>`
       )
@@ -212,7 +218,7 @@
     afficher();
   }, el.statut, {
     annulation: (d) => {
-      App.toast(`ANNULÉ : ${d.qte} ${d.nom} (n°${d.numero})`, 'erreur');
+      App.toast(`ANNULÉ : ${d.qte} ${nomCuisine(d.platId, d.nom)} (n°${d.numero})`, 'erreur');
       bip([440, 330], 0.3);
     },
   });
