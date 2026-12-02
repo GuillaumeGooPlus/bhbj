@@ -1221,3 +1221,21 @@ body.page-ecran { background: #000; color: #fff; overflow: hidden; cursor: none;
 .actions-consigne button { min-height: 56px; padding: 0 22px; border-radius: 10px; background: var(--primaire); color: #fff; font-weight: 800; font-size: 1.1rem; }
 
 .actions-consigne button.secondaire { background: var(--surface); color: var(--texte); border: 2px solid var(--bord); }
+
+/* Bouton plein écran (ajouté par commun.js) */
+.btn-plein-ecran {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  flex: none;
+  border-radius: 10px;
+  border: 2px solid #fff;
+  background: transparent;
+  color: #fff;
+}
+.btn-plein-ecran[aria-pressed="true"] { background: var(--marque); border-color: var(--marque); color: #000; }
+.pied-accueil .btn-plein-ecran { border-color: #bdbdbd; color: #bdbdbd; vertical-align: middle; }

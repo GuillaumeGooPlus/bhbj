@@ -189,6 +189,12 @@ Pour mettre à jour un restaurant : copier la nouvelle version sur le PC et rela
 4. En cuisine : toucher « Toucher pour démarrer » à chaque ouverture, pour activer le son.
 5. Options développeur Android → « Rester activé » pour que l'écran ne se mette pas en veille pendant la charge.
 
+### Plein écran
+
+- Bouton en haut à droite de chaque page (en bas de l'accueil) : la page occupe tout l'écran, sans barre du navigateur. Le navigateur quitte le plein écran à chaque changement de page : il revient au premier appui sur la page suivante. Échap ou le geste « retour » le quitte.
+- Sur iPad et iPhone, le bouton n'apparaît pas toujours : Safari → Partager → « Sur l'écran d'accueil », puis ouvrir l'application depuis l'icône.
+- Sur les PC : touche F11.
+
 ## Données
 
 - `data/etat.json` : demandes en attente, plats, options, code PIN (haché). Écriture sécurisée en cas de coupure.

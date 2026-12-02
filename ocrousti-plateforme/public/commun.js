@@ -277,8 +277,79 @@ const App = (() => {
     ouvrir();
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bandeauConsignes);
-  else bandeauConsignes();
+  /*
+   * Bouton « Plein écran » dans la barre du haut (ou le pied de l'accueil).
+   * Le navigateur quitte le plein écran à chaque changement de page : le choix est mémorisé
+   * et le plein écran revient au premier appui sur la page suivante (un appui est obligatoire).
+   */
+  const CLE_PLEIN_ECRAN = 'ocrousti-plein-ecran';
+  function boutonPleinEcran() {
+    const racine = document.documentElement;
+    const demander = racine.requestFullscreen || racine.webkitRequestFullscreen;
+    const quitter = document.exitFullscreen || document.webkitExitFullscreen;
+    if (!demander || !quitter) return; // iPhone : utiliser « Sur l'écran d'accueil »
+    if (window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches) return;
+    const place = document.querySelector('.topbar') || document.querySelector('.pied-accueil');
+    if (!place) return;
+
+    const memoriser = (oui) => {
+      try {
+        if (oui) sessionStorage.setItem(CLE_PLEIN_ECRAN, '1');
+        else sessionStorage.removeItem(CLE_PLEIN_ECRAN);
+      } catch { /* stockage indisponible : pas de mémorisation */ }
+    };
+    const memorise = () => {
+      try { return sessionStorage.getItem(CLE_PLEIN_ECRAN) === '1'; } catch { return false; }
+    };
+    const actif = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    const entrer = () => Promise.resolve(demander.call(racine)).catch(() => {});
+
+    const bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.className = 'btn-plein-ecran';
+    bouton.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const majBouton = () => {
+      const oui = actif();
+      bouton.setAttribute('aria-pressed', String(oui));
+      bouton.setAttribute('aria-label', oui ? 'Quitter le plein écran' : 'Plein écran');
+      bouton.title = bouton.getAttribute('aria-label');
+    };
+    bouton.addEventListener('click', () => {
+      if (actif()) {
+        memoriser(false);
+        Promise.resolve(quitter.call(document)).catch(() => {});
+      } else {
+        memoriser(true);
+        entrer();
+      }
+    });
+    // Sortie par la touche Échap ou le geste « retour » : le choix est oublié.
+    const changement = () => {
+      majBouton();
+      if (!actif()) memoriser(false);
+    };
+    document.addEventListener('fullscreenchange', changement);
+    document.addEventListener('webkitfullscreenchange', changement);
+    majBouton();
+    place.append(bouton);
+
+    // Plein écran choisi sur une page précédente : il revient au premier appui.
+    if (memorise()) {
+      const reprendre = (ev) => {
+        if (ev.target.closest && ev.target.closest('.btn-plein-ecran')) return;
+        if (!actif()) entrer();
+      };
+      document.addEventListener('pointerup', reprendre, { once: true, capture: true });
+    }
+  }
+
+  function initialiserPage() {
+    bandeauConsignes();
+    boutonPleinEcran();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialiserPage);
+  else initialiserPage();
 
   let minuteurToast;
   function toast(message, type = 'info') {
