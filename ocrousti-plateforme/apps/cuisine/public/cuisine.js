@@ -221,5 +221,5 @@
       App.toast(`ANNULÉ : ${d.qte} ${nomCuisine(d.platId, d.nom)} (n°${d.numero})`, 'erreur');
       bip([440, 330], 0.3);
     },
-  });
+  }, { garderEnArrierePlan: true });
 })();

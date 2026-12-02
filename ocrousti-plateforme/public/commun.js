@@ -74,9 +74,16 @@ const App = (() => {
   /* Connexion temps réel, avec reconnexion automatique et surveillance. */
   // url : canal de l'application (ex. : /api/cuisine/events).
   // autresEvenements : { nomEvenement: fonction(donnees) } pour les signaux ponctuels.
-  function connecter(url, surEtat, elStatut, autresEvenements = {}) {
+  /*
+   * Connexion temps réel d'une page. Un onglet masqué (arrière-plan, autre onglet affiché)
+   * ferme sa connexion et la rouvre en revenant au premier plan : le navigateur limite à 6
+   * les connexions simultanées vers le serveur, et des onglets oubliés bloquaient tout le reste.
+   * options.garderEnArrierePlan : la cuisine reste connectée pour continuer à sonner.
+   */
+  function connecter(url, surEtat, elStatut, autresEvenements = {}, options = {}) {
     let source = null;
     let dernierSignal = 0;
+    let enPause = false;
 
     function statut(ok) {
       elStatut.classList.toggle('ok', ok);
@@ -108,6 +115,7 @@ const App = (() => {
 
     // Si plus aucun signal depuis 40 s (wifi tombé sans erreur visible), on rouvre la connexion.
     setInterval(() => {
+      if (enPause) return;
       if (dernierSignal && Date.now() - dernierSignal > 40000) {
         statut(false);
         dernierSignal = Date.now();
@@ -115,9 +123,21 @@ const App = (() => {
       }
     }, 5000);
 
-    // Retour au premier plan de la tablette : on se reconnecte immédiatement.
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && Date.now() - dernierSignal > 20000) ouvrir();
+      if (document.visibilityState === 'hidden') {
+        if (options.garderEnArrierePlan || !source) return;
+        enPause = true;
+        source.close();
+        source = null;
+        return;
+      }
+      // Retour au premier plan : reconnexion immédiate, avec l'état complet à jour.
+      if (enPause) {
+        enPause = false;
+        ouvrir();
+      } else if (Date.now() - dernierSignal > 20000) {
+        ouvrir();
+      }
     });
 
     statut(false);
@@ -257,24 +277,28 @@ const App = (() => {
     bandeau.hidden = true;
     entete.after(bandeau);
 
-    let source = null;
-    function ouvrir() {
-      if (source) source.close();
-      source = new EventSource('/api/consignes/events');
-      source.addEventListener('etat', (ev) => {
-        const { message } = JSON.parse(ev.data);
+    /*
+     * Interrogation toutes les 10 s plutôt qu'une connexion permanente : le navigateur limite
+     * à 6 les connexions simultanées vers le serveur, et chaque onglet en garde déjà une
+     * pour son application. Avec deux connexions par onglet, trois onglets ouverts sur le
+     * même appareil suffisaient à bloquer toutes les requêtes (« Pas de connexion au serveur »).
+     */
+    async function rafraichir() {
+      let attente = 10000;
+      try {
+        const res = await fetch('/api/consignes/etat', { cache: 'no-store' });
+        if (!res.ok) throw new Error(String(res.status));
+        const { message } = await res.json();
         bandeau.hidden = !message;
         bandeau.innerHTML = message ? `<strong>Consigne :</strong> ${echapper(message)}` : '';
-      });
-      // Application absente ou désactivée : nouvel essai dans une minute, sans insister.
-      source.onerror = () => {
-        if (source.readyState === EventSource.CLOSED) {
-          bandeau.hidden = true;
-          setTimeout(ouvrir, 60000);
-        }
-      };
+      } catch {
+        // Application absente ou désactivée, ou serveur injoignable : nouvel essai dans une minute.
+        bandeau.hidden = true;
+        attente = 60000;
+      }
+      setTimeout(rafraichir, attente);
     }
-    ouvrir();
+    rafraichir();
   }
 
   /*
