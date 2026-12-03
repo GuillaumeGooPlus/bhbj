@@ -46,6 +46,8 @@ module.exports = {
     '/reglages/vitrine': 'reglages.html',
   },
   reglages: '/reglages/vitrine',
+  // Alerte sonore, réglable par le gérant dans les Réglages généraux.
+  alertes: [{ id: 'bac-depasse', nom: 'Bac dépassé', ecran: 'Vitrine', son: 'sirene' }],
 
   demarrer(ctx) {
     const { stockage, ErreurClient } = ctx;

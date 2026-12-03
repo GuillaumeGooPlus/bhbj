@@ -488,6 +488,39 @@ a.btn-secondaire { color: var(--texte); text-decoration: none; }
 
 .titre-section { margin: 12px 0 0; font-size: 1.3rem; }
 
+/* Sons des alertes (Réglages généraux) */
+.son-alerte { align-items: flex-start; }
+
+.son-alerte.coupe .reglage-son { opacity: 0.55; }
+
+.reglage-son { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 12px 0 4px; }
+
+.reglage-son label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+
+.reglage-son output { font-weight: 400; color: var(--texte-doux); }
+
+.reglage-son select {
+  min-height: 48px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 2px solid var(--bord);
+  background: var(--surface);
+  color: var(--texte);
+  font: inherit;
+}
+
+.reglage-son input[type="range"] { width: 170px; min-height: 48px; accent-color: var(--primaire); }
+
+.btn-ecouter {
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: var(--fond);
+  border: 2px solid var(--primaire);
+  color: var(--texte);
+  font-weight: 700;
+}
+
 .liste-options { display: flex; flex-direction: column; gap: 12px; }
 
 .note { margin: 0; color: var(--texte-doux); }
@@ -1312,3 +1345,15 @@ button.petit.danger { color: var(--urgent); border-color: var(--urgent); backgro
 button.petit.confirmer { background: var(--urgent); border-color: var(--urgent); color: #fff; }
 .note-admin, .version-admin { margin: 0; color: var(--texte-doux); font-size: 0.9rem; }
 .page-admin { user-select: text; -webkit-user-select: text; }
+
+.son-alerte .bouton-lien { color: var(--texte-doux); padding: 8px 0; }
+
+/* Comptes du réseau (administration) */
+.compte-admin { font-weight: 600; opacity: 0.8; white-space: nowrap; }
+
+.actions-compte { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.appareils li form.champs-pin { flex-basis: 100%; margin-top: 4px; }
+
+select.champ-texte { min-height: 48px; padding: 0 10px; border-radius: 10px; border: 2px solid var(--bord); background: var(--surface); color: var(--texte); font: inherit; }
+.appareils li { flex-wrap: wrap; }

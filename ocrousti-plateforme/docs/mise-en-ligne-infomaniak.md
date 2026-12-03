@@ -75,10 +75,31 @@ Dans le Manager Infomaniak :
    ce code d'initialisation : ABCD-EFGH
    ```
 
-2. Ouvrir `https://app.votre-domaine.fr/admin`, saisir ce code, puis choisir le **mot de passe
-   administrateur** (10 caractères minimum, à garder dans un gestionnaire de mots de passe).
+2. Ouvrir `https://app.votre-domaine.fr/admin`, saisir ce code, puis créer **votre compte
+   administrateur** : identifiant (ex. : `guillaume`), nom, mot de passe de 10 caractères minimum
+   (à garder dans un gestionnaire de mots de passe).
 3. Le code d'initialisation ne sert qu'une fois. Un nouveau code apparaît à chaque redémarrage tant
    que l'administration n'est pas configurée.
+
+## Rôles du réseau
+
+| Rôle | Accès | Comment |
+|---|---|---|
+| **Administrateur** | Tout : boutiques, codes d'appairage, appareils, codes PIN, sauvegardes, comptes | Compte sur `/admin` |
+| **Franchiseur** | Consulte l'état de **toutes** les boutiques (connexions, demandes, ruptures, alertes, consignes). Ne voit pas les codes d'appairage, ne peut rien modifier ni télécharger | Compte sur `/admin`, créé par l'administrateur |
+| **Gérant** | Réglages de **sa** boutique : applications, sons des alertes, plats, délais, consignes, statistiques | Code PIN de la boutique |
+| **Équipier** | Usage quotidien (caisse, cuisine, vitrine…) | Tablette appairée |
+
+Créer un compte : `/admin` → **Comptes du réseau** → identifiant, nom, rôle, mot de passe → **Créer
+le compte**, puis transmettre l'identifiant et le mot de passe de vive voix ou par un canal sûr.
+Chacun peut ensuite changer son mot de passe (**Mon mot de passe**). Supprimer un compte le
+déconnecte immédiatement.
+
+Les restrictions du franchiseur sont appliquées par le serveur, pas seulement masquées à l'écran.
+
+**Confidentialité entre boutiques** : une tablette ne voit que les données de la boutique à
+laquelle elle est appairée, et le code PIN d'une boutique ne fonctionne dans aucune autre. Seuls
+l'administrateur et le franchiseur ont la vue d'ensemble.
 
 ## Étape 4 : créer une boutique et appairer ses tablettes
 
@@ -92,6 +113,8 @@ Dans le Manager Infomaniak :
    - menu du navigateur → **Ajouter à l'écran d'accueil** (en HTTPS, l'application s'ouvre ensuite
      en plein écran, sans barre du navigateur).
 4. Dans **Réglages** de la boutique (code 1234), **changer le code PIN** et vérifier le nom affiché.
+   Le gérant y règle aussi les **sons des alertes** : son, volume, répétitions ou son coupé, avec un
+   bouton **Écouter**. Les tablettes appliquent le changement en moins d'une minute.
 5. Une fois toutes les tablettes appairées, on peut cliquer sur **Nouveau code d'appairage** dans
    `/admin` : l'ancien code ne fonctionne plus, les tablettes déjà appairées ne sont pas touchées.
 
@@ -130,9 +153,16 @@ le faire vérifier toutes les 5 minutes par un service de supervision (alerte pa
 - HTTPS (certificat Infomaniak) ; cookies d'appareil `HttpOnly`, `Secure`, `SameSite=Lax`.
 - Sans appairage, aucune page ni donnée n'est accessible ; chaque boutique ne voit que ses données.
 - Codes d'appairage de 8 caractères ; 10 essais ratés par adresse IP bloquent 15 minutes.
-- Mot de passe administrateur haché (scrypt) ; 5 essais ratés bloquent 10 minutes.
+- Comptes nominatifs, mots de passe hachés (scrypt) ; 5 essais ratés bloquent 10 minutes ;
+  session de 12 heures.
 - Le code PIN des Réglages (4 à 8 chiffres) protège contre les erreurs de manipulation en boutique,
   pas contre une attaque : la vraie barrière est l'appairage.
+
+## Mise à jour depuis la version 2.0
+
+L'ancien mot de passe administrateur unique est repris automatiquement : se connecter avec
+l'identifiant **`admin`** et ce mot de passe, puis créer son compte nominatif et supprimer `admin`
+si souhaité.
 
 ## Fuseau horaire
 

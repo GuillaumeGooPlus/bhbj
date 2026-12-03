@@ -10,6 +10,8 @@ Dans les deux cas :
 - Aucune dépendance : seul **Node.js 18 ou plus** est nécessaire.
 - Les tablettes n'ont rien à installer : un navigateur suffit.
 - Plusieurs applications sur un seul serveur, avec un **portail d'accueil**, un **code PIN commun** et des **réglages par application**.
+- **Sons des alertes réglables par le gérant** (Réglages généraux, code PIN) : pour chaque alerte (nouvelle demande, urgente, relance, annulation, plat prêt, bac dépassé), choix parmi 12 sons intégrés, volume, nombre de répétitions, ou son coupé, avec bouton « Écouter ». Chaque boutique a ses propres réglages.
+- **Rôles du réseau** (mode en ligne) : administrateur (tout), franchiseur (consultation de toutes les boutiques, sans aucune action), gérant (code PIN de sa boutique), équipier (tablettes appairées). Chaque boutique ne voit que ses propres données.
 
 Applications disponibles (chacune s'active ou se désactive dans les Réglages généraux) :
 
@@ -45,7 +47,7 @@ ocrousti-plateforme/
 │   ├── <application>/    mode local : données de chaque application (cuisine/, vitrine/, huile/…)
 │   ├── boutiques.json    mode en ligne : liste des boutiques et codes d'appairage
 │   ├── appareils.json    mode en ligne : appareils appairés (empreintes des jetons)
-│   ├── admin.json        mode en ligne : mot de passe administrateur (haché)
+│   ├── comptes.json      mode en ligne : comptes administrateur et franchiseur (mots de passe hachés)
 │   └── boutiques/<id>/   mode en ligne : mêmes fichiers que le mode local, par boutique
 ├── sauvegardes/     mode en ligne : archive quotidienne des données (30 conservées)
 ├── installer.sh     installation et mise à jour sur le PC serveur
@@ -57,7 +59,7 @@ ocrousti-plateforme/
 | Adresse | Écran |
 |---|---|
 | `/` | Portail d'accueil : une rubrique par application active |
-| `/reglages` | Réglages généraux (code PIN) : applications actives, nom du restaurant, code PIN |
+| `/reglages` | Réglages généraux (code PIN) : applications actives, sons des alertes, nom du restaurant, code PIN |
 | `/caisse`, `/cuisine` | Demandes cuisine |
 | `/reglages/cuisine` | Réglages de Demandes cuisine : plats, options, statistiques |
 | `/vitrine`, `/reglages/vitrine` | Minuteurs de vitrine et leurs réglages (produits, délais, pertes) |

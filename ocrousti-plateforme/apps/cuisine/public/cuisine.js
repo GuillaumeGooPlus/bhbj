@@ -35,18 +35,17 @@
 
   /* ---------- Son ---------- */
 
-  const bip = App.bip;
-
   // Les navigateurs bloquent le son tant que l'écran n'a pas été touché : d'où le bouton « Démarrer ».
   el.demarrer.addEventListener('click', () => {
     App.debloquerSon();
     el.demarrer.hidden = true;
-    bip([660, 880]);
+    App.jouerSon('cuisine.nouvelle', { forcer: true });
   });
 
-  const alerteNouvelle = () => bip([880, 1175]);
-  const alerteUrgente = () => bip([1320, 1320, 1320, 1320], 0.14);
-  const alerteRelance = () => bip([988, 784, 988, 784], 0.2);
+  // Sons choisis par le gérant (Réglages généraux → Sons des alertes).
+  const alerteNouvelle = () => App.jouerSon('cuisine.nouvelle');
+  const alerteUrgente = () => App.jouerSon('cuisine.urgente');
+  const alerteRelance = () => App.jouerSon('cuisine.relance');
 
   function flash() {
     document.body.classList.remove('flash');
@@ -219,7 +218,7 @@
   }, el.statut, {
     annulation: (d) => {
       App.toast(`ANNULÉ : ${d.qte} ${nomCuisine(d.platId, d.nom)} (n°${d.numero})`, 'erreur');
-      bip([440, 330], 0.3);
+      App.jouerSon('cuisine.annulation');
     },
   }, { garderEnArrierePlan: true });
 })();

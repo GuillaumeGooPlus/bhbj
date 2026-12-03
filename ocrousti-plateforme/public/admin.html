@@ -18,6 +18,7 @@
   <header class="topbar">
     <img class="logo" src="/logo-192.png" alt="O'Crousti Poulet">
     <h1>Administration</h1>
+    <span id="compte" class="compte-admin"></span>
     <button type="button" id="btn-sauvegarde" class="btn-secondaire" hidden>Télécharger une sauvegarde</button>
     <button type="button" id="btn-deconnexion" class="btn-secondaire" hidden>Déconnexion</button>
   </header>
@@ -26,10 +27,16 @@
     <form id="form-initialisation" class="option" autocomplete="off" hidden>
       <div class="texte">
         <h2>Première connexion</h2>
-        <p>Saisissez le code d'initialisation affiché dans la console du serveur (Manager Infomaniak, onglet de la console), puis choisissez le mot de passe administrateur : 10 caractères minimum.</p>
+        <p>Saisissez le code d'initialisation affiché dans la console du serveur (Manager Infomaniak, onglet de la console), puis créez le compte administrateur. Mot de passe : 10 caractères minimum.</p>
         <div class="champs-pin">
           <label>Code d'initialisation
             <input id="init-code" class="champ-texte" type="text" autocapitalize="characters" maxlength="12" required>
+          </label>
+          <label>Identifiant
+            <input id="init-identifiant" class="champ-texte" type="text" autocapitalize="none" autocomplete="username" maxlength="40" placeholder="Ex. : guillaume" required>
+          </label>
+          <label>Votre nom
+            <input id="init-nom" class="champ-texte" type="text" maxlength="50">
           </label>
           <label>Mot de passe
             <input id="init-mdp" class="champ-texte" type="password" minlength="10" autocomplete="new-password" required>
@@ -46,6 +53,9 @@
       <div class="texte">
         <h2>Connexion</h2>
         <div class="champs-pin">
+          <label>Identifiant
+            <input id="identifiant" class="champ-texte" type="text" autocapitalize="none" autocomplete="username" maxlength="40" required>
+          </label>
           <label>Mot de passe
             <input id="mdp" class="champ-texte" type="password" autocomplete="current-password" required>
           </label>
@@ -60,8 +70,8 @@
       <h2 class="titre-section">Boutiques</h2>
       <div id="boutiques" class="liste-boutiques"></div>
 
-      <h2 class="titre-section">Nouvelle boutique</h2>
-      <form id="form-boutique" class="option" autocomplete="off">
+      <h2 class="titre-section reserve-admin">Nouvelle boutique</h2>
+      <form id="form-boutique" class="option reserve-admin" autocomplete="off">
         <div class="texte">
           <p>Un code d'appairage est créé automatiquement : il sert à rattacher les tablettes de la boutique.</p>
           <div class="champs-pin">
@@ -76,7 +86,33 @@
         </div>
       </form>
 
-      <h2 class="titre-section">Mot de passe administrateur</h2>
+      <h2 class="titre-section reserve-admin">Comptes du réseau</h2>
+      <div class="option reserve-admin">
+        <div class="texte">
+          <p><strong>Administrateur</strong> : tout (boutiques, appareils, sauvegardes, comptes). <strong>Franchiseur</strong> : consulte l'état de toutes les boutiques, sans rien modifier et sans voir les codes d'appairage. Les gérants utilisent le code PIN de leur boutique ; les équipiers, les tablettes appairées.</p>
+          <ul id="comptes" class="appareils"></ul>
+          <form id="form-compte" class="champs-pin" autocomplete="off">
+            <label>Identifiant
+              <input id="compte-identifiant" class="champ-texte" type="text" autocapitalize="none" maxlength="40" required>
+            </label>
+            <label>Nom
+              <input id="compte-nom" class="champ-texte" type="text" maxlength="50" placeholder="Ex. : Direction réseau">
+            </label>
+            <label>Rôle
+              <select id="compte-role" class="champ-texte">
+                <option value="franchiseur">Franchiseur (consultation)</option>
+                <option value="administrateur">Administrateur</option>
+              </select>
+            </label>
+            <label>Mot de passe
+              <input id="compte-mdp" class="champ-texte" type="password" minlength="10" autocomplete="new-password" required>
+            </label>
+            <button type="submit">Créer le compte</button>
+          </form>
+        </div>
+      </div>
+
+      <h2 class="titre-section">Mon mot de passe</h2>
       <form id="form-mdp" class="option" autocomplete="off">
         <div class="texte">
           <div class="champs-pin">

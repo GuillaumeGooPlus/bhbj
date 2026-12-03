@@ -15,6 +15,7 @@ const { ErreurClient, envoyerJson, lireCorps, servirFichier, pageIntrouvable } =
 const { creerStockage } = require('./stockage');
 const { creerCanal } = require('./temps-reel');
 const { creerSecurite } = require('./securite');
+const { listerAlertes, reglageDe, validerReglage } = require('./sons');
 
 // Ancienne organisation (version 1) : etat.json et historique.jsonl à la racine des données.
 function migrerVersion1(dossier) {
@@ -63,7 +64,7 @@ function creerBoutique({ id, dossier, definitions, dossierPublic, version, resta
 
   const stockagePlateforme = creerStockage(dossier);
   const config = Object.assign(
-    { restaurant: restaurant || { nom: "O'Crousti Poulet", ville: '' }, applications: {}, pin: null },
+    { restaurant: restaurant || { nom: "O'Crousti Poulet", ville: '' }, applications: {}, pin: null, sons: {} },
     stockagePlateforme.lireJson('plateforme.json', {})
   );
   const sauvegarderConfig = () => stockagePlateforme.ecrireJson('plateforme.json', config);
@@ -114,6 +115,17 @@ function creerBoutique({ id, dossier, definitions, dossierPublic, version, resta
   }
   sauvegarderConfig();
 
+  /* ---------- Sons des alertes (réglés par le gérant) ---------- */
+
+  const alertes = listerAlertes(definitions);
+
+  // Réglage de chaque alerte des applications actives : { 'cuisine.nouvelle': { son, volume, repetitions, actif } }
+  function reglagesSons() {
+    const r = {};
+    for (const a of alertes) if (estActive(a.app)) r[a.cle] = reglageDe(a, config.sons);
+    return r;
+  }
+
   /* ---------- État public de la plateforme ---------- */
 
   function etatPlateforme() {
@@ -129,6 +141,9 @@ function creerBoutique({ id, dossier, definitions, dossierPublic, version, resta
         reglages: d.reglages || null,
         active: estActive(d.id),
       })),
+      alertes: alertes
+        .filter((a) => estActive(a.app))
+        .map((a) => ({ ...a, reglage: reglageDe(a, config.sons), modifie: Boolean(config.sons[a.cle]) })),
     };
   }
 
@@ -140,6 +155,8 @@ function creerBoutique({ id, dossier, definitions, dossierPublic, version, resta
 
     if (methode === 'GET' && chemin === '/api/plateforme') return envoyerJson(res, 200, etatPlateforme());
     if (methode === 'GET' && chemin === '/api/plateforme/events') return canalPlateforme.abonner(req, res);
+    // Lu par toutes les tablettes (cuisine, caisse, vitrine…) pour jouer les alertes.
+    if (methode === 'GET' && chemin === '/api/plateforme/sons') return envoyerJson(res, 200, reglagesSons());
 
     if (methode === 'POST' && chemin === '/api/connexion') {
       const corps = await lireCorps(req);
@@ -164,6 +181,16 @@ function creerBoutique({ id, dossier, definitions, dossierPublic, version, resta
       sauvegarderConfig();
       publierPlateforme();
       return envoyerJson(res, 200, config.restaurant);
+    }
+
+    if (chemin === '/api/plateforme/sons') {
+      const alerte = alertes.find((a) => a.cle === corps.cle);
+      if (!alerte) throw new ErreurClient('Alerte inconnue.', 404);
+      if (corps.defaut === true) delete config.sons[alerte.cle];
+      else config.sons[alerte.cle] = validerReglage(corps);
+      sauvegarderConfig();
+      publierPlateforme();
+      return envoyerJson(res, 200, reglageDe(alerte, config.sons));
     }
 
     const m = chemin.match(/^\/api\/plateforme\/applications\/([a-z0-9-]+)$/);
@@ -244,6 +271,7 @@ function creerBoutique({ id, dossier, definitions, dossierPublic, version, resta
 
   function reinitialiserPin() {
     config.pin = null;
+    securite.fermerSessions();
     sauvegarderConfig();
     publierPlateforme();
   }

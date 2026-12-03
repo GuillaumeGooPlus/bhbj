@@ -7,8 +7,14 @@
  *  - Une tablette s'appaire une fois (/appairage) avec ce code : elle reçoit un cookie
  *    qui la rattache à sa boutique. Toutes les pages et l'API exigent ce cookie.
  *  - L'administration (/admin) crée les boutiques, affiche leur état et retire les appareils.
- *    Son mot de passe est choisi à la première visite, avec un code d'initialisation
- *    affiché dans la console du serveur (Manager Infomaniak).
+ *    Le premier compte administrateur est créé à la première visite, avec un code
+ *    d'initialisation affiché dans la console du serveur (Manager Infomaniak).
+ *  - Rôles du réseau :
+ *      administrateur : tout (boutiques, appareils, sauvegardes, comptes) ;
+ *      franchiseur    : consultation de toutes les boutiques, sans aucune action ni code d'appairage ;
+ *      gérant         : code PIN des Réglages de sa boutique (noyau/securite.js) ;
+ *      équipier       : tablettes appairées, usage quotidien.
+ *    Chaque boutique ne voit que ses propres données.
  *  - Une sauvegarde de toutes les données est faite chaque nuit, et téléchargeable depuis /admin.
  */
 
@@ -26,6 +32,7 @@ const DUREE_COOKIE_S = 400 * 24 * 3600; // maximum accepté par les navigateurs 
 const DUREE_SESSION_ADMIN_MS = 12 * 3600 * 1000;
 const ALPHABET_CODE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sans 0/O, 1/I/L
 const MDP_ADMIN_MIN = 10;
+const ROLES = { administrateur: 'Administrateur', franchiseur: 'Franchiseur (consultation)' };
 const SAUVEGARDES_CONSERVEES = 30;
 
 // Fichiers accessibles sans appareil appairé (page d'appairage, administration, ressources communes).
@@ -99,10 +106,29 @@ function creerEnLigne({ dossierDonnees, dossierSauvegardes, definitions, dossier
   const stockage = creerStockage(dossierDonnees);
   const registre = Object.assign({ boutiques: [] }, stockage.lireJson('boutiques.json', {}));
   const appareils = Object.assign({ appareils: [] }, stockage.lireJson('appareils.json', {}));
-  let admin = stockage.lireJson('admin.json', null);
+  const comptes = Object.assign({ comptes: [] }, stockage.lireJson('comptes.json', {}));
 
   const sauverRegistre = () => stockage.ecrireJson('boutiques.json', registre);
   const sauverAppareils = () => stockage.ecrireJson('appareils.json', appareils);
+  const sauverComptes = () => stockage.ecrireJson('comptes.json', comptes);
+
+  // Version 2.0 : un seul mot de passe (admin.json). Il devient le compte administrateur « admin ».
+  const ancienAdmin = stockage.lireJson('admin.json', null);
+  if (ancienAdmin && !comptes.comptes.length) {
+    comptes.comptes.push({
+      id: aleatoire(6),
+      identifiant: 'admin',
+      nom: 'Administrateur',
+      role: 'administrateur',
+      sel: ancienAdmin.sel,
+      hash: ancienAdmin.hash,
+      creeA: ancienAdmin.modifieA || Date.now(),
+      modifieA: ancienAdmin.modifieA || Date.now(),
+    });
+    sauverComptes();
+    fs.renameSync(path.join(dossierDonnees, 'admin.json'), path.join(dossierDonnees, 'admin.json.migre'));
+    console.log("Ancien mot de passe administrateur repris : identifiant « admin ».");
+  }
 
   /* ---------- Boutiques ---------- */
 
@@ -200,12 +226,13 @@ function creerEnLigne({ dossierDonnees, dossierSauvegardes, definitions, dossier
     if (fermer) boutiques.get(appareil.boutiqueId)?.fermerConnexions();
   }
 
-  /* ---------- Administration ---------- */
+  /* ---------- Administration : comptes et rôles ---------- */
 
   const hacher = (mdp, sel) => crypto.scryptSync(String(mdp), sel, 64).toString('hex');
+  const configure = () => comptes.comptes.some((c) => c.role === 'administrateur');
   let codeInitialisation = null;
   function annoncerInitialisation() {
-    if (admin) return;
+    if (configure()) return;
     codeInitialisation = genererCode();
     console.log('================================================================');
     console.log(" Administration pas encore configurée. Ouvrez /admin et saisissez");
@@ -215,51 +242,104 @@ function creerEnLigne({ dossierDonnees, dossierSauvegardes, definitions, dossier
   }
   annoncerInitialisation();
 
-  const sessionsAdmin = new Map(); // jeton → expiration
+  const sessionsAdmin = new Map(); // jeton → { compteId, expiration }
   const limiteAdmin = creerLimiteur(5, 10 * 60000);
 
-  function exigerAdmin(req) {
+  function compteDe(req) {
     const jeton = req.headers['x-admin'];
-    const expiration = jeton && sessionsAdmin.get(jeton);
-    if (!expiration || expiration < Date.now()) throw new ErreurClient('Connexion administrateur requise.', 401);
+    const session = jeton && sessionsAdmin.get(jeton);
+    if (!session || session.expiration < Date.now()) throw new ErreurClient('Connexion requise.', 401);
+    const compte = comptes.comptes.find((c) => c.id === session.compteId);
+    if (!compte) throw new ErreurClient('Connexion requise.', 401);
+    return compte;
   }
 
-  function ouvrirSessionAdmin() {
+  function exigerAdministrateur(compte) {
+    if (compte.role !== 'administrateur') throw new ErreurClient("Action réservée à l'administrateur.", 403);
+  }
+
+  function ouvrirSession(compte) {
     const maintenant = Date.now();
-    for (const [j, exp] of sessionsAdmin) if (exp < maintenant) sessionsAdmin.delete(j);
+    for (const [j, s] of sessionsAdmin) if (s.expiration < maintenant) sessionsAdmin.delete(j);
     const jeton = aleatoire(24);
-    sessionsAdmin.set(jeton, maintenant + DUREE_SESSION_ADMIN_MS);
-    return jeton;
+    sessionsAdmin.set(jeton, { compteId: compte.id, expiration: maintenant + DUREE_SESSION_ADMIN_MS });
+    return { jeton, compte: compteVisible(compte) };
   }
 
-  function verifierMotDePasse(mdp) {
-    if (!admin) return false;
-    const attendu = Buffer.from(admin.hash, 'hex');
-    const recu = Buffer.from(hacher(mdp, admin.sel), 'hex');
+  function fermerSessions(compteId) {
+    for (const [j, s] of sessionsAdmin) if (s.compteId === compteId) sessionsAdmin.delete(j);
+  }
+
+  const compteVisible = ({ id, identifiant, nom, role, creeA, modifieA }) => ({ id, identifiant, nom, role, creeA, modifieA });
+
+  const SEL_FACTICE = aleatoire(16);
+  function verifierMotDePasse(compte, mdp) {
+    // Sans compte, on calcule quand même un hachage : la réponse prend le même temps.
+    const recu = Buffer.from(hacher(mdp, compte ? compte.sel : SEL_FACTICE), 'hex');
+    if (!compte) return false;
+    const attendu = Buffer.from(compte.hash, 'hex');
     return attendu.length === recu.length && crypto.timingSafeEqual(attendu, recu);
   }
 
-  function enregistrerMotDePasse(mdp) {
+  function validerMotDePasse(mdp) {
     if (typeof mdp !== 'string' || mdp.length < MDP_ADMIN_MIN || mdp.length > 200) {
       throw new ErreurClient(`Le mot de passe doit contenir au moins ${MDP_ADMIN_MIN} caractères.`);
     }
-    const sel = aleatoire(16);
-    admin = { sel, hash: hacher(mdp, sel), modifieA: Date.now() };
-    stockage.ecrireJson('admin.json', admin);
   }
 
-  function ficheComplete(fiche) {
+  function changerMotDePasse(compte, mdp) {
+    validerMotDePasse(mdp);
+    compte.sel = aleatoire(16);
+    compte.hash = hacher(mdp, compte.sel);
+    compte.modifieA = Date.now();
+    sauverComptes();
+  }
+
+  const normaliserIdentifiant = (v) => String(v || '').trim().toLowerCase();
+
+  function creerCompte({ identifiant, nom, role, motDePasse }) {
+    const id = normaliserIdentifiant(identifiant);
+    if (!/^[a-z0-9._-]{3,40}$/.test(id)) {
+      throw new ErreurClient('Identifiant : 3 à 40 caractères parmi lettres minuscules, chiffres, point, tiret.');
+    }
+    if (comptes.comptes.some((c) => c.identifiant === id)) throw new ErreurClient('Cet identifiant existe déjà.', 409);
+    if (!ROLES[role]) throw new ErreurClient('Rôle inconnu.');
+    validerMotDePasse(motDePasse);
+    const sel = aleatoire(16);
+    const compte = {
+      id: aleatoire(6),
+      identifiant: id,
+      nom: texte(nom, 50, 'Nom') || id,
+      role,
+      sel,
+      hash: hacher(motDePasse, sel),
+      creeA: Date.now(),
+      modifieA: Date.now(),
+    };
+    comptes.comptes.push(compte);
+    sauverComptes();
+    console.log(`Compte créé : ${compte.identifiant} (${role}).`);
+    return compte;
+  }
+
+  // Fiche d'une boutique pour le tableau de bord. Le franchiseur ne voit ni le code d'appairage
+  // ni le détail des appareils : il ne peut rien rattacher ni retirer.
+  function ficheComplete(fiche, compte) {
     const instance = boutiques.get(fiche.id);
-    return {
+    const lesAppareils = appareils.appareils.filter((a) => a.boutiqueId === fiche.id);
+    const commune = {
       id: fiche.id,
       nom: fiche.nom,
       ville: fiche.ville,
-      code: fiche.code,
       creeeA: fiche.creeeA,
       ...instance.resume(),
-      appareils: appareils.appareils
-        .filter((a) => a.boutiqueId === fiche.id)
-        .map(({ id, nom, creeA, vuA, navigateur }) => ({ id, nom, creeA, vuA, navigateur })),
+      nbAppareils: lesAppareils.length,
+    };
+    if (compte.role !== 'administrateur') return commune;
+    return {
+      ...commune,
+      code: fiche.code,
+      appareils: lesAppareils.map(({ id, nom, creeA, vuA, navigateur }) => ({ id, nom, creeA, vuA, navigateur })),
     };
   }
 
@@ -272,41 +352,64 @@ function creerEnLigne({ dossierDonnees, dossierSauvegardes, definitions, dossier
     const ip = adresseClient(req);
 
     if (req.method === 'GET' && chemin === '/api/admin/statut') {
-      return envoyerJson(res, 200, { configure: Boolean(admin), version });
+      return envoyerJson(res, 200, { configure: configure(), version });
     }
 
     if (req.method === 'POST' && chemin === '/api/admin/initialiser') {
       limiteAdmin.verifier(ip);
-      if (admin) throw new ErreurClient("L'administration est déjà configurée.", 409);
+      if (configure()) throw new ErreurClient("L'administration est déjà configurée.", 409);
       const corps = await lireCorps(req);
       if (!codeInitialisation || normaliserCode(corps.code) !== normaliserCode(codeInitialisation)) {
         limiteAdmin.echec(ip);
         throw new ErreurClient("Code d'initialisation incorrect. Il est affiché dans la console du serveur.", 401);
       }
-      enregistrerMotDePasse(corps.motDePasse);
+      const compte = creerCompte({ identifiant: corps.identifiant, nom: corps.nom, role: 'administrateur', motDePasse: corps.motDePasse });
       codeInitialisation = null;
       limiteAdmin.reussite(ip);
       console.log('Administration configurée.');
-      return envoyerJson(res, 200, { jeton: ouvrirSessionAdmin() });
+      return envoyerJson(res, 200, ouvrirSession(compte));
     }
 
     if (req.method === 'POST' && chemin === '/api/admin/connexion') {
       limiteAdmin.verifier(ip);
       const corps = await lireCorps(req);
-      if (!verifierMotDePasse(corps.motDePasse)) {
+      const compte = comptes.comptes.find((c) => c.identifiant === normaliserIdentifiant(corps.identifiant));
+      if (!verifierMotDePasse(compte, corps.motDePasse)) {
         limiteAdmin.echec(ip);
-        throw new ErreurClient('Mot de passe incorrect.', 401);
+        throw new ErreurClient('Identifiant ou mot de passe incorrect.', 401);
       }
       limiteAdmin.reussite(ip);
-      return envoyerJson(res, 200, { jeton: ouvrirSessionAdmin() });
+      return envoyerJson(res, 200, ouvrirSession(compte));
     }
 
-    // Tout le reste exige une session administrateur.
-    exigerAdmin(req);
+    // Tout le reste exige une session ; les modifications sont réservées à l'administrateur.
+    const compte = compteDe(req);
+
+    if (req.method === 'GET' && chemin === '/api/admin/moi') return envoyerJson(res, 200, compteVisible(compte));
 
     if (req.method === 'GET' && chemin === '/api/admin/boutiques') {
-      return envoyerJson(res, 200, { version, boutiques: registre.boutiques.map(ficheComplete), heureServeur: Date.now() });
+      return envoyerJson(res, 200, {
+        version,
+        role: compte.role,
+        boutiques: registre.boutiques.map((f) => ficheComplete(f, compte)),
+        heureServeur: Date.now(),
+      });
     }
+
+    if (req.method === 'POST' && chemin === '/api/admin/deconnexion') {
+      sessionsAdmin.delete(req.headers['x-admin']);
+      return envoyerJson(res, 200, { ok: true });
+    }
+
+    if (req.method === 'POST' && chemin === '/api/admin/mot-de-passe') {
+      const corps = await lireCorps(req);
+      if (!verifierMotDePasse(compte, corps.actuel)) throw new ErreurClient('Mot de passe actuel incorrect.', 401);
+      changerMotDePasse(compte, corps.nouveau);
+      fermerSessions(compte.id);
+      return envoyerJson(res, 200, ouvrirSession(compte));
+    }
+
+    exigerAdministrateur(compte);
 
     if (req.method === 'GET' && chemin === '/api/admin/sauvegarde') {
       const archive = creerArchive(dossierDonnees, 'ocrousti-donnees');
@@ -318,14 +421,32 @@ function creerEnLigne({ dossierDonnees, dossierSauvegardes, definitions, dossier
       return res.end(archive);
     }
 
+    if (req.method === 'GET' && chemin === '/api/admin/comptes') {
+      return envoyerJson(res, 200, { roles: ROLES, comptes: comptes.comptes.map(compteVisible), moi: compte.id });
+    }
+
     if (req.method !== 'POST') return false;
     const corps = await lireCorps(req);
 
-    if (chemin === '/api/admin/mot-de-passe') {
-      if (!verifierMotDePasse(corps.actuel)) throw new ErreurClient('Mot de passe actuel incorrect.', 401);
-      enregistrerMotDePasse(corps.nouveau);
-      sessionsAdmin.clear();
-      return envoyerJson(res, 200, { jeton: ouvrirSessionAdmin() });
+    if (chemin === '/api/admin/comptes') {
+      return envoyerJson(res, 200, compteVisible(creerCompte(corps)));
+    }
+
+    const mc = chemin.match(/^\/api\/admin\/comptes\/([a-f0-9]+)\/(supprimer|mot-de-passe)$/);
+    if (mc) {
+      const cible = comptes.comptes.find((c) => c.id === mc[1]);
+      if (!cible) throw new ErreurClient('Compte introuvable.', 404);
+      if (mc[2] === 'supprimer') {
+        if (cible.id === compte.id) throw new ErreurClient('Vous ne pouvez pas supprimer votre propre compte.');
+        comptes.comptes.splice(comptes.comptes.indexOf(cible), 1);
+        sauverComptes();
+        fermerSessions(cible.id);
+        console.log(`Compte supprimé : ${cible.identifiant}.`);
+        return envoyerJson(res, 200, { ok: true });
+      }
+      changerMotDePasse(cible, corps.motDePasse);
+      fermerSessions(cible.id);
+      return envoyerJson(res, 200, compteVisible(cible));
     }
 
     if (chemin === '/api/admin/boutiques') {
@@ -338,7 +459,7 @@ function creerEnLigne({ dossierDonnees, dossierSauvegardes, definitions, dossier
       sauverRegistre();
       ouvrirBoutique(fiche);
       console.log(`Boutique créée : ${nom} (${id}).`);
-      return envoyerJson(res, 200, ficheComplete(fiche));
+      return envoyerJson(res, 200, ficheComplete(fiche, compte));
     }
 
     const m = chemin.match(/^\/api\/admin\/boutiques\/([a-z0-9-]+)\/([a-z-]+)(?:\/([a-f0-9]+))?$/);
@@ -351,22 +472,22 @@ function creerEnLigne({ dossierDonnees, dossierSauvegardes, definitions, dossier
       fiche.nom = texte(corps.nom, 50, 'Nom de la boutique', true);
       fiche.ville = texte(corps.ville, 50, 'Ville');
       sauverRegistre();
-      return envoyerJson(res, 200, ficheComplete(fiche));
+      return envoyerJson(res, 200, ficheComplete(fiche, compte));
     }
     if (action === 'nouveau-code') {
       fiche.code = genererCode();
       sauverRegistre();
-      return envoyerJson(res, 200, ficheComplete(fiche));
+      return envoyerJson(res, 200, ficheComplete(fiche, compte));
     }
     if (action === 'reinitialiser-pin') {
       boutiques.get(fiche.id).reinitialiserPin();
-      return envoyerJson(res, 200, ficheComplete(fiche));
+      return envoyerJson(res, 200, ficheComplete(fiche, compte));
     }
     if (action === 'retirer-appareil' && m[3]) {
       const appareil = appareils.appareils.find((a) => a.id === m[3] && a.boutiqueId === fiche.id);
       if (!appareil) throw new ErreurClient('Appareil introuvable.', 404);
       retirerAppareil(appareil.id);
-      return envoyerJson(res, 200, ficheComplete(fiche));
+      return envoyerJson(res, 200, ficheComplete(fiche, compte));
     }
     return false;
   }

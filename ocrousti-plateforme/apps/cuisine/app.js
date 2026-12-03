@@ -65,6 +65,14 @@ module.exports = {
     '/reglages/cuisine': 'reglages.html',
   },
   reglages: '/reglages/cuisine',
+  // Alertes sonores, réglables par le gérant dans les Réglages généraux.
+  alertes: [
+    { id: 'nouvelle', nom: 'Nouvelle demande', ecran: 'Cuisine', son: 'double-bip' },
+    { id: 'urgente', nom: 'Demande urgente', ecran: 'Cuisine', son: 'alarme' },
+    { id: 'relance', nom: 'Demande en retard (relance)', ecran: 'Cuisine', son: 'sirene' },
+    { id: 'annulation', nom: 'Demande annulée', ecran: 'Cuisine', son: 'descendant' },
+    { id: 'faite', nom: 'Plat prêt (si activé)', ecran: 'Caisse', son: 'validation' },
+  ],
 
   demarrer(ctx) {
     const { stockage, ErreurClient } = ctx;

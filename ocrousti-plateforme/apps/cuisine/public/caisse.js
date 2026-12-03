@@ -267,7 +267,7 @@
     faite: (d) => {
       if (!options.alerteCaisse) return;
       App.toast(`En route : ${d.qte} ${d.nom}`, 'succes');
-      App.bip([1047, 1319]);
+      App.jouerSon('cuisine.faite');
     },
     retablie: (d) => {
       if (!options.alerteCaisse) return;

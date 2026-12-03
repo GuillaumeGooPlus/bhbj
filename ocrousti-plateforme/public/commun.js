@@ -177,6 +177,59 @@ const App = (() => {
     } catch { /* pas de son disponible : les alertes visuelles restent actives */ }
   }
 
+  /*
+   * Sons intégrés. Chaque note : [fréquence(s) en Hz, durée en secondes] ; plusieurs fréquences
+   * jouées ensemble forment un accord. Même liste d'identifiants que noyau/sons.js.
+   */
+  const SONS = {
+    'double-bip': { nom: 'Double bip', type: 'square', notes: [[880, 0.18], [1175, 0.18]] },
+    alarme: { nom: 'Alarme rapide', type: 'square', notes: [[1320, 0.14], [1320, 0.14], [1320, 0.14], [1320, 0.14]] },
+    sirene: { nom: 'Sirène', type: 'square', notes: [[988, 0.2], [784, 0.2], [988, 0.2], [784, 0.2]] },
+    descendant: { nom: 'Deux notes descendantes', type: 'square', notes: [[440, 0.3], [330, 0.3]] },
+    validation: { nom: 'Validation', type: 'square', notes: [[1047, 0.18], [1319, 0.18]] },
+    carillon: { nom: 'Carillon (ding-dong)', type: 'sine', notes: [[1319, 0.45], [1047, 0.7]], pause: 0.02 },
+    cloche: { nom: 'Cloche', type: 'sine', notes: [[[1568, 2093], 1.2]] },
+    gong: { nom: 'Gong grave', type: 'sine', notes: [[[196, 392, 588], 1.6]] },
+    klaxon: { nom: 'Klaxon', type: 'sawtooth', notes: [[[440, 554], 0.35], [[440, 554], 0.35]], pause: 0.1 },
+    arpege: { nom: 'Arpège montant', type: 'triangle', notes: [[523, 0.12], [659, 0.12], [784, 0.12], [1047, 0.25]] },
+    notification: { nom: 'Notification douce', type: 'sine', notes: [[1175, 0.12], [1568, 0.2]] },
+    'tic-tac': { nom: 'Tic-tac', type: 'square', notes: [[2093, 0.05], [2093, 0.05], [2093, 0.05]], pause: 0.12 },
+  };
+  // Les ondes carrées et en dents de scie sonnent plus fort que les ondes douces à volume égal.
+  const PUISSANCE = { square: 0.6, sawtooth: 0.5, sine: 1, triangle: 1 };
+
+  // Joue un son ; renvoie sa durée en secondes.
+  function jouerMotif(id, volume = 80, repetitions = 1) {
+    const son = SONS[id] || SONS['double-bip'];
+    if (!audio || volume <= 0) return 0;
+    if (audio.state === 'suspended') audio.resume();
+    const pause = son.pause ?? 0.08;
+    const debut = audio.currentTime + 0.02;
+    let t = debut;
+    for (let r = 0; r < repetitions; r++) {
+      for (const [frequences, dureeNote] of son.notes) {
+        const accord = Array.isArray(frequences) ? frequences : [frequences];
+        const crete = Math.max(0.0002, (PUISSANCE[son.type] * volume) / 100 / accord.length);
+        for (const f of accord) {
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = son.type;
+          osc.frequency.value = f;
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(crete, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + dureeNote);
+          osc.connect(gain).connect(audio.destination);
+          osc.start(t);
+          osc.stop(t + dureeNote + 0.02);
+        }
+        t += dureeNote + pause;
+      }
+      t += 0.35; // silence entre deux répétitions
+    }
+    return t - debut;
+  }
+
+  // Ancienne fonction, gardée pour les applications qui l'utilisent encore.
   function bip(frequences, dureeNote = 0.18) {
     if (!audio) return;
     let t = audio.currentTime;
@@ -193,6 +246,28 @@ const App = (() => {
       osc.stop(t + dureeNote + 0.02);
       t += dureeNote + 0.08;
     }
+  }
+
+  /*
+   * Réglages des sons de la boutique (choisis par le gérant), relus toutes les 30 secondes :
+   * une modification dans les Réglages arrive sur toutes les tablettes en moins d'une minute.
+   */
+  let reglagesSons = {};
+  async function chargerSons() {
+    try {
+      const res = await fetch('/api/plateforme/sons', { cache: 'no-store' });
+      if (res.ok) reglagesSons = await res.json();
+    } catch { /* hors ligne : on garde les derniers réglages connus */ }
+  }
+
+  /**
+   * Joue l'alerte « <application>.<alerte> » selon le réglage du gérant.
+   * options.forcer : joue même si l'alerte est coupée (bouton de test « Démarrer »).
+   */
+  function jouerSon(cle, options = {}) {
+    const r = reglagesSons[cle] || { son: 'double-bip', volume: 80, repetitions: 1, actif: true };
+    if (!r.actif && !options.forcer) return;
+    jouerMotif(r.son, r.actif ? r.volume : 80, r.repetitions);
   }
 
   /* Pavé du code PIN, commun à tous les écrans de réglages. */
@@ -392,6 +467,16 @@ const App = (() => {
   function initialiserPage() {
     bandeauConsignes();
     boutonPleinEcran();
+    // Pages qui jouent des alertes : <body data-sons="oui">.
+    if (document.body.dataset.sons === 'oui') {
+      chargerSons();
+      setInterval(() => {
+        if (!document.hidden) chargerSons();
+      }, 30000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) chargerSons();
+      });
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialiserPage);
@@ -406,5 +491,8 @@ const App = (() => {
     minuteurToast = setTimeout(() => (el.className = 'toast'), type === 'erreur' ? 5000 : 2500);
   }
 
-  return { maintenant, nouvelId, echapper, duree, api, connecter, toast, debloquerSon, bip, telecharger, protegerParCode, verifierAppareil };
+  return {
+    maintenant, nouvelId, echapper, duree, api, connecter, toast, debloquerSon, bip, telecharger, protegerParCode, verifierAppareil,
+    SONS, jouerSon, jouerMotif, chargerSons,
+  };
 })();

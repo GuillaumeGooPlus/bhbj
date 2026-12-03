@@ -1,6 +1,9 @@
 'use strict';
 
-/* Administration du mode en ligne : boutiques, codes d'appairage, appareils, sauvegardes. */
+/*
+ * Administration du mode en ligne : boutiques, codes d'appairage, appareils, sauvegardes, comptes.
+ * Le franchiseur consulte seulement : le serveur refuse de toute façon ses modifications.
+ */
 (() => {
   const CLE = 'ocrousti-admin';
   const $ = (id) => document.getElementById(id);
@@ -17,6 +20,9 @@
 
   let jeton = null;
   try { jeton = sessionStorage.getItem(CLE); } catch { /* sans gravité */ }
+  let moi = null; // { identifiant, nom, role }
+  const estAdmin = () => moi && moi.role === 'administrateur';
+  const NOMS_ROLES = { administrateur: 'administrateur', franchiseur: 'franchiseur' };
   let minuteur = null;
   let donnees = null;
   const ouvertes = new Set(); // boutiques dont le détail est déplié
@@ -44,7 +50,9 @@
   }
 
   function seDeconnecter() {
+    if (jeton) fetch('/api/admin/deconnexion', { method: 'POST', headers: { 'X-Admin': jeton } }).catch(() => {});
     jeton = null;
+    moi = null;
     try { sessionStorage.removeItem(CLE); } catch { /* sans gravité */ }
     clearInterval(minuteur);
     demarrer();
@@ -75,6 +83,8 @@
     if (b.bacsDepasses) etat.push(pastille(`${b.bacsDepasses} bac${b.bacsDepasses > 1 ? 's' : ''} dépassé${b.bacsDepasses > 1 ? 's' : ''}`, 'alerte'));
     if (b.huileAChanger.length) etat.push(pastille(`Huile à changer : ${b.huileAChanger.join(', ')}`, 'alerte'));
     if (b.pinParDefaut) etat.push(pastille('Code PIN encore par défaut (1234)', 'alerte'));
+
+    if (!estAdmin()) return carteConsultation(b, etat);
 
     const appareils = b.appareils.length
       ? b.appareils.map((a) => `
@@ -112,6 +122,22 @@
       </article>`;
   }
 
+  // Vue du franchiseur : état de la boutique, sans code d'appairage ni action.
+  function carteConsultation(b, etat) {
+    return `
+      <article class="boutique-admin" data-id="${b.id}">
+        <header>
+          <div>
+            <h3>${e(b.nom)}${b.ville ? ` <span class="ville">· ${e(b.ville)}</span>` : ''}</h3>
+            <p class="code-appairage">${b.nbAppareils} appareil${b.nbAppareils > 1 ? 's' : ''} appairé${b.nbAppareils > 1 ? 's' : ''}</p>
+          </div>
+        </header>
+        <div class="etat-boutique">${etat.join('')}</div>
+        ${b.consigne ? `<p class="consigne-admin"><strong>Consigne :</strong> ${e(b.consigne)}</p>` : ''}
+        <p class="note-admin">Applications actives : ${e(b.applicationsActives.join(', ') || 'aucune')}</p>
+      </article>`;
+  }
+
   function afficher() {
     if (!donnees) return;
     const bs = donnees.boutiques;
@@ -123,7 +149,9 @@
       <div><strong>${actives}</strong><span>avec un écran connecté</span></div>
       <div><strong>${attente}</strong><span>demande${attente > 1 ? 's' : ''} en attente</span></div>
       <div><strong>${alertes}</strong><span>avec une alerte</span></div>`;
-    el.boutiques.innerHTML = bs.length ? bs.map(carte).join('') : '<p class="vide">Aucune boutique pour le moment : créez la première ci-dessous.</p>';
+    el.boutiques.innerHTML = bs.length
+      ? bs.map(carte).join('')
+      : `<p class="vide">Aucune boutique pour le moment${estAdmin() ? ' : créez la première ci-dessous' : ''}.</p>`;
     $('version').textContent = `Plateforme O'Crousti ${donnees.version}`;
   }
 
@@ -131,10 +159,95 @@
     try {
       donnees = await appel('GET', '/api/admin/boutiques');
       afficher();
+      if (estAdmin()) chargerComptes();
     } catch (err) {
       App.toast(err.message, 'erreur');
     }
   }
+
+  /* ---------- Comptes (administrateur) ---------- */
+
+  let comptesAffiches = '';
+  async function chargerComptes() {
+    // Pas de rafraîchissement pendant la saisie d'un nouveau mot de passe.
+    const actif = document.activeElement;
+    if (actif && actif.tagName === 'INPUT' && $('comptes').contains(actif)) return;
+    try {
+      const r = await appel('GET', '/api/admin/comptes');
+      const html = r.comptes
+        .map((c) => `
+          <li>
+            <span><strong>${e(c.nom)}</strong> · ${e(c.identifiant)} · ${e(NOMS_ROLES[c.role] || c.role)}${c.id === r.moi ? ' · <em>vous</em>' : ''}</span>
+            ${c.id === r.moi ? '' : `
+            <span class="actions-compte">
+              <button type="button" class="petit" data-compte="${c.id}" data-action-compte="mot-de-passe">Nouveau mot de passe</button>
+              <button type="button" class="petit danger" data-compte="${c.id}" data-action-compte="supprimer">Supprimer</button>
+            </span>`}
+          </li>`)
+        .join('');
+      if (html !== comptesAffiches) {
+        comptesAffiches = html;
+        $('comptes').innerHTML = html;
+      }
+    } catch (err) {
+      App.toast(err.message, 'erreur');
+    }
+  }
+
+  $('comptes').addEventListener('click', async (ev) => {
+    const b = ev.target.closest('button[data-action-compte]');
+    if (!b) return;
+    const { compte, actionCompte } = b.dataset;
+    if (actionCompte === 'mot-de-passe') {
+      const li = b.closest('li');
+      if (li.querySelector('form')) return;
+      const form = document.createElement('form');
+      form.className = 'champs-pin';
+      form.innerHTML = `
+        <label>Nouveau mot de passe <input class="champ-texte" name="mdp" type="password" minlength="10" autocomplete="new-password" required></label>
+        <button type="submit">Enregistrer</button>`;
+      form.addEventListener('submit', async (evt) => {
+        evt.preventDefault();
+        try {
+          await appel('POST', `/api/admin/comptes/${compte}/mot-de-passe`, { motDePasse: form.mdp.value });
+          App.toast('Mot de passe changé. Communiquez-le à la personne concernée.', 'succes');
+          form.remove();
+        } catch (err) {
+          App.toast(err.message, 'erreur');
+        }
+      });
+      li.append(form);
+      form.mdp.focus();
+      return;
+    }
+    if (!confirmer(`compte:${compte}`, b, 'Confirmer la suppression')) return;
+    try {
+      await appel('POST', `/api/admin/comptes/${compte}/supprimer`, {});
+      App.toast('Compte supprimé.', 'succes');
+    } catch (err) {
+      App.toast(err.message, 'erreur');
+    }
+    comptesAffiches = '';
+    chargerComptes();
+  });
+
+  $('form-compte').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    try {
+      const c = await appel('POST', '/api/admin/comptes', {
+        identifiant: $('compte-identifiant').value,
+        nom: $('compte-nom').value,
+        role: $('compte-role').value,
+        motDePasse: $('compte-mdp').value,
+      });
+      ev.target.reset();
+      App.toast(`Compte « ${c.identifiant} » créé.`, 'succes');
+      comptesAffiches = '';
+      chargerComptes();
+    } catch (err) {
+      App.toast(err.message, 'erreur');
+    }
+  });
 
   /* ---------- Actions ---------- */
 
@@ -205,6 +318,7 @@
     try {
       const r = await appel('POST', '/api/admin/mot-de-passe', { actuel: $('mdp-actuel').value, nouveau: $('mdp-nouveau').value });
       memoriser(r.jeton);
+      moi = r.compte;
       ev.target.reset();
       App.toast('Mot de passe changé.', 'succes');
     } catch (err) {
@@ -235,12 +349,21 @@
 
   /* ---------- Connexion ---------- */
 
-  function ouvrirTableau() {
+  async function ouvrirTableau() {
+    if (!moi) {
+      try {
+        moi = await appel('GET', '/api/admin/moi');
+      } catch {
+        return; // session expirée : appel() a déjà renvoyé vers la connexion
+      }
+    }
     el.init.hidden = true;
     el.connexion.hidden = true;
     el.tableau.hidden = false;
-    el.sauvegarde.hidden = false;
+    el.sauvegarde.hidden = !estAdmin();
     el.deconnexion.hidden = false;
+    $('compte').textContent = `${moi.nom} · ${NOMS_ROLES[moi.role] || moi.role}`;
+    for (const bloc of document.querySelectorAll('.reserve-admin')) bloc.hidden = !estAdmin();
     charger();
     clearInterval(minuteur);
     minuteur = setInterval(charger, 15000);
@@ -250,8 +373,14 @@
     ev.preventDefault();
     if ($('init-mdp').value !== $('init-mdp2').value) return App.toast('Les deux mots de passe sont différents.', 'erreur');
     try {
-      const r = await appel('POST', '/api/admin/initialiser', { code: $('init-code').value, motDePasse: $('init-mdp').value });
+      const r = await appel('POST', '/api/admin/initialiser', {
+        code: $('init-code').value,
+        identifiant: $('init-identifiant').value,
+        nom: $('init-nom').value,
+        motDePasse: $('init-mdp').value,
+      });
       memoriser(r.jeton);
+      moi = r.compte;
       ouvrirTableau();
     } catch (err) {
       App.toast(err.message, 'erreur');
@@ -261,9 +390,10 @@
   el.connexion.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     try {
-      const r = await appel('POST', '/api/admin/connexion', { motDePasse: $('mdp').value });
+      const r = await appel('POST', '/api/admin/connexion', { identifiant: $('identifiant').value, motDePasse: $('mdp').value });
       $('mdp').value = '';
       memoriser(r.jeton);
+      moi = r.compte;
       ouvrirTableau();
     } catch (err) {
       App.toast(err.message, 'erreur');
@@ -274,6 +404,7 @@
     el.tableau.hidden = true;
     el.sauvegarde.hidden = true;
     el.deconnexion.hidden = true;
+    $('compte').textContent = '';
     try {
       const statut = await appel('GET', '/api/admin/statut');
       if (!statut.configure) {
@@ -284,7 +415,7 @@
       if (jeton) return ouvrirTableau();
       el.init.hidden = true;
       el.connexion.hidden = false;
-      $('mdp').focus();
+      $('identifiant').focus();
     } catch (err) {
       App.toast(err.message, 'erreur');
     }

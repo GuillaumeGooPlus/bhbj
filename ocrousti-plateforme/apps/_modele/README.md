@@ -30,7 +30,8 @@ Les dossiers dont le nom commence par `_` (comme celui-ci) sont ignorés par la 
 | Savoir si une autre application est active | `ctx.applicationActive('cuisine')` |
 | Position sur le portail | propriété `ordre` dans `app.js` (plus petit = en premier) |
 | Styles, logo, couleurs | `/style.css`, `/logo.png`, `/logo-192.png` |
-| Son, notifications | `App.debloquerSon()`, `App.bip([fréquences])`, `App.toast(message, 'succes' / 'erreur')` |
+| Alerte sonore réglable par le gérant | déclarer `alertes: [{ id: 'retard', nom: 'Relevé en retard', ecran: 'Cuisine', son: 'carillon' }]` dans `app.js` ; côté page : `<body data-sons="oui">` puis `App.jouerSon('<id>.retard')`. Sons disponibles : voir `SONS` dans `public/commun.js` |
+| Son, notifications | `App.debloquerSon()` (au premier appui), `App.toast(message, 'succes' / 'erreur')` |
 
 ## Routes
 

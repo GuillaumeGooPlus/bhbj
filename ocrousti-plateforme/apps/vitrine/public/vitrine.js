@@ -122,7 +122,7 @@
     }
     if (depasse && Date.now() - derniereAlerte > RELANCE_MS) {
       derniereAlerte = Date.now();
-      App.bip([988, 784, 988, 784], 0.2);
+      App.jouerSon('vitrine.bac-depasse');
     }
   }, 1000);
 

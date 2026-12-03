@@ -66,6 +66,9 @@ function creerSecurite({ lirePin, enregistrerPin }) {
     },
 
     pinParDefaut: () => !lirePin(),
+
+    // Code remis à zéro par l'administrateur : les sessions ouvertes avec l'ancien code sont fermées.
+    fermerSessions: () => sessions.clear(),
   };
 }
 
