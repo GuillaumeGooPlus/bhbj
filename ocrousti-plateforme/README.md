@@ -1,9 +1,13 @@
 # Plateforme O'Crousti
 
-Serveur local qui héberge les applications du restaurant, sur les tablettes de l'équipe.
+Serveur qui héberge les applications du restaurant, sur les tablettes de l'équipe. Deux modes :
+
+- **En ligne** (`node server.js --en-ligne`) : un seul serveur sur Internet pour toutes les boutiques, tablettes appairées par code, administration centrale sur `/admin`, sauvegarde chaque nuit. Mise en ligne : [docs/mise-en-ligne-infomaniak.md](docs/mise-en-ligne-infomaniak.md).
+- **Local** (`node server.js`) : un PC dans le restaurant, fonctionne **sans Internet** sur le réseau local (box + Wi-Fi).
+
+Dans les deux cas :
 
 - Aucune dépendance : seul **Node.js 18 ou plus** est nécessaire.
-- Fonctionne **sans Internet**, sur le réseau local (box + Wi-Fi).
 - Les tablettes n'ont rien à installer : un navigateur suffit.
 - Plusieurs applications sur un seul serveur, avec un **portail d'accueil**, un **code PIN commun** et des **réglages par application**.
 
@@ -24,8 +28,9 @@ Applications disponibles (chacune s'active ou se désactive dans les Réglages g
 
 ```
 ocrousti-plateforme/
-├── server.js        noyau : serveur, portail, code PIN, temps réel, chargement des applications
-├── noyau/           briques communes (HTTP, stockage, temps réel, sécurité)
+├── server.js        point d'entrée : mode local ou en ligne (--en-ligne)
+├── noyau/           briques communes : boutique (config, PIN, applications), HTTP, stockage,
+│                    temps réel, sécurité, mode en ligne (appairage, admin, sauvegardes), archive
 ├── apps/
 │   ├── cuisine/     Demandes cuisine
 │   ├── vitrine/     Minuteurs de vitrine
@@ -35,9 +40,14 @@ ocrousti-plateforme/
 │   ├── consignes/   Consignes du jour
 │   └── _modele/     modèle à copier pour créer une application (voir son README)
 ├── public/          portail, Réglages généraux, styles, logo, fonctions communes (commun.js)
-├── data/            données du restaurant (créé à l'exécution, jamais écrasé par une mise à jour)
-│   ├── plateforme.json   nom du restaurant, applications actives, code PIN (haché)
-│   └── <application>/    données de chaque application (cuisine/, vitrine/, huile/…)
+├── data/            données (créé à l'exécution, jamais écrasé par une mise à jour)
+│   ├── plateforme.json   mode local : nom du restaurant, applications actives, code PIN (haché)
+│   ├── <application>/    mode local : données de chaque application (cuisine/, vitrine/, huile/…)
+│   ├── boutiques.json    mode en ligne : liste des boutiques et codes d'appairage
+│   ├── appareils.json    mode en ligne : appareils appairés (empreintes des jetons)
+│   ├── admin.json        mode en ligne : mot de passe administrateur (haché)
+│   └── boutiques/<id>/   mode en ligne : mêmes fichiers que le mode local, par boutique
+├── sauvegardes/     mode en ligne : archive quotidienne des données (30 conservées)
 ├── installer.sh     installation et mise à jour sur le PC serveur
 └── docs/            guide d'installation et fiche équipe (PDF)
 ```
@@ -170,7 +180,9 @@ Copier `apps/_modele/` et suivre `apps/_modele/README.md`. La plateforme charge 
 
 ## Déployer dans un autre restaurant
 
-Le code est identique partout ; seules les données (`data/`) sont propres à chaque restaurant.
+**En ligne (recommandé)** : `/admin` → *Nouvelle boutique*, puis appairer les tablettes avec le code affiché. Voir [docs/mise-en-ligne-infomaniak.md](docs/mise-en-ligne-infomaniak.md).
+
+**En local** : le code est identique partout ; seules les données (`data/`) sont propres à chaque restaurant.
 
 1. Installer un PC serveur comme pour le premier restaurant (`docs/Guide-installation-OCrousti.pdf`).
 2. Lancer `sudo bash installer.sh` avec la même version de la plateforme.
@@ -179,7 +191,7 @@ Le code est identique partout ; seules les données (`data/`) sont propres à ch
 
 Pour mettre à jour un restaurant : copier la nouvelle version sur le PC et relancer `sudo bash installer.sh`. Le numéro de version s'affiche en bas du portail et des Réglages généraux.
 
-**Pas encore en place** (décidé pour après le pilote) : accès à distance aux PC des restaurants, mise à jour de plusieurs restaurants en une seule commande, tableau de bord central.
+En mode en ligne, une mise à jour (`git pull` puis redémarrage dans le Manager Infomaniak) s'applique à toutes les boutiques, et `/admin` sert de tableau de bord central.
 
 ## Tablettes
 

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/logo-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/logo-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="robots" content="noindex">
+  <title>O'Crousti · Administration</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="page-admin" data-consignes="non">
+  <header class="topbar">
+    <img class="logo" src="/logo-192.png" alt="O'Crousti Poulet">
+    <h1>Administration</h1>
+    <button type="button" id="btn-sauvegarde" class="btn-secondaire" hidden>Télécharger une sauvegarde</button>
+    <button type="button" id="btn-deconnexion" class="btn-secondaire" hidden>Déconnexion</button>
+  </header>
+
+  <main class="reglages admin">
+    <form id="form-initialisation" class="option" autocomplete="off" hidden>
+      <div class="texte">
+        <h2>Première connexion</h2>
+        <p>Saisissez le code d'initialisation affiché dans la console du serveur (Manager Infomaniak, onglet de la console), puis choisissez le mot de passe administrateur : 10 caractères minimum.</p>
+        <div class="champs-pin">
+          <label>Code d'initialisation
+            <input id="init-code" class="champ-texte" type="text" autocapitalize="characters" maxlength="12" required>
+          </label>
+          <label>Mot de passe
+            <input id="init-mdp" class="champ-texte" type="password" minlength="10" autocomplete="new-password" required>
+          </label>
+          <label>Confirmer
+            <input id="init-mdp2" class="champ-texte" type="password" minlength="10" autocomplete="new-password" required>
+          </label>
+          <button type="submit">Valider</button>
+        </div>
+      </div>
+    </form>
+
+    <form id="form-connexion" class="option" hidden>
+      <div class="texte">
+        <h2>Connexion</h2>
+        <div class="champs-pin">
+          <label>Mot de passe
+            <input id="mdp" class="champ-texte" type="password" autocomplete="current-password" required>
+          </label>
+          <button type="submit">Se connecter</button>
+        </div>
+      </div>
+    </form>
+
+    <div id="tableau" hidden>
+      <section class="resume-admin" id="resume"></section>
+
+      <h2 class="titre-section">Boutiques</h2>
+      <div id="boutiques" class="liste-boutiques"></div>
+
+      <h2 class="titre-section">Nouvelle boutique</h2>
+      <form id="form-boutique" class="option" autocomplete="off">
+        <div class="texte">
+          <p>Un code d'appairage est créé automatiquement : il sert à rattacher les tablettes de la boutique.</p>
+          <div class="champs-pin">
+            <label>Nom
+              <input id="boutique-nom" class="champ-texte" type="text" maxlength="50" placeholder="Ex. : O'Crousti Lyon 7" required>
+            </label>
+            <label>Ville
+              <input id="boutique-ville" class="champ-texte" type="text" maxlength="50" placeholder="Ex. : Lyon">
+            </label>
+            <button type="submit">Créer la boutique</button>
+          </div>
+        </div>
+      </form>
+
+      <h2 class="titre-section">Mot de passe administrateur</h2>
+      <form id="form-mdp" class="option" autocomplete="off">
+        <div class="texte">
+          <div class="champs-pin">
+            <label>Actuel
+              <input id="mdp-actuel" class="champ-texte" type="password" autocomplete="current-password" required>
+            </label>
+            <label>Nouveau
+              <input id="mdp-nouveau" class="champ-texte" type="password" minlength="10" autocomplete="new-password" required>
+            </label>
+            <button type="submit">Changer</button>
+          </div>
+        </div>
+      </form>
+      <p class="version-admin" id="version"></p>
+    </div>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/commun.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>

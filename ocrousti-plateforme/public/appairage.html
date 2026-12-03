@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/logo-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/logo-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="robots" content="noindex">
+  <title>O'Crousti · Appairage</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="page-accueil">
+  <main class="accueil">
+    <img class="logo" src="/logo.png" alt="O'Crousti Poulet">
+
+    <section id="deja" class="carte-appairage" hidden>
+      <h1>Appareil appairé</h1>
+      <p>Cet appareil est rattaché à <strong id="deja-boutique"></strong><br>sous le nom <strong id="deja-nom"></strong>.</p>
+      <a class="bouton-principal" href="/">Ouvrir l'accueil</a>
+      <button type="button" id="btn-changer" class="bouton-lien">Rattacher à une autre boutique</button>
+    </section>
+
+    <form id="form-appairage" class="carte-appairage" autocomplete="off" hidden>
+      <h1>Appairer cet appareil</h1>
+      <p>Saisissez le code d'appairage de votre boutique, fourni par votre prestataire. À faire une seule fois par tablette.</p>
+      <label>Code d'appairage
+        <input id="code" class="champ-code" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="XXXX-XXXX" required>
+      </label>
+      <label><span>Nom de l'appareil <span class="facultatif">(facultatif)</span></span>
+        <input id="nom" type="text" maxlength="40" placeholder="Ex. : Tablette caisse">
+      </label>
+      <button type="submit" class="bouton-principal">Valider</button>
+    </form>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/commun.js"></script>
+  <script src="/appairage.js"></script>
+</body>
+</html>

@@ -44,6 +44,7 @@
       source.addEventListener('ping', () => (dernierSignal = Date.now()));
       source.onerror = () => {
         if (source.readyState === EventSource.CLOSED) {
+          App.verifierAppareil();
           delete epuises[nom];
           afficher();
           setTimeout(ouvrir, NOUVEL_ESSAI_MS);

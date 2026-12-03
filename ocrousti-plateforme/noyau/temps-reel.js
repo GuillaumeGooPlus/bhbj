@@ -27,6 +27,8 @@ function creerCanal(etatInitial) {
         'Content-Type': 'text/event-stream; charset=utf-8',
         'Cache-Control': 'no-cache',
         Connection: 'keep-alive',
+        // Derrière un serveur mandataire (hébergement en ligne) : ne pas retenir les messages.
+        'X-Accel-Buffering': 'no',
       });
       res.write('retry: 2000\n\n');
       res.write(`event: etat\ndata: ${JSON.stringify(etatInitial())}\n\n`);
@@ -34,7 +36,9 @@ function creerCanal(etatInitial) {
       req.on('close', () => abonnes.delete(res));
     },
 
-    // Ferme toutes les connexions (application désactivée).
+    nbAbonnes: () => abonnes.size,
+
+    // Ferme toutes les connexions (application désactivée, appareil retiré).
     fermer() {
       for (const res of abonnes) res.end();
       abonnes.clear();

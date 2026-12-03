@@ -22,6 +22,23 @@ const App = (() => {
     return `${m}:${String(s % 60).padStart(2, '0')}`;
   }
 
+  /*
+   * Mode en ligne : une tablette doit être appairée à sa boutique. Si le serveur ne la reconnaît
+   * plus (appareil retiré par l'administrateur, cookie effacé), on l'envoie vers /appairage.
+   */
+  let derniereVerification = 0;
+  function allerAppairage() {
+    if (location.pathname !== '/appairage') location.href = '/appairage';
+  }
+  async function verifierAppareil() {
+    if (Date.now() - derniereVerification < 10000) return;
+    derniereVerification = Date.now();
+    try {
+      const res = await fetch('/api/appareil', { cache: 'no-store' });
+      if (res.status === 401) allerAppairage();
+    } catch { /* serveur injoignable : la reconnexion automatique s'en charge */ }
+  }
+
   async function api(methode, url, corps) {
     const ctrl = new AbortController();
     const minuteur = setTimeout(() => ctrl.abort(), 8000);
@@ -38,6 +55,7 @@ const App = (() => {
       });
       const donnees = await res.json().catch(() => ({}));
       if (!res.ok) {
+        if (res.status === 401 && donnees.appairage) allerAppairage();
         const err = new Error(donnees.erreur || `Erreur ${res.status}`);
         err.statut = res.status;
         throw err;
@@ -109,7 +127,10 @@ const App = (() => {
       });
       source.onerror = () => {
         statut(false);
-        if (source.readyState === EventSource.CLOSED) setTimeout(ouvrir, 3000);
+        if (source.readyState === EventSource.CLOSED) {
+          verifierAppareil();
+          setTimeout(ouvrir, 3000);
+        }
       };
     }
 
@@ -287,6 +308,7 @@ const App = (() => {
       let attente = 10000;
       try {
         const res = await fetch('/api/consignes/etat', { cache: 'no-store' });
+        if (res.status === 401) verifierAppareil();
         if (!res.ok) throw new Error(String(res.status));
         const { message } = await res.json();
         bandeau.hidden = !message;
@@ -384,5 +406,5 @@ const App = (() => {
     minuteurToast = setTimeout(() => (el.className = 'toast'), type === 'erreur' ? 5000 : 2500);
   }
 
-  return { maintenant, nouvelId, echapper, duree, api, connecter, toast, debloquerSon, bip, telecharger, protegerParCode };
+  return { maintenant, nouvelId, echapper, duree, api, connecter, toast, debloquerSon, bip, telecharger, protegerParCode, verifierAppareil };
 })();

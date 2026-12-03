@@ -1239,3 +1239,76 @@ body.page-ecran { background: #000; color: #fff; overflow: hidden; cursor: none;
 }
 .btn-plein-ecran[aria-pressed="true"] { background: var(--marque); border-color: var(--marque); color: #000; }
 .pied-accueil .btn-plein-ecran { border-color: #bdbdbd; color: #bdbdbd; vertical-align: middle; }
+
+/* ---------- Appairage d'un appareil (mode en ligne) ---------- */
+.carte-appairage {
+  width: min(460px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border-radius: var(--rayon);
+  background: #161616;
+  border: 1px solid #333;
+}
+.carte-appairage h1 { margin: 0; font-size: 1.5rem; color: var(--marque); text-align: left; }
+.carte-appairage p { margin: 0; color: #d4d4d4; line-height: 1.45; }
+.carte-appairage label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.carte-appairage input {
+  min-height: 52px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 2px solid #444;
+  background: #fff;
+  color: #000;
+  font: inherit;
+  font-size: 1.15rem;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.carte-appairage .champ-code { font-size: 1.6rem; letter-spacing: 0.15em; text-transform: uppercase; font-weight: 700; }
+.carte-appairage .facultatif { font-weight: 400; color: #9ca3af; }
+.bouton-principal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  border-radius: 12px;
+  background: var(--marque);
+  color: #000;
+  font-size: 1.2rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+.bouton-lien { background: none; color: #bdbdbd; text-decoration: underline; padding: 8px; }
+
+/* ---------- Administration (mode en ligne) ---------- */
+.reglages.admin { width: min(980px, 100%); }
+.resume-admin { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.resume-admin div { display: flex; flex-direction: column; gap: 2px; padding: 14px; border-radius: var(--rayon); background: var(--surface); box-shadow: var(--ombre); }
+.resume-admin strong { font-size: 1.8rem; }
+.resume-admin span { color: var(--texte-doux); }
+.liste-boutiques { display: flex; flex-direction: column; gap: 12px; }
+.boutique-admin { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: var(--rayon); background: var(--surface); box-shadow: var(--ombre); }
+.boutique-admin > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.boutique-admin h3 { margin: 0; font-size: 1.2rem; }
+.boutique-admin .ville { color: var(--texte-doux); font-weight: 600; }
+.code-appairage { margin: 4px 0 0; color: var(--texte-doux); }
+.code-appairage strong { color: var(--texte); font-size: 1.1rem; letter-spacing: 0.08em; user-select: all; -webkit-user-select: all; }
+.etat-boutique { display: flex; flex-wrap: wrap; gap: 6px; }
+.pastille { padding: 4px 10px; border-radius: 999px; background: var(--fond); border: 1px solid var(--bord); font-size: 0.9rem; font-weight: 600; }
+.pastille.ok { background: #dcfce7; border-color: #bbf7d0; color: var(--succes); }
+.pastille.alerte { background: var(--urgent-fond); border-color: #fecaca; color: var(--urgent); }
+.pastille.neutre { color: var(--texte-doux); }
+.consigne-admin { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--marque-clair); }
+.detail-boutique { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--bord); padding-top: 12px; }
+.detail-boutique h4 { margin: 0; }
+.appareils { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.appareils li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--fond); }
+.appareils li.vide, .liste-boutiques .vide { color: var(--texte-doux); background: none; }
+.actions-boutique { display: flex; flex-wrap: wrap; gap: 8px; }
+button.petit { padding: 8px 14px; border-radius: 10px; background: var(--fond); border: 1px solid var(--bord); font-weight: 600; }
+button.petit.danger { color: var(--urgent); border-color: var(--urgent); background: var(--surface); }
+button.petit.confirmer { background: var(--urgent); border-color: var(--urgent); color: #fff; }
+.note-admin, .version-admin { margin: 0; color: var(--texte-doux); font-size: 0.9rem; }
+.page-admin { user-select: text; -webkit-user-select: text; }
