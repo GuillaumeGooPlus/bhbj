@@ -216,6 +216,12 @@
         complement: demande.complement,
         urgent: demande.urgent,
       });
+      // Ancien serveur encore en marche (pas redémarré après la mise à jour) : il ignore le complément.
+      if (demande.complement && !creee.complement) {
+        App.toast("Complément NON transmis : le serveur n'est pas à jour. Redémarrez l'application sur l'hébergement, puis renvoyez le complément.", 'erreur');
+        demande = nouvelleDemande();
+        return;
+      }
       App.toast(
         creee.regroupee
           ? `Ajouté : ${texteQuantite(creee.ajout, creee.mesure)} ${creee.nom} (total en attente : ${texteQuantite(creee.qte, creee.mesure)})`

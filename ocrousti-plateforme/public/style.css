@@ -1571,3 +1571,15 @@ body:has(.bandeau-planning:not([hidden])) .bandeau-retablir { bottom: 76px; }
 .carte .quoi-bloc { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .carte .quoi.complement { font-size: 2rem; color: #fde68a; }
 .carte .quoi .plus-grille { color: var(--alerte); margin-right: 0.3ch; }
+
+/* Mise à jour du serveur : la page doit être rechargée. */
+.btn-mise-a-jour {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  background: var(--urgent);
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 800;
+  border: none;
+}

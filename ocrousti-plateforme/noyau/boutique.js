@@ -146,7 +146,7 @@ function creerBoutique({ id, dossier, definitions, dossierPublic, version, resta
     }
     // Alertes d'abord, puis informations (commandes en cours).
     taches.sort((a, b) => (a.niveau === b.niveau ? 0 : a.niveau === 'alerte' ? -1 : 1));
-    return { taches, rappels, actives: [...applications.keys()].filter(estActive) };
+    return { taches, rappels, actives: [...applications.keys()].filter(estActive), version };
   }
 
   /* ---------- État public de la plateforme ---------- */

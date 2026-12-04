@@ -499,12 +499,26 @@ const App = (() => {
         .join('');
     }
 
+    let versionChargee = null;
+    function afficherMiseAJour() {
+      if (document.querySelector('.btn-mise-a-jour')) return;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn-mise-a-jour';
+      b.textContent = 'Nouvelle version : toucher ici pour mettre à jour l’écran';
+      b.addEventListener('click', () => location.reload());
+      document.body.prepend(b);
+    }
     async function rafraichir() {
       let attente = 15000;
       try {
         const res = await fetch('/api/plateforme/bandeau', { cache: 'no-store' });
         if (!res.ok) throw new Error(String(res.status));
-        const { taches, rappels, actives } = await res.json();
+        const { taches, rappels, actives, version } = await res.json();
+        // Serveur mis à jour pendant que la page était ouverte : bouton pour la recharger.
+        // Pas de rechargement automatique : une demande en cours de saisie serait perdue.
+        if (version && versionChargee && version !== versionChargee) afficherMiseAJour();
+        versionChargee = versionChargee || version;
         for (const a of raccourcis) a.hidden = !actives.includes(a.dataset.raccourci);
         if (haut) afficherTaches(taches);
         if (bas) afficherPlanning(rappels);

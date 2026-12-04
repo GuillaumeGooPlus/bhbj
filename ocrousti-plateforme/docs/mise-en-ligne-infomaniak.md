@@ -165,6 +165,17 @@ démarrage, chaque boutique reçoit automatiquement les nouveaux plats de la car
 allocos…) et les unités de commande ; les plats existants sont conservés. Les applications Stocks et
 Planning des corvées sont actives par défaut (désactivables dans les Réglages généraux).
 
+## Après chaque mise à jour : vérifier le redémarrage
+
+Les pages des tablettes sont relues sur le disque dès le `git pull`, mais le programme serveur ne
+change qu'au **redémarrage**. Si le redémarrage n'a pas eu lieu, les nouveaux écrans parlent à
+l'ancien serveur (exemple : la cuisine ne reçoit pas le complément d'une grille partagée).
+
+1. Ouvrir `https://<domaine>/api/sante` : la `version` doit être celle annoncée.
+2. Sinon, cliquer sur **Redémarrer** dans le Manager Infomaniak, puis vérifier de nouveau.
+3. Les tablettes restées ouvertes affichent alors un bandeau rouge « Nouvelle version : toucher ici
+   pour mettre à jour l'écran ». Le toucher ; en cuisine, toucher ensuite l'écran pour réactiver le son.
+
 ## Mise à jour depuis la version 2.0
 
 L'ancien mot de passe administrateur unique est repris automatiquement : se connecter avec
