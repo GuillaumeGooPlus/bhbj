@@ -10,6 +10,7 @@
     qteRapide: document.getElementById('qte-rapide'),
     mesures: document.getElementById('mesures'),
     uniteQte: document.getElementById('unite-qte'),
+    complement: document.getElementById('complement'),
     urgent: document.getElementById('btn-urgent'),
     envoyer: document.getElementById('btn-envoyer'),
     attente: document.getElementById('attente'),
@@ -35,10 +36,16 @@
 
   // Demande en préparation : un plat, une quantité, urgent ou non.
   // L'idClient reste le même tant que l'envoi n'a pas réussi : pas de doublon si on réessaie.
-  const nouvelleDemande = () => ({ idClient: App.nouvelId(), platId: null, qte: 1, mesure: 'portion', urgent: false });
+  // complement : plat qui finit la grille entamée (½ grille), ou null.
+  const nouvelleDemande = () => ({ idClient: App.nouvelId(), platId: null, qte: 1, mesure: 'portion', complement: null, urgent: false });
   let demande = nouvelleDemande();
 
   const platChoisi = () => plats.find((p) => p.id === demande.platId);
+
+  // Grille entamée : ½, 1½, 2½…
+  const grilleEntamee = () => demande.mesure === 'grille' && Math.abs((demande.qte % 1) - 0.5) < 1e-9;
+  const nomPlat = (id) => (plats.find((p) => p.id === id) || {}).nom || '';
+  const texteComplement = (c) => (c ? ` + ½ ${c.nom || nomPlat(c.platId || c)}` : '');
 
   /* ---------- Boutons des plats ---------- */
 
@@ -136,11 +143,23 @@
     el.qteRapide.innerHTML = m.rapides
       .map((q) => `<button type="button" data-qte="${q}" aria-pressed="${Boolean(plat) && q === demande.qte}" ${plat ? '' : 'disabled'}>${nombre(q)}</button>`)
       .join('');
+    // Compléter la grille entamée avec ½ grille d'un autre plat.
+    if (!grilleEntamee()) demande.complement = null;
+    const candidats = grilleEntamee()
+      ? plats.filter((p) => p.id !== demande.platId && !p.epuise && mesuresDuPlat(p).includes('grille'))
+      : [];
+    if (demande.complement && !candidats.some((p) => p.id === demande.complement)) demande.complement = null;
+    el.complement.hidden = candidats.length === 0;
+    el.complement.innerHTML = candidats.length
+      ? `<span class="titre-complement">Compléter la grille avec ½ grille de :</span>
+         ${candidats.map((p) => `<button type="button" data-complement="${p.id}" aria-pressed="${p.id === demande.complement}">${App.echapper(p.nom)}</button>`).join('')}`
+      : '';
+
     el.urgent.setAttribute('aria-pressed', String(demande.urgent));
     el.envoyer.classList.toggle('urgent', demande.urgent);
     el.envoyer.disabled = !plat || envoiEnCours;
     el.envoyer.textContent = plat
-      ? `Envoyer ${texteQuantite(demande.qte, demande.mesure)} ${plat.nom}${demande.urgent ? ' · URGENT' : ''}`
+      ? `Envoyer ${texteQuantite(demande.qte, demande.mesure)} ${plat.nom}${demande.complement ? texteComplement(demande.complement) : ''}${demande.urgent ? ' · URGENT' : ''}`
       : 'Envoyer en cuisine';
   }
 
@@ -171,6 +190,14 @@
     afficherDemande();
   });
 
+  el.complement.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-complement]');
+    if (!b) return;
+    // Un second appui sur le même plat retire le complément.
+    demande.complement = demande.complement === b.dataset.complement ? null : b.dataset.complement;
+    afficherDemande();
+  });
+
   el.urgent.addEventListener('click', () => {
     demande.urgent = !demande.urgent;
     afficherDemande();
@@ -186,12 +213,13 @@
         platId: demande.platId,
         qte: demande.qte,
         mesure: demande.mesure,
+        complement: demande.complement,
         urgent: demande.urgent,
       });
       App.toast(
         creee.regroupee
           ? `Ajouté : ${texteQuantite(creee.ajout, creee.mesure)} ${creee.nom} (total en attente : ${texteQuantite(creee.qte, creee.mesure)})`
-          : `Envoyé : ${texteQuantite(creee.qte, creee.mesure)} ${creee.nom}${creee.urgent ? ' (URGENT)' : ''}`,
+          : `Envoyé : ${texteQuantite(creee.qte, creee.mesure)} ${creee.nom}${texteComplement(creee.complement)}${creee.urgent ? ' (URGENT)' : ''}`,
         'succes'
       );
       demande = nouvelleDemande();
@@ -214,7 +242,7 @@
         (d) => `
           <li class="${d.urgent ? 'urgent' : ''}">
             <span class="resume">
-              <strong>${texteQuantite(d.qte, d.mesure)} ${App.echapper(d.nom)}</strong>
+              <strong>${texteQuantite(d.qte, d.mesure)} ${App.echapper(d.nom)}${App.echapper(texteComplement(d.complement))}</strong>
               <span>n°${d.numero} · <span data-depuis="${d.creeeA}">${App.duree(App.maintenant() - d.creeeA)}</span></span>
             </span>
             <button type="button" data-urgent="${d.id}" aria-pressed="${d.urgent}">
@@ -261,7 +289,7 @@
     bouton.disabled = true;
     try {
       const d = await App.api('POST', `/api/cuisine/demandes/${id}/annuler`);
-      App.toast(`Annulé : ${texteQuantite(d.qte, d.mesure)} ${d.nom}`, 'succes');
+      App.toast(`Annulé : ${texteQuantite(d.qte, d.mesure)} ${d.nom}${texteComplement(d.complement)}`, 'succes');
     } catch (e) {
       App.toast(e.message, 'erreur');
       afficherAttente();

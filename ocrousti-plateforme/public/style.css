@@ -1553,3 +1553,21 @@ body:has(.bandeau-planning:not([hidden])) .bandeau-retablir { bottom: 76px; }
 .bilan-retrait { margin: 0; text-align: center; font-size: 1.4rem; color: var(--texte) !important; }
 .bilan-retrait strong { font-size: 1.8rem; }
 .feuille > .btn-envoyer { width: 100%; }
+
+/* ---------- Grille partagée (½ Cuisses + ½ Ailes) ---------- */
+.complement-grille { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; border: 2px dashed var(--alerte); border-radius: 12px; }
+.complement-grille[hidden] { display: none; }
+.titre-complement { width: 100%; font-weight: 700; color: var(--texte-doux); }
+.complement-grille button {
+  flex: 1 1 120px;
+  min-height: 52px;
+  border-radius: 10px;
+  border: 2px solid var(--bord);
+  background: var(--surface);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+.complement-grille button[aria-pressed="true"] { background: var(--alerte); border-color: var(--alerte); color: #fff; }
+.carte .quoi-bloc { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.carte .quoi.complement { font-size: 2rem; color: #fde68a; }
+.carte .quoi .plus-grille { color: var(--alerte); margin-right: 0.3ch; }

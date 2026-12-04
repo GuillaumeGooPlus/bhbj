@@ -102,6 +102,7 @@ La page n'affiche jamais d'erreur aux clients : si le serveur ou une application
   - grilles (cuisses, ailes, pilons) : ½, 1, 1½, 2… grilles ;
   - pièces par 3 (nems) : 3, 6, 9, 12… ;
   - unités ou grilles au choix (poulets entiers).
+- **Grille partagée** : une quantité en « et demi » (½, 1½, 2½… grilles) peut être complétée par ½ grille d'un autre plat en grilles (« 1½ grille Cuisses + ½ Ailes »). La cuisine reçoit une seule carte, validée par un seul FAIT ; les statistiques comptent ½ grille pour chaque plat du complément.
 - Quantité avec − / + ou les boutons rapides.
 - Bouton **Stocks** en haut : raccourci vers la gestion des stocks (réception et sortie des articles).
 - Bandeau **À faire** en haut (stock à commander, huile à changer, bac de vitrine dépassé) et **planning des corvées du jour** en bas.

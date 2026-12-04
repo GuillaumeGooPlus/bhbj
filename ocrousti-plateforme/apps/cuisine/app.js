@@ -175,6 +175,7 @@ module.exports = {
         nom: d.nom,
         qte: d.qte,
         mesure: d.mesure || 'portion',
+        complement: d.complement || null,
         urgent: d.urgent,
         creeeA: d.creeeA,
         faiteA: d.faiteA || null,
@@ -198,6 +199,23 @@ module.exports = {
         throw new ErreurClient(m.pas === 1 ? 'Quantité invalide.' : `Quantité invalide : par ${Unites.nombre(m.pas)} (${m.rapides.slice(0, 3).map(Unites.nombre).join(', ')}…).`);
       }
 
+      /*
+       * Grille partagée : une quantité en « et demi » (½, 1½…) peut être complétée par ½ grille
+       * d'un autre plat (½ Cuisses + ½ Ailes). La cuisine prépare l'ensemble : une seule carte, un seul FAIT.
+       */
+      let complement = null;
+      if (corps.complement) {
+        const autre = etat.plats.find((p) => p.id === corps.complement);
+        if (mesure !== 'grille' || Math.abs((qte % 1) - 0.5) > 1e-9) {
+          throw new ErreurClient('Le complément ne sert qu\'à finir une grille entamée (½, 1½…).');
+        }
+        if (!autre || autre.id === plat.id || !Unites.mesuresDuPlat(autre).includes('grille')) {
+          throw new ErreurClient('Complément de grille invalide.');
+        }
+        if (estEpuise(autre.id)) throw new ErreurClient(`${autre.nom} est épuisé.`, 409);
+        complement = { platId: autre.id, nom: autre.nom };
+      }
+
       const idClient = typeof corps.idClient === 'string' ? corps.idClient.slice(0, 64) : '';
       if (idClient) {
         // Même demande renvoyée (wifi coupé pendant l'envoi) : on ne la crée pas deux fois.
@@ -208,7 +226,9 @@ module.exports = {
       }
 
       // Regroupement (option) : ajout à la demande du même plat déjà en attente, qui garde sa place.
-      const enAttente = etat.options.regroupement && etat.demandes.find((d) => d.platId === plat.id && (d.mesure || 'portion') === mesure);
+      // Une grille partagée n'est jamais regroupée : elle se prépare telle quelle.
+      const enAttente = etat.options.regroupement && !complement
+        && etat.demandes.find((d) => d.platId === plat.id && (d.mesure || 'portion') === mesure && !d.complement);
       if (enAttente) {
         return modifier(() => {
           enAttente.qte = Math.min(Unites.MESURES[mesure].max * FACTEUR_REGROUPEMENT, enAttente.qte + qte);
@@ -234,6 +254,7 @@ module.exports = {
           nom: plat.nom,
           qte,
           mesure,
+          complement,
           urgent,
           urgentAt: urgent ? maintenant : null,
           creeeA: maintenant,
@@ -442,16 +463,24 @@ module.exports = {
         p.demandes += 1;
         if (d.statut === 'faite' && d.faiteA) p.faites.push(d);
         plats.set(cle, p);
+        // Grille partagée : ½ grille du plat de complément (sans compter une demande de plus).
+        if (d.complement) {
+          const cleC = `${d.complement.platId}|grille`;
+          const c = plats.get(cleC) || { nom: `${d.complement.nom} (grilles)`, portions: 0, demandes: 0, faites: [] };
+          c.portions += 0.5;
+          plats.set(cleC, c);
+        }
       }
 
+      const quantite = (d) => d.qte + (d.complement ? 0.5 : 0);
       const heures = new Array(24).fill(0);
-      for (const d of valides) heures[new Date(d.creeeA).getHours()] += d.qte;
+      for (const d of valides) heures[new Date(d.creeeA).getHours()] += quantite(d);
 
       return {
         du,
         au,
         totaux: {
-          portions: valides.reduce((s, d) => s + d.qte, 0),
+          portions: valides.reduce((s, d) => s + quantite(d), 0),
           demandes: valides.length,
           urgentes: valides.filter((d) => d.urgent).length,
           annulees: liste.length - valides.length,
@@ -466,7 +495,7 @@ module.exports = {
 
     function exportCsv(du, au) {
       const champ = (v) => `"${String(v).replace(/"/g, '""')}"`;
-      const lignes = [['Date', 'Heure', 'Numéro', 'Plat', 'Quantité', 'Unité', 'Urgent', 'Statut', 'Temps de préparation (min)']];
+      const lignes = [['Date', 'Heure', 'Numéro', 'Plat', 'Quantité', 'Unité', 'Complément (½ grille)', 'Urgent', 'Statut', 'Temps de préparation (min)']];
       for (const d of demandesDePeriode(du, au)) {
         const c = new Date(d.creeeA);
         lignes.push([
@@ -476,6 +505,7 @@ module.exports = {
           d.nom,
           String(d.qte).replace('.', ','),
           { grille: 'grille', paquet: 'paquet', unite: 'unité', piece: 'pièce' }[d.mesure] || 'portion',
+          d.complement ? d.complement.nom : '',
           d.urgent ? 'oui' : 'non',
           { faite: 'faite', annulee: 'annulée', attente: 'en attente' }[d.statut] || d.statut,
           d.statut === 'faite' && d.faiteA ? ((d.faiteA - d.creeeA) / 60000).toFixed(1).replace('.', ',') : '',

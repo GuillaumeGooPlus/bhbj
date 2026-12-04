@@ -62,7 +62,11 @@ module.exports = {
           for (const l of ctx.lireDonneesDe('cuisine').lireLignes('historique.jsonl')) parId.set(l.id, l);
           return [...parId.values()]
             .filter((l) => l.statut === 'faite')
-            .map((l) => ({ ts: l.creeeA, cle: l.platId, nom: l.nom, quantite: l.qte }));
+            .flatMap((l) => [
+              { ts: l.creeeA, cle: l.platId, nom: l.nom, quantite: l.qte },
+              // Grille partagée : ½ grille du plat de complément.
+              ...(l.complement ? [{ ts: l.creeeA, cle: l.complement.platId, nom: l.complement.nom, quantite: 0.5 }] : []),
+            ]);
         },
       },
     ];
