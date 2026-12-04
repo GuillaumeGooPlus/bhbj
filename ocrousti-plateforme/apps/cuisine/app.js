@@ -28,7 +28,7 @@ const OPTIONS = {
   retablir: { defaut: false },
   alerteCaisse: { defaut: false },
   relance: { defaut: false },
-  ruptures: { defaut: false },
+  ruptures: { defaut: true }, // bouton « Ruptures » en cuisine
   regroupement: { defaut: false },
   delaiRelance: { defaut: 10, valeurs: [5, 10, 15] }, // minutes
 };
@@ -122,6 +122,12 @@ module.exports = {
     for (const [cle, def] of Object.entries(OPTIONS)) {
       const enregistree = (etat.options || {})[cle];
       options[cle] = valeurOptionValide(cle, enregistree) ? enregistree : def.defaut;
+    }
+    // Version 2.2.7 : le bouton « Ruptures » est activé une fois dans les boutiques existantes
+    // (le gérant peut toujours le désactiver dans les réglages, son choix est ensuite conservé).
+    if (!etat.optionsRupturesActivees) {
+      options.ruptures = true;
+      etat.optionsRupturesActivees = true;
     }
     etat.options = options;
     etat.epuises = (etat.epuises || []).filter((id) => etat.plats.some((p) => p.id === id));

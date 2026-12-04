@@ -140,7 +140,7 @@ Gestion des plats (ajouter, renommer, supprimer) et options que le client active
 - **Rétablir un FAIT appuyé par erreur** (désactivé par défaut) : après chaque FAIT, la cuisine voit un bouton « ANNULER » pendant 8 secondes, qui remet la demande dans la liste à sa place.
 - **Prévenir la caisse quand c'est prêt** (désactivé par défaut) : au FAIT, la caisse affiche « En route : 5 Frites » avec un petit son.
 - **Relance sonore des demandes en retard** (désactivée par défaut) : si une demande attend plus que le délai choisi (5, 10 ou 15 minutes), la cuisine sonne à nouveau chaque minute jusqu'au FAIT.
-- **Signaler les plats en rupture** (désactivé par défaut) : la cuisine a un bouton « Ruptures » pour marquer un plat épuisé, qui est alors grisé et bloqué sur la caisse. Les ruptures s'effacent chaque jour.
+- **Signaler les plats en rupture** (activé par défaut) : la cuisine a un bouton « Ruptures » pour marquer un plat épuisé, qui est alors grisé et bloqué sur la caisse. Les ruptures s'effacent chaque jour.
 - **Regrouper les demandes identiques** (désactivé par défaut) : si le même plat attend déjà en cuisine, la nouvelle quantité s'y ajoute (3 Frites + 5 Frites = 8 Frites), à la place de la plus ancienne. La cuisine est alertée et la quantité clignote.
 
 **Statistiques** (onglet des réglages de l'application, protégé par le code PIN)
