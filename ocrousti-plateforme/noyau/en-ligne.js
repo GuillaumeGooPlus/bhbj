@@ -34,6 +34,7 @@ const ALPHABET_CODE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sans 0/O, 1/I/L
 const MDP_ADMIN_MIN = 10;
 const ROLES = { administrateur: 'Administrateur', franchiseur: 'Franchiseur (consultation)' };
 const SAUVEGARDES_CONSERVEES = 30;
+const SAUVEGARDES_MAJ_CONSERVEES = 10; // sauvegardes faites juste avant une mise à jour
 
 // Fichiers accessibles sans appareil appairé (page d'appairage, administration, ressources communes).
 const FICHIERS_PUBLICS = new Set([
@@ -129,6 +130,31 @@ function creerEnLigne({ dossierDonnees, dossierSauvegardes, definitions, dossier
     fs.renameSync(path.join(dossierDonnees, 'admin.json'), path.join(dossierDonnees, 'admin.json.migre'));
     console.log("Ancien mot de passe administrateur repris : identifiant « admin ».");
   }
+
+  /*
+   * Mise à jour du code détectée (version différente de celle des données) : sauvegarde complète
+   * de toutes les boutiques AVANT de les ouvrir, donc avant toute adaptation des données
+   * (nouveaux plats, nouvelles applications…). En cas de problème, on revient à cet état.
+   */
+  const versionDonnees = stockage.lireJson('version.json', {}).version;
+  if (versionDonnees !== version && registre.boutiques.length) {
+    try {
+      fs.mkdirSync(dossierSauvegardes, { recursive: true });
+      const horodatage = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+      const propre = (v) => String(v || 'inconnue').replace(/[^0-9a-z.-]/gi, '');
+      const fichier = path.join(dossierSauvegardes, `ocrousti-avant-maj-${propre(versionDonnees)}-vers-${propre(version)}-${horodatage}.tar.gz`);
+      fs.writeFileSync(fichier + '.tmp', creerArchive(dossierDonnees, 'ocrousti-donnees'));
+      fs.renameSync(fichier + '.tmp', fichier);
+      const anciennes = fs.readdirSync(dossierSauvegardes).filter((f) => /^ocrousti-avant-maj-.*\.tar\.gz$/.test(f)).sort();
+      for (const f of anciennes.slice(0, Math.max(0, anciennes.length - SAUVEGARDES_MAJ_CONSERVEES))) {
+        fs.unlinkSync(path.join(dossierSauvegardes, f));
+      }
+      console.log(`Mise à jour ${versionDonnees || '(première version suivie)'} → ${version} : sauvegarde ${fichier}`);
+    } catch (e) {
+      console.error('Sauvegarde avant mise à jour impossible :', e.message);
+    }
+  }
+  stockage.ecrireJson('version.json', { version, depuis: Date.now() });
 
   /* ---------- Boutiques ---------- */
 

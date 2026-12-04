@@ -56,6 +56,21 @@ const TYPES = {
   '.webmanifest': 'application/manifest+json',
 };
 
+/*
+ * Version des fichiers : ajoutée aux scripts et feuilles de style des pages (« commun.js?v=2.2.5 »).
+ * Après une mise à jour, chaque tablette télécharge forcément les nouveaux fichiers,
+ * même si son navigateur ou un intermédiaire avait gardé les anciens en cache.
+ */
+let versionFichiers = '';
+function definirVersionFichiers(v) {
+  versionFichiers = encodeURIComponent(String(v || ''));
+}
+
+function versionnerPage(html) {
+  if (!versionFichiers) return html;
+  return html.replace(/(<(?:script[^>]*\ssrc|link[^>]*\shref)=")(\/[^"?]+\.(?:js|css))"/g, `$1$2?v=${versionFichiers}"`);
+}
+
 // Sert un fichier situé dans « racine », sans jamais en sortir (protection contre « ../ »).
 function servirFichier(res, racine, relatif) {
   const fichier = path.normalize(path.join(racine, relatif));
@@ -65,11 +80,13 @@ function servirFichier(res, racine, relatif) {
   }
   fs.readFile(fichier, (err, contenu) => {
     if (err) return pageIntrouvable(res);
+    const extension = path.extname(fichier);
     res.writeHead(200, {
-      'Content-Type': TYPES[path.extname(fichier)] || 'application/octet-stream',
-      'Cache-Control': 'no-cache',
+      'Content-Type': TYPES[extension] || 'application/octet-stream',
+      // Pages jamais gardées en cache : elles portent la version des scripts.
+      'Cache-Control': extension === '.html' ? 'no-store' : 'no-cache',
     });
-    res.end(contenu);
+    res.end(extension === '.html' ? versionnerPage(contenu.toString('utf8')) : contenu);
   });
 }
 
@@ -78,4 +95,4 @@ function pageIntrouvable(res) {
   res.end('Page introuvable');
 }
 
-module.exports = { ErreurClient, envoyerJson, lireCorps, servirFichier, pageIntrouvable };
+module.exports = { ErreurClient, envoyerJson, lireCorps, servirFichier, pageIntrouvable, definirVersionFichiers };

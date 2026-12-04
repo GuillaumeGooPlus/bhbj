@@ -165,6 +165,19 @@ démarrage, chaque boutique reçoit automatiquement les nouveaux plats de la car
 allocos…) et les unités de commande ; les plats existants sont conservés. Les applications Stocks et
 Planning des corvées sont actives par défaut (désactivables dans les Réglages généraux).
 
+## Données et réglages des boutiques pendant une mise à jour
+
+- Toutes les données (réglages, code PIN, plats, délais, sons, stocks, planning, historiques, comptes,
+  appareils appairés) sont dans le dossier `data/` du site, que Git ignore : `git pull` ne le modifie
+  ni ne le supprime jamais.
+- Au premier démarrage d'une nouvelle version, une **sauvegarde complète est faite automatiquement
+  avant** toute adaptation des données : `sauvegardes/ocrousti-avant-maj-<ancienne>-vers-<nouvelle>-<date>.tar.gz`
+  (les 10 dernières sont conservées, en plus des 30 sauvegardes de nuit).
+- Les adaptations faites par une mise à jour ne font qu'**ajouter** (nouveaux plats, nouveaux produits
+  de vitrine, nouvelles applications) : rien d'existant n'est renommé, réglé à nouveau ni supprimé.
+- À ne jamais faire : supprimer puis recréer le site, ou lancer `git clean` / `git reset --hard`
+  dans la console. Avant une intervention inhabituelle, télécharger la sauvegarde depuis `/admin`.
+
 ## Après chaque mise à jour : vérifier le redémarrage
 
 Les pages des tablettes sont relues sur le disque dès le `git pull`, mais le programme serveur ne

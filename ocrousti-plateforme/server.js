@@ -23,7 +23,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const { ErreurClient, envoyerJson, servirFichier } = require('./noyau/http');
+const { ErreurClient, envoyerJson, servirFichier, definirVersionFichiers } = require('./noyau/http');
 const { chargerDefinitions } = require('./noyau/applications');
 const { creerBoutique } = require('./noyau/boutique');
 
@@ -33,6 +33,8 @@ const PUBLIC_DIR = path.join(RACINE, 'public');
 // Dossier des données : data/ par défaut, ou OCROUSTI_DATA (utilisé par le mode démonstration).
 const DATA_DIR = process.env.OCROUSTI_DATA ? path.resolve(process.env.OCROUSTI_DATA) : path.join(RACINE, 'data');
 const VERSION = JSON.parse(fs.readFileSync(path.join(RACINE, 'package.json'), 'utf8')).version;
+// Version et date de démarrage : chaque redémarrage force les tablettes à recharger les scripts.
+definirVersionFichiers(`${VERSION}-${Date.now().toString(36)}`);
 
 const definitions = chargerDefinitions(path.join(RACINE, 'apps'));
 
