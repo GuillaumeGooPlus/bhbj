@@ -31,6 +31,7 @@ module.exports = {
   entrees: [{ chemin: '/huile', libelle: 'Huile' }],
   pages: { '/huile': 'huile.html', '/reglages/huile': 'reglages.html' },
   reglages: '/reglages/huile',
+  alertes: [{ id: 'changement', nom: "Huile à changer", ecran: 'Caisse et cuisine', son: 'cloche' }],
 
   demarrer(ctx) {
     const { stockage, ErreurClient } = ctx;
@@ -94,8 +95,29 @@ module.exports = {
       return n;
     }
 
+    // Jours calendaires depuis le changement (changée hier = 1 jour), comme sur l'écran Huile.
+    function joursDepuis(ts) {
+      const a = new Date(ts);
+      const b = new Date();
+      return Math.round((new Date(b.getFullYear(), b.getMonth(), b.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000);
+    }
+
+    // Bandeau « À faire » de la caisse et de la cuisine.
+    function taches() {
+      return etat.friteuses
+        .filter((f) => f.dernierChangement && joursDepuis(f.dernierChangement) >= f.seuilJours)
+        .map((f) => ({
+          id: `huile:${f.id}:${f.dernierChangement}`,
+          niveau: 'alerte',
+          son: 'changement',
+          lien: '/huile',
+          texte: `Changer l'huile : ${f.nom} (${joursDepuis(f.dernierChangement)} j)`,
+        }));
+    }
+
     return {
       etat: etatPublic,
+      taches,
       routes: [
         { methode: 'POST', chemin: '/friteuses/:id/changement', gestion: ({ params }) => enregistrerChangement(params.id) },
         {

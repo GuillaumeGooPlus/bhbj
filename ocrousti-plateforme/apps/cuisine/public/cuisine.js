@@ -25,6 +25,11 @@
     const plat = plats.find((p) => p.id === platId);
     return (plat && plat.nomCuisine) || nomParDefaut;
   };
+  // « GRILLE », « PAQUETS », « UNITÉS » à côté de la quantité ; rien pour les portions et les pièces.
+  const motMesure = (d) => {
+    const mot = Unites.texteQuantite(d.qte, d.mesure).replace(/^\S+\s?/, '');
+    return mot ? `<span class="mesure">${mot}</span>` : '';
+  };
   let derniereFaite = null;
   let minuteurBandeau;
 
@@ -76,8 +81,8 @@
             ${d.urgent ? '<span class="badge-urgent">URGENT</span>' : ''}
             <span class="temps">${App.duree(App.maintenant() - d.creeeA)}</span>
           </div>
-          <p class="quoi"><span class="q">${d.qte}</span>${App.echapper(nomCuisine(d.platId, d.nom))}</p>
-          <button type="button" class="btn-fait" data-fait="${d.id}" aria-label="Terminé : ${d.qte} ${App.echapper(d.nom)}">FAIT</button>
+          <p class="quoi"><span class="q">${Unites.nombre(d.qte)}</span>${motMesure(d)}${App.echapper(nomCuisine(d.platId, d.nom))}</p>
+          <button type="button" class="btn-fait" data-fait="${d.id}" aria-label="Terminé : ${Unites.texteQuantite(d.qte, d.mesure)} ${App.echapper(d.nom)}">FAIT</button>
         </li>`
       )
       .join('');
@@ -131,7 +136,7 @@
 
   function montrerBandeau(d) {
     derniereFaite = d;
-    el.bandeauTexte.textContent = `Validé : ${d.qte} ${nomCuisine(d.platId, d.nom)}`;
+    el.bandeauTexte.textContent = `Validé : ${Unites.texteQuantite(d.qte, d.mesure)} ${nomCuisine(d.platId, d.nom)}`;
     el.retablir.disabled = false;
     el.bandeau.hidden = false;
     clearTimeout(minuteurBandeau);
@@ -217,7 +222,7 @@
     afficher();
   }, el.statut, {
     annulation: (d) => {
-      App.toast(`ANNULÉ : ${d.qte} ${nomCuisine(d.platId, d.nom)} (n°${d.numero})`, 'erreur');
+      App.toast(`ANNULÉ : ${Unites.texteQuantite(d.qte, d.mesure)} ${nomCuisine(d.platId, d.nom)} (n°${d.numero})`, 'erreur');
       App.jouerSon('cuisine.annulation');
     },
   }, { garderEnArrierePlan: true });

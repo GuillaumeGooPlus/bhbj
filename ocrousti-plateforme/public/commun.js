@@ -194,7 +194,42 @@ const App = (() => {
     arpege: { nom: 'Arpège montant', type: 'triangle', notes: [[523, 0.12], [659, 0.12], [784, 0.12], [1047, 0.25]] },
     notification: { nom: 'Notification douce', type: 'sine', notes: [[1175, 0.12], [1568, 0.2]] },
     'tic-tac': { nom: 'Tic-tac', type: 'square', notes: [[2093, 0.05], [2093, 0.05], [2093, 0.05]], pause: 0.12 },
+    // Son enregistré (fichier dans public/sons/), chargé une seule fois puis gardé en mémoire.
+    poulet: { nom: 'Poulet (caquètement)', fichier: '/sons/poulet.mp3', duree: 2.1 },
   };
+  const tampons = {};
+
+  function chargerFichier(son) {
+    if (!tampons[son.fichier]) {
+      tampons[son.fichier] = fetch(son.fichier)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+        .then((donnees) => new Promise((ok, ko) => audio.decodeAudioData(donnees, ok, ko)))
+        .catch((e) => {
+          delete tampons[son.fichier]; // nouvel essai au prochain son
+          throw e;
+        });
+    }
+    return tampons[son.fichier];
+  }
+
+  // Joue un fichier son « repetitions » fois de suite ; en cas d'échec, double bip de secours.
+  function jouerFichier(son, volume, repetitions) {
+    chargerFichier(son)
+      .then((tampon) => {
+        let t = audio.currentTime + 0.02;
+        for (let r = 0; r < repetitions; r++) {
+          const source = audio.createBufferSource();
+          const gain = audio.createGain();
+          source.buffer = tampon;
+          gain.gain.value = Math.min(1, volume / 100);
+          source.connect(gain).connect(audio.destination);
+          source.start(t);
+          t += tampon.duration + 0.25;
+        }
+      })
+      .catch(() => jouerMotif('double-bip', volume, repetitions));
+    return (son.duree + 0.25) * repetitions;
+  }
   // Les ondes carrées et en dents de scie sonnent plus fort que les ondes douces à volume égal.
   const PUISSANCE = { square: 0.6, sawtooth: 0.5, sine: 1, triangle: 1 };
 
@@ -203,6 +238,7 @@ const App = (() => {
     const son = SONS[id] || SONS['double-bip'];
     if (!audio || volume <= 0) return 0;
     if (audio.state === 'suspended') audio.resume();
+    if (son.fichier) return jouerFichier(son, volume, repetitions);
     const pause = son.pause ?? 0.08;
     const debut = audio.currentTime + 0.02;
     let t = debut;
@@ -399,6 +435,88 @@ const App = (() => {
   }
 
   /*
+   * Bandeaux des écrans caisse et cuisine, lus toutes les 15 secondes :
+   *   - en haut, <body data-taches="oui"> : « À faire » (stock à commander, huile à changer, bac dépassé…),
+   *     chaque nouvelle alerte sonne une fois sur la tablette ;
+   *   - en bas, <body data-planning="oui"> : qui sort les poubelles, les plastiques… aujourd'hui ;
+   *   - raccourcis <a data-raccourci="<application>" hidden> affichés si l'application est activée.
+   */
+  const CLE_ALERTES_VUES = 'ocrousti-alertes-vues';
+  function bandeauxPlateforme() {
+    const corps = document.body.dataset;
+    const raccourcis = document.querySelectorAll('[data-raccourci]');
+    const avecTaches = corps.taches === 'oui';
+    const avecPlanning = corps.planning === 'oui';
+    if (!avecTaches && !avecPlanning && !raccourcis.length) return;
+
+    let haut = null;
+    if (avecTaches) {
+      haut = document.createElement('nav');
+      haut.className = 'bandeau-taches';
+      haut.setAttribute('aria-label', 'À faire');
+      haut.hidden = true;
+      const consigne = document.querySelector('.bandeau-consigne');
+      (consigne || document.querySelector('.topbar') || document.body.firstElementChild).after(haut);
+    }
+    let bas = null;
+    if (avecPlanning) {
+      bas = document.createElement('footer');
+      bas.className = 'bandeau-planning';
+      bas.hidden = true;
+      document.body.append(bas);
+    }
+
+    const lireVues = () => {
+      try {
+        return new Set(JSON.parse(localStorage.getItem(CLE_ALERTES_VUES) || '[]'));
+      } catch {
+        return new Set();
+      }
+    };
+
+    function afficherTaches(taches) {
+      haut.hidden = !taches.length;
+      haut.innerHTML = taches.length
+        ? `<strong>À faire</strong>${taches
+            .map((t) => `<a class="tache ${t.niveau === 'alerte' ? 'alerte' : 'info'}" href="${echapper(t.lien || '#')}">${echapper(t.texte)}</a>`)
+            .join('')}`
+        : '';
+      // Une alerte sonne une seule fois par tablette, même après un rechargement de la page.
+      const vues = lireVues();
+      const nouvelles = taches.filter((t) => t.niveau === 'alerte' && !vues.has(t.id));
+      // Réglages relus juste avant : le son choisi par le gérant, même au premier chargement.
+      if (nouvelles.length && nouvelles[0].son) chargerSons().then(() => jouerSon(nouvelles[0].son));
+      const ids = taches.map((t) => t.id);
+      try {
+        localStorage.setItem(CLE_ALERTES_VUES, JSON.stringify(ids));
+      } catch { /* stockage indisponible : l'alerte pourra sonner de nouveau */ }
+    }
+
+    function afficherPlanning(rappels) {
+      bas.hidden = !rappels.length;
+      bas.innerHTML = rappels
+        .map((r) => `<span class="rappel${r.manquant ? ' manquant' : ''}"><span>${echapper(r.libelle)}</span> <strong>${echapper(r.valeur || 'à désigner')}</strong></span>`)
+        .join('');
+    }
+
+    async function rafraichir() {
+      let attente = 15000;
+      try {
+        const res = await fetch('/api/plateforme/bandeau', { cache: 'no-store' });
+        if (!res.ok) throw new Error(String(res.status));
+        const { taches, rappels, actives } = await res.json();
+        for (const a of raccourcis) a.hidden = !actives.includes(a.dataset.raccourci);
+        if (haut) afficherTaches(taches);
+        if (bas) afficherPlanning(rappels);
+      } catch {
+        attente = 60000; // serveur injoignable : les derniers bandeaux restent affichés
+      }
+      setTimeout(rafraichir, attente);
+    }
+    rafraichir();
+  }
+
+  /*
    * Bouton « Plein écran » dans la barre du haut (ou le pied de l'accueil).
    * Le navigateur quitte le plein écran à chaque changement de page : le choix est mémorisé
    * et le plein écran revient au premier appui sur la page suivante (un appui est obligatoire).
@@ -466,6 +584,7 @@ const App = (() => {
 
   function initialiserPage() {
     bandeauConsignes();
+    bandeauxPlateforme();
     boutonPleinEcran();
     // Pages qui jouent des alertes : <body data-sons="oui">.
     if (document.body.dataset.sons === 'oui') {

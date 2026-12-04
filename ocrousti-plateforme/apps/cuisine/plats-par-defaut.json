@@ -1,9 +1,21 @@
 [
+  { "nom": "Poulet entier", "cuisine": "Poulet entier - دجاج كامل - আস্ত মুরগি", "unite": "unite-ou-grille" },
+  { "nom": "Cuisses", "cuisine": "Cuisses - أفخاذ دجاج - মুরগির রান", "unite": "grille" },
+  { "nom": "Pilons", "cuisine": "Pilons - سيقان دجاج - মুরগির ঠ্যাং", "unite": "grille" },
+  { "nom": "Ailes", "cuisine": "Ailes - أجنحة دجاج - মুরগির ডানা", "unite": "grille" },
+  { "nom": "Blanc de poulet", "cuisine": "Blanc de poulet - صدر دجاج - মুরগির বুকের মাংস" },
+  { "nom": "Tenders", "cuisine": "Tenders - تندرز دجاج - চিকেন টেন্ডার" },
+  { "nom": "Saucisses", "cuisine": "Saucisses - نقانق - সসেজ", "unite": "paquet" },
+  { "nom": "Donuts poulet cheese", "cuisine": "Donuts poulet cheese - دونات دجاج بالجبن - চিকেন চিজ ডোনাট", "unite": "paquet" },
+  { "nom": "Nems", "cuisine": "Nems - سبرينغ رول - স্প্রিং রোল", "unite": "piece3" },
+  { "nom": "Bricks", "cuisine": "Bricks - بريك - ব্রিক", "unite": "portion" },
   { "nom": "Riz Tasty Thaï", "cuisine": "Riz Tasty Thaï - أرز تايلاندي - থাই ভাত" },
   { "nom": "Riz Tasty Curry", "cuisine": "Riz Tasty Curry - أرز بالكاري - কারি ভাত" },
-  { "nom": "Pâtes Cremo", "cuisine": "Pâtes Cremo - معكرونة بالكريمة - ক্রিম পাস্তা" },
   { "nom": "Riz Oriental", "cuisine": "Riz Oriental - أرز شرقي - ওরিয়েন্টাল ভাত" },
+  { "nom": "Riz Crousti", "cuisine": "Riz Crousti - أرز كروستي - ক্রাস্টি ভাত" },
+  { "nom": "Pâtes Cremo", "cuisine": "Pâtes Cremo - معكرونة بالكريمة - ক্রিম পাস্তা" },
   { "nom": "Frites", "cuisine": "Frites - بطاطس مقلية - ফ্রাই" },
+  { "nom": "Potatoes", "cuisine": "Potatoes - بطاطس بوتاتوز - পটেটো ওয়েজেস" },
   { "nom": "Patates sautées", "cuisine": "Patates sautées - بطاطس سوتيه - ভাজা আলু" },
   { "nom": "Allocos", "cuisine": "Allocos - موز مقلي - কাঁচকলা ভাজা" }
 ]

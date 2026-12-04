@@ -158,6 +158,13 @@ le faire vérifier toutes les 5 minutes par un service de supervision (alerte pa
 - Le code PIN des Réglages (4 à 8 chiffres) protège contre les erreurs de manipulation en boutique,
   pas contre une attaque : la vraie barrière est l'appairage.
 
+## Mise à jour vers la version 2.2
+
+Procédure habituelle (étape 5) : relancer le **Build** (`git pull`) puis **Redémarrer**. Au premier
+démarrage, chaque boutique reçoit automatiquement les nouveaux plats de la carte (Bricks, riz, pâtes,
+allocos…) et les unités de commande ; les plats existants sont conservés. Les applications Stocks et
+Planning des corvées sont actives par défaut (désactivables dans les Réglages généraux).
+
 ## Mise à jour depuis la version 2.0
 
 L'ancien mot de passe administrateur unique est repris automatiquement : se connecter avec

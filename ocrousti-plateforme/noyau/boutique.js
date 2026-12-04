@@ -84,7 +84,7 @@ function creerBoutique({ id, dossier, definitions, dossierPublic, version, resta
 
   for (const { definition, dossier: dossierApp, dossierPublic: publicApp } of definitions) {
     const appId = definition.id;
-    const entree = { definition, routes: [], canal: null, etat: () => ({}), dossierPublic: publicApp };
+    const entree = { definition, routes: [], canal: null, etat: () => ({}), taches: null, rappels: null, dossierPublic: publicApp };
     entree.canal = creerCanal(() => ({ ...entree.etat(), heureServeur: Date.now() }));
 
     const ctx = {
@@ -108,6 +108,9 @@ function creerBoutique({ id, dossier, definitions, dossierPublic, version, resta
 
     const instance = definition.demarrer(ctx);
     entree.etat = instance.etat || (() => ({}));
+    // Facultatif : tâches du bandeau « À faire » et rappels du bas des écrans caisse et cuisine.
+    entree.taches = instance.taches || null;
+    entree.rappels = instance.rappels || null;
     entree.routes = (instance.routes || []).map((r) => ({ ...r, ...compilerChemin(r.chemin) }));
     applications.set(appId, entree);
 
@@ -124,6 +127,26 @@ function creerBoutique({ id, dossier, definitions, dossierPublic, version, resta
     const r = {};
     for (const a of alertes) if (estActive(a.app)) r[a.cle] = reglageDe(a, config.sons);
     return r;
+  }
+
+  /* ---------- Bandeaux des écrans caisse et cuisine ---------- */
+
+  // Une application en erreur ne doit jamais bloquer les autres : chaque appel est protégé.
+  function bandeau() {
+    const taches = [];
+    const rappels = [];
+    for (const [appId, app] of applications) {
+      if (!estActive(appId)) continue;
+      try {
+        for (const t of app.taches ? app.taches() : []) taches.push({ ...t, app: appId, son: t.son ? `${appId}.${t.son}` : null });
+        for (const r of app.rappels ? app.rappels() : []) rappels.push({ ...r, app: appId });
+      } catch (e) {
+        console.error(`Bandeau de ${appId} :`, e.message);
+      }
+    }
+    // Alertes d'abord, puis informations (commandes en cours).
+    taches.sort((a, b) => (a.niveau === b.niveau ? 0 : a.niveau === 'alerte' ? -1 : 1));
+    return { taches, rappels, actives: [...applications.keys()].filter(estActive) };
   }
 
   /* ---------- État public de la plateforme ---------- */
@@ -157,6 +180,8 @@ function creerBoutique({ id, dossier, definitions, dossierPublic, version, resta
     if (methode === 'GET' && chemin === '/api/plateforme/events') return canalPlateforme.abonner(req, res);
     // Lu par toutes les tablettes (cuisine, caisse, vitrine…) pour jouer les alertes.
     if (methode === 'GET' && chemin === '/api/plateforme/sons') return envoyerJson(res, 200, reglagesSons());
+    // Lu toutes les 15 secondes par la caisse et la cuisine : tâches « À faire », planning du jour, raccourcis.
+    if (methode === 'GET' && chemin === '/api/plateforme/bandeau') return envoyerJson(res, 200, bandeau());
 
     if (methode === 'POST' && chemin === '/api/connexion') {
       const corps = await lireCorps(req);
@@ -300,6 +325,7 @@ function creerBoutique({ id, dossier, definitions, dossierPublic, version, resta
     const vitrine = lire('vitrine');
     const consignes = lire('consignes');
     const huile = lire('huile');
+    const stocks = lire('stocks');
     const nomsDe = (liste, ids) => (ids || []).map((x) => (liste || []).find((p) => p.id === x)?.nom || x);
     const maintenant = Date.now();
 
@@ -316,6 +342,7 @@ function creerBoutique({ id, dossier, definitions, dossierPublic, version, resta
         ? (huile.friteuses || []).filter((f) => f.dernierChangement && maintenant - f.dernierChangement > f.seuilJours * 86400000).map((f) => f.nom)
         : [],
       consigne: consignes ? consignes.message || '' : '',
+      aCommander: stocks ? (stocks.articles || []).filter((a) => a.statut === 'a-commander').map((a) => a.nom) : [],
     };
   }
 

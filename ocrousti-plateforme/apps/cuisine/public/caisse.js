@@ -8,6 +8,8 @@
     moins: document.getElementById('btn-moins'),
     plus: document.getElementById('btn-plus'),
     qteRapide: document.getElementById('qte-rapide'),
+    mesures: document.getElementById('mesures'),
+    uniteQte: document.getElementById('unite-qte'),
     urgent: document.getElementById('btn-urgent'),
     envoyer: document.getElementById('btn-envoyer'),
     attente: document.getElementById('attente'),
@@ -18,7 +20,10 @@
     statut: document.getElementById('statut'),
   };
 
-  const QTE_MAX = 99;
+  const { MESURES, mesuresDuPlat, texteQuantite, nombre } = Unites;
+  const LIBELLES_MESURE = { unite: 'Unités', grille: 'Grilles' };
+  // Quantité de départ : 1 grille, 3 nems, 1 paquet…
+  const qteDepart = (mesure) => Math.max(MESURES[mesure].min, mesure === 'piece' ? 3 : 1);
 
   let plats = [];
   let demandes = [];
@@ -30,7 +35,7 @@
 
   // Demande en préparation : un plat, une quantité, urgent ou non.
   // L'idClient reste le même tant que l'envoi n'a pas réussi : pas de doublon si on réessaie.
-  const nouvelleDemande = () => ({ idClient: App.nouvelId(), platId: null, qte: 1, urgent: false });
+  const nouvelleDemande = () => ({ idClient: App.nouvelId(), platId: null, qte: 1, mesure: 'portion', urgent: false });
   let demande = nouvelleDemande();
 
   const platChoisi = () => plats.find((p) => p.id === demande.platId);
@@ -72,11 +77,14 @@
   function choisir(platId) {
     const plat = plats.find((p) => p.id === platId);
     if (!plat || plat.epuise) return App.toast(`${plat ? plat.nom : 'Ce plat'} est épuisé`, 'erreur');
-    // Toucher à nouveau le même plat ajoute 1 ; un autre plat repart à 1.
-    if (demande.platId === platId) demande.qte = Math.min(QTE_MAX, demande.qte + 1);
-    else {
+    // Toucher à nouveau le même plat ajoute une unité (½ grille, 3 nems…) ; un autre plat repart au départ.
+    if (demande.platId === platId) {
+      const m = MESURES[demande.mesure];
+      demande.qte = Math.min(m.max, demande.qte + m.pas);
+    } else {
       demande.platId = platId;
-      demande.qte = 1;
+      demande.mesure = mesuresDuPlat(plat)[0];
+      demande.qte = qteDepart(demande.mesure);
     }
     afficherGrille();
     afficherDemande();
@@ -109,30 +117,50 @@
 
   function afficherDemande() {
     const plat = platChoisi();
+    const m = MESURES[demande.mesure] || MESURES.portion;
     el.choix.textContent = plat ? plat.nom : 'Touchez un plat';
     el.choix.classList.toggle('vide', !plat);
-    el.qte.textContent = demande.qte;
-    el.moins.disabled = !plat || demande.qte <= 1;
-    el.plus.disabled = !plat || demande.qte >= QTE_MAX;
-    for (const b of el.qteRapide.querySelectorAll('button')) {
-      b.disabled = !plat;
-      b.setAttribute('aria-pressed', String(plat && Number(b.dataset.qte) === demande.qte));
-    }
+
+    // Poulet entier : choix entre unités et grilles.
+    const mesures = plat ? mesuresDuPlat(plat) : [];
+    el.mesures.hidden = mesures.length < 2;
+    el.mesures.innerHTML = mesures.length < 2 ? '' : mesures
+      .map((x) => `<button type="button" data-mesure="${x}" aria-pressed="${x === demande.mesure}">${LIBELLES_MESURE[x] || x}</button>`)
+      .join('');
+
+    el.qte.textContent = nombre(demande.qte);
+    const mot = texteQuantite(demande.qte, demande.mesure).replace(/^\S+\s?/, '');
+    el.uniteQte.textContent = plat ? (mot || (demande.mesure === 'piece' ? 'pièces (par 3)' : 'portion' + (demande.qte >= 2 ? 's' : ''))) : '';
+    el.moins.disabled = !plat || demande.qte - m.pas < m.min - 1e-9;
+    el.plus.disabled = !plat || demande.qte + m.pas > m.max + 1e-9;
+    el.qteRapide.innerHTML = m.rapides
+      .map((q) => `<button type="button" data-qte="${q}" aria-pressed="${Boolean(plat) && q === demande.qte}" ${plat ? '' : 'disabled'}>${nombre(q)}</button>`)
+      .join('');
     el.urgent.setAttribute('aria-pressed', String(demande.urgent));
     el.envoyer.classList.toggle('urgent', demande.urgent);
     el.envoyer.disabled = !plat || envoiEnCours;
     el.envoyer.textContent = plat
-      ? `Envoyer ${demande.qte} ${plat.nom}${demande.urgent ? ' · URGENT' : ''}`
+      ? `Envoyer ${texteQuantite(demande.qte, demande.mesure)} ${plat.nom}${demande.urgent ? ' · URGENT' : ''}`
       : 'Envoyer en cuisine';
   }
 
   el.moins.addEventListener('click', () => {
-    demande.qte = Math.max(1, demande.qte - 1);
+    const m = MESURES[demande.mesure];
+    demande.qte = Math.max(m.min, demande.qte - m.pas);
     afficherDemande();
   });
 
   el.plus.addEventListener('click', () => {
-    demande.qte = Math.min(QTE_MAX, demande.qte + 1);
+    const m = MESURES[demande.mesure];
+    demande.qte = Math.min(m.max, demande.qte + m.pas);
+    afficherDemande();
+  });
+
+  el.mesures.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-mesure]');
+    if (!b || b.dataset.mesure === demande.mesure) return;
+    demande.mesure = b.dataset.mesure;
+    demande.qte = qteDepart(demande.mesure);
     afficherDemande();
   });
 
@@ -157,12 +185,13 @@
         idClient: demande.idClient,
         platId: demande.platId,
         qte: demande.qte,
+        mesure: demande.mesure,
         urgent: demande.urgent,
       });
       App.toast(
         creee.regroupee
-          ? `Ajouté : ${creee.ajout} ${creee.nom} (total en attente : ${creee.qte})`
-          : `Envoyé : ${creee.qte} ${creee.nom}${creee.urgent ? ' (URGENT)' : ''}`,
+          ? `Ajouté : ${texteQuantite(creee.ajout, creee.mesure)} ${creee.nom} (total en attente : ${texteQuantite(creee.qte, creee.mesure)})`
+          : `Envoyé : ${texteQuantite(creee.qte, creee.mesure)} ${creee.nom}${creee.urgent ? ' (URGENT)' : ''}`,
         'succes'
       );
       demande = nouvelleDemande();
@@ -185,7 +214,7 @@
         (d) => `
           <li class="${d.urgent ? 'urgent' : ''}">
             <span class="resume">
-              <strong>${d.qte} ${App.echapper(d.nom)}</strong>
+              <strong>${texteQuantite(d.qte, d.mesure)} ${App.echapper(d.nom)}</strong>
               <span>n°${d.numero} · <span data-depuis="${d.creeeA}">${App.duree(App.maintenant() - d.creeeA)}</span></span>
             </span>
             <button type="button" data-urgent="${d.id}" aria-pressed="${d.urgent}">
@@ -232,7 +261,7 @@
     bouton.disabled = true;
     try {
       const d = await App.api('POST', `/api/cuisine/demandes/${id}/annuler`);
-      App.toast(`Annulé : ${d.qte} ${d.nom}`, 'succes');
+      App.toast(`Annulé : ${texteQuantite(d.qte, d.mesure)} ${d.nom}`, 'succes');
     } catch (e) {
       App.toast(e.message, 'erreur');
       afficherAttente();
@@ -266,12 +295,12 @@
   }, el.statut, {
     faite: (d) => {
       if (!options.alerteCaisse) return;
-      App.toast(`En route : ${d.qte} ${d.nom}`, 'succes');
+      App.toast(`En route : ${texteQuantite(d.qte, d.mesure)} ${d.nom}`, 'succes');
       App.jouerSon('cuisine.faite');
     },
     retablie: (d) => {
       if (!options.alerteCaisse) return;
-      App.toast(`Remis en attente : ${d.qte} ${d.nom}`, 'info');
+      App.toast(`Remis en attente : ${texteQuantite(d.qte, d.mesure)} ${d.nom}`, 'info');
     },
   });
 

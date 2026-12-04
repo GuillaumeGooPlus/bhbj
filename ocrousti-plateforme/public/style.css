@@ -1357,3 +1357,183 @@ button.petit.confirmer { background: var(--urgent); border-color: var(--urgent);
 
 select.champ-texte { min-height: 48px; padding: 0 10px; border-radius: 10px; border: 2px solid var(--bord); background: var(--surface); color: var(--texte); font: inherit; }
 .appareils li { flex-wrap: wrap; }
+
+/* Unités de commande (grilles, paquets, unités) */
+.choix-mesure { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.choix-mesure button {
+  min-height: 52px;
+  border-radius: 10px;
+  border: 2px solid var(--bord);
+  background: var(--surface);
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+
+.choix-mesure button[aria-pressed="true"] { background: var(--primaire); border-color: var(--primaire); color: #fff; }
+
+.unite-qte { margin: -6px 0 0; text-align: center; font-weight: 700; color: var(--texte-doux); min-height: 1.3em; }
+
+.carte .quoi .mesure {
+  display: inline-block;
+  margin-right: 0.4ch;
+  padding: 0 0.3em;
+  border-radius: 8px;
+  background: var(--marque);
+  color: #000;
+  font-size: 0.6em;
+  font-weight: 900;
+  text-transform: uppercase;
+  vertical-align: 0.25em;
+}
+
+.choix-unite {
+  flex: 1 1 200px;
+  min-height: 52px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 2px solid var(--bord);
+  background: var(--surface);
+  color: var(--texte);
+  font: inherit;
+}
+
+/* ---------- Bandeaux caisse et cuisine : « À faire » en haut, planning en bas ---------- */
+.btn-raccourci {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: var(--marque);
+  color: #000;
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-raccourci[hidden] { display: none; }
+
+.bandeau-taches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: #fff7ed;
+  border-bottom: 3px solid var(--alerte);
+  color: #000;
+}
+.bandeau-taches[hidden] { display: none; }
+.bandeau-taches > strong { margin-right: 4px; font-size: 1.05rem; }
+.bandeau-taches .tache {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.bandeau-taches .tache.alerte { background: var(--urgent); color: #fff; }
+.bandeau-taches .tache.info { background: #e5e7eb; color: #111; }
+
+.bandeau-planning {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 28px;
+  padding: 10px 16px;
+  background: #111;
+  color: #fff;
+  font-size: 1.1rem;
+  border-top: 3px solid var(--marque);
+}
+.bandeau-planning[hidden] { display: none; }
+.bandeau-planning .rappel span { color: #d1d5db; }
+.bandeau-planning .rappel strong { color: var(--marque); }
+.bandeau-planning .rappel.manquant strong { color: #fca5a5; font-style: italic; }
+/* Le bandeau « Rétablir » de la cuisine passe au-dessus du planning. */
+body:has(.bandeau-planning:not([hidden])) .bandeau-retablir { bottom: 76px; }
+
+/* ---------- Stocks ---------- */
+.articles-stock {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.article-stock {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--surface);
+  border: 2px solid var(--bord);
+  border-left-width: 10px;
+  border-left-color: var(--succes);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
+}
+.article-stock.a-commander { border-left-color: var(--urgent); background: var(--urgent-fond); }
+.article-stock.commande { border-left-color: var(--alerte); }
+.article-stock h2 { margin: 0; font-size: 1.4rem; }
+.article-qte { margin: 4px 0; font-size: 1.2rem; }
+.article-qte strong { font-size: 2.2rem; }
+.article-etat { margin: 0; color: var(--texte-doux); }
+.article-stock.a-commander .article-etat { color: var(--urgent); }
+.article-info .btn-commande, .article-info .petit { margin-top: 10px; }
+.article-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn-entree, .btn-sortie, .btn-commande {
+  min-height: 64px;
+  border-radius: 12px;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #fff;
+}
+.btn-entree { background: var(--succes); }
+.btn-sortie { background: #1f2937; }
+.btn-sortie:disabled { opacity: 0.35; }
+.btn-commande { width: 100%; min-height: 52px; background: var(--alerte); font-size: 1.1rem; }
+.champ-qte-stock {
+  width: 140px;
+  min-height: 72px;
+  font-size: 2.2rem;
+  font-weight: 800;
+  text-align: center;
+  border: 2px solid var(--bord);
+  border-radius: 12px;
+}
+.champ-par { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.champ-par input { min-height: 52px; padding: 0 12px; font-size: 1.2rem; border: 2px solid var(--bord); border-radius: 10px; }
+.bouton-lien-sombre {
+  background: none;
+  border: none;
+  color: var(--texte-doux);
+  text-decoration: underline;
+  font-size: 1rem;
+  padding: 10px;
+}
+.champ-unite { width: 130px; }
+
+/* ---------- Planning des corvées ---------- */
+.nav-semaine { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.nav-semaine strong { font-size: 1.2rem; margin: 0 8px; }
+.tableau-planning-defile { overflow-x: auto; }
+.tableau-planning { width: 100%; border-collapse: collapse; min-width: 720px; }
+.tableau-planning th, .tableau-planning td { padding: 6px; border: 1px solid var(--bord); text-align: center; }
+.tableau-planning th:first-child { text-align: left; }
+.tableau-planning .aujourdhui { background: var(--marque-clair); }
+.tableau-planning input {
+  width: 100%;
+  min-width: 80px;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 1rem;
+  border: 2px solid var(--bord);
+  border-radius: 8px;
+  transition: border-color 0.3s;
+}
+.tableau-planning input.enregistre { border-color: var(--succes); }
+.article-actions { margin-top: auto; }
+.reglages.planning, .reglages.stocks { width: min(1100px, 100%); }

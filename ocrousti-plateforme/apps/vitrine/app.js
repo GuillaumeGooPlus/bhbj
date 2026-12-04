@@ -237,8 +237,17 @@ module.exports = {
       };
     }
 
+    // Bandeau « À faire » : bacs dont le délai de maintien est dépassé.
+    function taches() {
+      const maintenant = Date.now();
+      return etat.bacs
+        .filter((b) => maintenant > b.misA + b.delaiMin * 60000)
+        .map((b) => ({ id: `vitrine:${b.id}`, niveau: 'alerte', son: 'bac-depasse', lien: '/vitrine', texte: `Bac dépassé : ${b.nom}` }));
+    }
+
     return {
       etat: etatPublic,
+      taches,
       routes: [
         // Comptoir (sans code PIN)
         { methode: 'POST', chemin: '/bacs', statut: 201, gestion: ({ corps }) => nouveauBac(corps) },

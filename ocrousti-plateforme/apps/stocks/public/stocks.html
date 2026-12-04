@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/logo-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/logo-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>Stocks</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="page-stocks">
+  <header class="topbar">
+    <img class="logo" src="/logo-192.png" alt="O'Crousti Poulet">
+    <h1>Stocks</h1>
+    <a class="btn-secondaire" href="/caisse" data-raccourci="cuisine" hidden>Caisse</a>
+    <a class="btn-secondaire" href="/">Accueil</a>
+    <span id="statut" class="statut">Connexion…</span>
+  </header>
+
+  <main class="reglages stocks">
+    <p class="note">Réception d'une livraison : <strong>Entrée</strong>. Mise en service d'un carton ou d'un paquet : <strong>Sortie</strong>.</p>
+    <div id="articles" class="articles-stock"></div>
+
+    <h2 class="titre-section">Derniers mouvements</h2>
+    <ul id="historique" class="historique-huile"></ul>
+  </main>
+
+  <div id="feuille-mouvement" class="overlay" hidden>
+    <section class="feuille" role="dialog" aria-modal="true" aria-labelledby="titre-mouvement">
+      <header>
+        <h2 id="titre-mouvement"></h2>
+        <button type="button" id="fermer-mouvement" class="btn-fermer">Fermer</button>
+      </header>
+      <p id="aide-mouvement"></p>
+      <div class="quantite" aria-label="Quantité">
+        <button type="button" id="mvt-moins" aria-label="Retirer un">−</button>
+        <input id="mvt-qte" class="champ-qte-stock" type="number" inputmode="numeric" min="0" step="1" value="1" aria-label="Quantité">
+        <button type="button" id="mvt-plus" aria-label="Ajouter un">+</button>
+      </div>
+      <div id="mvt-rapides" class="qte-rapide"></div>
+      <label class="champ-par">Par (facultatif)
+        <input id="mvt-par" type="text" maxlength="30" autocomplete="off" placeholder="Prénom">
+      </label>
+      <button type="button" id="mvt-valider" class="btn-envoyer">Valider</button>
+      <button type="button" id="mvt-inventaire" class="bouton-lien-sombre">Corriger le stock (quantité comptée)</button>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/commun.js"></script>
+  <script src="/apps/stocks/stocks.js"></script>
+</body>
+</html>

@@ -13,11 +13,12 @@
   <title>Cuisine</title>
   <link rel="stylesheet" href="/style.css">
 </head>
-<body class="page-cuisine" data-sons="oui">
+<body class="page-cuisine" data-sons="oui" data-taches="oui" data-planning="oui">
   <header class="topbar">
     <img class="logo" src="/logo-192.png" alt="O'Crousti Poulet">
     <h1>Cuisine</h1>
     <span id="compteur" class="compteur"></span>
+    <a class="btn-raccourci" href="/huile" data-raccourci="huile" hidden>🛢️ Huile</a>
     <button type="button" id="btn-ruptures" class="btn-ruptures" hidden>Ruptures</button>
     <span id="statut" class="statut">Connexion…</span>
   </header>
@@ -50,6 +51,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="/commun.js"></script>
+  <script src="/apps/cuisine/unites.js"></script>
   <script src="/apps/cuisine/cuisine.js"></script>
 </body>
 </html>

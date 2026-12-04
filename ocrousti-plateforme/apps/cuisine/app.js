@@ -11,10 +11,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const Unites = require('./public/unites.js');
 
 const NB_FAITES_CONSERVEES = 30;
-const QTE_MAX = 99;
-const QTE_MAX_REGROUPEE = 999;
+const FACTEUR_REGROUPEMENT = 10; // une demande regroupée peut atteindre 10 fois le maximum d'une demande
+// Version de la carte par défaut : à chaque nouvelle version, les plats manquants sont ajoutés aux boutiques.
+const VERSION_CARTE = 2;
 const DELAI_RETABLIR_MS = 60000; // une demande validée peut être rétablie pendant 1 minute
 const NOM_MAX = 40;
 // Nom affiché seulement sur l'écran cuisine, par exemple en plusieurs langues (« Frites - بطاطس مقلية - ফ্রাই »).
@@ -67,7 +69,7 @@ module.exports = {
   reglages: '/reglages/cuisine',
   // Alertes sonores, réglables par le gérant dans les Réglages généraux.
   alertes: [
-    { id: 'nouvelle', nom: 'Nouvelle demande', ecran: 'Cuisine', son: 'double-bip' },
+    { id: 'nouvelle', nom: 'Nouvelle demande', ecran: 'Cuisine', son: 'poulet' },
     { id: 'urgente', nom: 'Demande urgente', ecran: 'Cuisine', son: 'alarme' },
     { id: 'relance', nom: 'Demande en retard (relance)', ecran: 'Cuisine', son: 'sirene' },
     { id: 'annulation', nom: 'Demande annulée', ecran: 'Cuisine', son: 'descendant' },
@@ -84,17 +86,38 @@ module.exports = {
       const entrees = JSON.parse(fs.readFileSync(path.join(ctx.dossierApp, 'plats-par-defaut.json'), 'utf8'));
       return entrees
         .map((e) => (typeof e === 'string' ? { nom: e } : e))
-        .map((e) => ({ nom: String(e.nom || '').trim(), nomCuisine: String(e.cuisine || '').trim() }))
+        .map((e) => ({ nom: String(e.nom || '').trim(), nomCuisine: String(e.cuisine || '').trim(), unite: e.unite }))
         .filter((e) => e.nom)
-        .map((e) => ({ id: slug(e.nom), nom: e.nom, nomCuisine: e.nomCuisine }));
+        .map((e) => ({
+          id: slug(e.nom),
+          nom: e.nom,
+          nomCuisine: e.nomCuisine,
+          unite: Unites.UNITES_PLAT[e.unite] ? e.unite : Unites.uniteParDefaut(e.nom),
+        }));
     }
+
+    // « Allocos » et « Alloco » désignent le même plat.
+    const memePlat = (a, b) => slug(a).replace(/s\b/g, '') === slug(b).replace(/s\b/g, '');
 
     const etat = Object.assign(
       { plats: [], demandes: [], faites: [], epuises: [], prochainNumero: 1, jour: jourLocal() },
       stockage.lireJson('etat.json', {})
     );
     // La liste des plats se gère dans les Réglages ; le fichier par défaut ne sert qu'au premier démarrage.
-    if (!Array.isArray(etat.plats) || etat.plats.length === 0) etat.plats = platsParDefaut();
+    if (!Array.isArray(etat.plats) || etat.plats.length === 0) {
+      etat.plats = platsParDefaut();
+      etat.versionCarte = VERSION_CARTE;
+    }
+    // Plats créés avant les unités : unité devinée d'après le nom (modifiable dans les Réglages).
+    for (const p of etat.plats) if (!Unites.UNITES_PLAT[p.unite]) p.unite = Unites.uniteParDefaut(p.nom);
+    // Nouvelle carte par défaut : ajout des plats manquants, une seule fois (un plat supprimé ne revient pas).
+    if ((etat.versionCarte || 1) < VERSION_CARTE) {
+      for (const p of platsParDefaut()) {
+        if (etat.plats.some((x) => x.id === p.id || memePlat(x.nom, p.nom))) continue;
+        etat.plats.push(p);
+      }
+      etat.versionCarte = VERSION_CARTE;
+    }
     const options = {};
     for (const [cle, def] of Object.entries(OPTIONS)) {
       const enregistree = (etat.options || {})[cle];
@@ -151,6 +174,7 @@ module.exports = {
         platId: d.platId,
         nom: d.nom,
         qte: d.qte,
+        mesure: d.mesure || 'portion',
         urgent: d.urgent,
         creeeA: d.creeeA,
         faiteA: d.faiteA || null,
@@ -161,13 +185,18 @@ module.exports = {
 
     /* ---------- Demandes ---------- */
 
-    // Une demande = un seul plat et sa quantité (ex. : 5 Frites).
+    // Une demande = un seul plat, sa quantité et son unité (ex. : 5 Frites, 1½ grille de Cuisses).
     function creerDemande(corps) {
       const plat = etat.plats.find((p) => p.id === corps.platId);
       const qte = Number(corps.qte);
       if (!plat) throw new ErreurClient('Plat inconnu.');
       if (estEpuise(plat.id)) throw new ErreurClient(`${plat.nom} est épuisé.`, 409);
-      if (!Number.isInteger(qte) || qte < 1 || qte > QTE_MAX) throw new ErreurClient('Quantité invalide.');
+      const mesures = Unites.mesuresDuPlat(plat);
+      const mesure = mesures.includes(corps.mesure) ? corps.mesure : mesures[0];
+      if (!Unites.quantiteValide(mesure, qte)) {
+        const m = Unites.MESURES[mesure];
+        throw new ErreurClient(m.pas === 1 ? 'Quantité invalide.' : `Quantité invalide : par ${Unites.nombre(m.pas)} (${m.rapides.slice(0, 3).map(Unites.nombre).join(', ')}…).`);
+      }
 
       const idClient = typeof corps.idClient === 'string' ? corps.idClient.slice(0, 64) : '';
       if (idClient) {
@@ -179,10 +208,10 @@ module.exports = {
       }
 
       // Regroupement (option) : ajout à la demande du même plat déjà en attente, qui garde sa place.
-      const enAttente = etat.options.regroupement && etat.demandes.find((d) => d.platId === plat.id);
+      const enAttente = etat.options.regroupement && etat.demandes.find((d) => d.platId === plat.id && (d.mesure || 'portion') === mesure);
       if (enAttente) {
         return modifier(() => {
-          enAttente.qte = Math.min(QTE_MAX_REGROUPEE, enAttente.qte + qte);
+          enAttente.qte = Math.min(Unites.MESURES[mesure].max * FACTEUR_REGROUPEMENT, enAttente.qte + qte);
           enAttente.nom = plat.nom;
           if (idClient) enAttente.idsClients = [...(enAttente.idsClients || []), idClient].slice(-50);
           if (corps.urgent === true && !enAttente.urgent) {
@@ -204,6 +233,7 @@ module.exports = {
           platId: plat.id,
           nom: plat.nom,
           qte,
+          mesure,
           urgent,
           urgentAt: urgent ? maintenant : null,
           creeeA: maintenant,
@@ -317,26 +347,29 @@ module.exports = {
       return propre;
     }
 
-    function ajouterPlat(nom, nomCuisine) {
+    const uniteValide = (unite, nom) => (Unites.UNITES_PLAT[unite] ? unite : Unites.uniteParDefaut(nom));
+
+    function ajouterPlat(nom, nomCuisine, unite) {
       const propre = nomPlatValide(nom);
       const enCuisine = nomCuisineValide(nomCuisine);
       let id = slug(propre) || 'plat';
       for (let n = 2; etat.plats.some((p) => p.id === id); n++) id = `${slug(propre) || 'plat'}-${n}`;
       return modifier(() => {
-        const plat = { id, nom: propre, nomCuisine: enCuisine };
+        const plat = { id, nom: propre, nomCuisine: enCuisine, unite: uniteValide(unite, propre) };
         etat.plats.push(plat);
         return plat;
       });
     }
 
     // Renommer garde le même identifiant : l'ordre et les ruptures sont conservés.
-    function renommerPlat(id, nom, nomCuisine) {
+    function renommerPlat(id, nom, nomCuisine, unite) {
       const plat = trouverPlat(id);
       const propre = nomPlatValide(nom, id);
       const enCuisine = nomCuisineValide(nomCuisine);
       return modifier(() => {
         plat.nom = propre;
         plat.nomCuisine = enCuisine;
+        if (unite !== undefined) plat.unite = uniteValide(unite, propre);
         return plat;
       });
     }
@@ -400,12 +433,15 @@ module.exports = {
 
       const plats = new Map();
       for (const d of valides) {
-        const p = plats.get(d.platId) || { nom: d.nom, portions: 0, demandes: 0, faites: [] };
-        p.nom = d.nom;
+        const mesure = d.mesure || 'portion';
+        const cle = `${d.platId}|${mesure}`;
+        const libelleMesure = { grille: ' (grilles)', paquet: ' (paquets)', unite: ' (unités)' }[mesure] || '';
+        const p = plats.get(cle) || { nom: d.nom, portions: 0, demandes: 0, faites: [] };
+        p.nom = d.nom + libelleMesure;
         p.portions += d.qte;
         p.demandes += 1;
         if (d.statut === 'faite' && d.faiteA) p.faites.push(d);
-        plats.set(d.platId, p);
+        plats.set(cle, p);
       }
 
       const heures = new Array(24).fill(0);
@@ -430,7 +466,7 @@ module.exports = {
 
     function exportCsv(du, au) {
       const champ = (v) => `"${String(v).replace(/"/g, '""')}"`;
-      const lignes = [['Date', 'Heure', 'Numéro', 'Plat', 'Quantité', 'Urgent', 'Statut', 'Temps de préparation (min)']];
+      const lignes = [['Date', 'Heure', 'Numéro', 'Plat', 'Quantité', 'Unité', 'Urgent', 'Statut', 'Temps de préparation (min)']];
       for (const d of demandesDePeriode(du, au)) {
         const c = new Date(d.creeeA);
         lignes.push([
@@ -438,7 +474,8 @@ module.exports = {
           `${String(c.getHours()).padStart(2, '0')}:${String(c.getMinutes()).padStart(2, '0')}`,
           d.numero,
           d.nom,
-          d.qte,
+          String(d.qte).replace('.', ','),
+          { grille: 'grille', paquet: 'paquet', unite: 'unité', piece: 'pièce' }[d.mesure] || 'portion',
           d.urgent ? 'oui' : 'non',
           { faite: 'faite', annulee: 'annulée', attente: 'en attente' }[d.statut] || d.statut,
           d.statut === 'faite' && d.faiteA ? ((d.faiteA - d.creeeA) / 60000).toFixed(1).replace('.', ',') : '',
@@ -464,8 +501,8 @@ module.exports = {
 
         // Réglages (code PIN exigé)
         { methode: 'POST', chemin: '/options', protege: true, gestion: ({ corps }) => changerOption(corps.cle, corps.valeur) },
-        { methode: 'POST', chemin: '/plats', protege: true, statut: 201, gestion: ({ corps }) => ajouterPlat(corps.nom, corps.nomCuisine) },
-        { methode: 'POST', chemin: '/plats/:id/renommer', protege: true, gestion: ({ params, corps }) => renommerPlat(params.id, corps.nom, corps.nomCuisine) },
+        { methode: 'POST', chemin: '/plats', protege: true, statut: 201, gestion: ({ corps }) => ajouterPlat(corps.nom, corps.nomCuisine, corps.unite) },
+        { methode: 'POST', chemin: '/plats/:id/renommer', protege: true, gestion: ({ params, corps }) => renommerPlat(params.id, corps.nom, corps.nomCuisine, corps.unite) },
         { methode: 'POST', chemin: '/plats/:id/supprimer', protege: true, gestion: ({ params }) => supprimerPlat(params.id) },
         {
           methode: 'GET',

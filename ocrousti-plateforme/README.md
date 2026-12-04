@@ -38,8 +38,10 @@ ocrousti-plateforme/
 │   ├── vitrine/     Minuteurs de vitrine
 │   ├── prevision/   Prévision de production
 │   ├── ecran/       Écran TV des ruptures
+│   ├── stocks/      Stocks (sacs, couverts, sachets… entrées, sorties, alerte de seuil)
 │   ├── huile/       Suivi de l'huile
 │   ├── consignes/   Consignes du jour
+│   ├── planning/    Planning des corvées (poubelles, plastiques…)
 │   └── _modele/     modèle à copier pour créer une application (voir son README)
 ├── public/          portail, Réglages généraux, styles, logo, fonctions communes (commun.js)
 ├── data/            données (créé à l'exécution, jamais écrasé par une mise à jour)
@@ -93,8 +95,16 @@ La page n'affiche jamais d'erreur aux clients : si le serveur ou une application
 ## Demandes cuisine : fonctionnalités
 
 **Caisse** (`/caisse`)
-- Gros boutons de plats. Toucher un plat le sélectionne, le toucher à nouveau ajoute 1.
-- Quantité avec − / + ou les boutons rapides 1, 2, 3, 5, 10.
+- Gros boutons de plats. Toucher un plat le sélectionne, le toucher à nouveau ajoute une unité.
+- Chaque plat a une **unité de commande** (réglable dans les réglages de l'application) :
+  - portions (riz, frites…) : 1, 2, 3, 5, 10 ;
+  - paquets (donuts, saucisses) : 1, 2, 3 paquets ;
+  - grilles (cuisses, ailes, pilons) : ½, 1, 1½, 2… grilles ;
+  - pièces par 3 (nems) : 3, 6, 9, 12… ;
+  - unités ou grilles au choix (poulets entiers).
+- Quantité avec − / + ou les boutons rapides.
+- Bouton **Stocks** en haut : raccourci vers la gestion des stocks (réception et sortie des articles).
+- Bandeau **À faire** en haut (stock à commander, huile à changer, bac de vitrine dépassé) et **planning des corvées du jour** en bas.
 - Bouton **URGENT** : la demande passe en tête de liste en cuisine.
 - Liste des demandes en attente, avec la possibilité de passer une demande déjà envoyée en urgent (ou de retirer l'urgence).
 - **Organiser les plats** : la caisse range ses boutons dans l'ordre qu'elle préfère (ordre enregistré sur le serveur).
@@ -105,6 +115,22 @@ La page n'affiche jamais d'erreur aux clients : si le serveur ou une application
 - Chronomètre sur chaque demande : orange après 5 minutes, rouge après 10 minutes (réglable en haut de `apps/cuisine/public/cuisine.js`).
 - Son et flash de l'écran à chaque nouvelle demande, alerte différente pour une demande urgente.
 - Gros bouton **FAIT** pour valider.
+- Bouton **Huile** en haut : raccourci vers le suivi de l'huile. Même bandeau **À faire** et même planning du jour que la caisse.
+- Son par défaut d'une nouvelle demande : **Poulet (caquètement)**, modifiable dans Réglages généraux → Sons des alertes.
+
+## Stocks (`/stocks`)
+
+- Une carte par article (par défaut : sacs plastiques, couverts, sacs Uber, sachets), avec la quantité en stock.
+- **Entrée** à la réception d'une livraison, **Sortie** à la mise en service d'un paquet ; prénom facultatif, mémorisé sur la tablette. « Corriger le stock » pour un inventaire.
+- Le gérant règle le **seuil d'alerte** de chaque article et ajoute ses propres articles dans `/reglages/stocks` (code PIN). Seuil 0 = pas d'alerte.
+- Sous le seuil : l'article passe en rouge et « À commander » apparaît dans le bandeau **À faire** de la caisse et de la cuisine, avec un son (une fois par tablette).
+- La personne qui passe la commande touche **Commande passée** : le bandeau affiche « Commandé : … (date, prénom) » jusqu'à l'**Entrée** de la livraison, qui efface l'alerte.
+
+## Planning des corvées (`/reglages/planning`, code PIN)
+
+- Tableau de la semaine : une ligne par corvée (Poubelles et Plastiques par défaut, d'autres peuvent être ajoutées), un prénom par jour.
+- Une même personne ne peut pas avoir deux corvées le même jour. « Recopier la semaine précédente » remplit les cases vides.
+- Le planning du jour s'affiche en bas des écrans caisse et cuisine (« à désigner » si personne n'est inscrit).
 
 **Réglages** (`/reglages/cuisine`), protégés par le **code PIN** de la plateforme (par défaut `1234`, à changer à l'installation dans les Réglages généraux). Après 5 codes faux, la saisie est bloquée 30 secondes. C'est une protection contre les erreurs de manipulation, pas une sécurité forte.
 

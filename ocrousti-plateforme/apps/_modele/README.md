@@ -31,6 +31,9 @@ Les dossiers dont le nom commence par `_` (comme celui-ci) sont ignorés par la 
 | Position sur le portail | propriété `ordre` dans `app.js` (plus petit = en premier) |
 | Styles, logo, couleurs | `/style.css`, `/logo.png`, `/logo-192.png` |
 | Alerte sonore réglable par le gérant | déclarer `alertes: [{ id: 'retard', nom: 'Relevé en retard', ecran: 'Cuisine', son: 'carillon' }]` dans `app.js` ; côté page : `<body data-sons="oui">` puis `App.jouerSon('<id>.retard')`. Sons disponibles : voir `SONS` dans `public/commun.js` |
+| Tâche dans le bandeau « À faire » (caisse et cuisine) | `demarrer` renvoie aussi `taches: () => [{ id, niveau: 'alerte' ou 'info', texte, lien, son }]` ; `son` est l'id d'une alerte déclarée, jouée une fois par tablette et par `id` |
+| Rappel du bas des écrans caisse et cuisine | `rappels: () => [{ libelle, valeur, manquant }]` (ex. planning du jour) |
+| Raccourci vers une application | `<a data-raccourci="<id>" hidden>` : affiché seulement si l'application est active (page avec `commun.js`) |
 | Son, notifications | `App.debloquerSon()` (au premier appui), `App.toast(message, 'succes' / 'erreur')` |
 
 ## Routes

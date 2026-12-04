@@ -36,6 +36,8 @@
       <input id="nouveau-plat" type="text" maxlength="40" placeholder="Nom du nouveau plat" required>
       <label for="nouveau-plat-cuisine" class="sr-only">Nom affiché en cuisine</label>
       <input id="nouveau-plat-cuisine" type="text" maxlength="80" placeholder="Nom en cuisine (facultatif, ex. : plusieurs langues)">
+      <label for="nouveau-plat-unite" class="sr-only">Unité de commande</label>
+      <select id="nouveau-plat-unite" class="choix-unite"><option value="">Unité : automatique</option></select>
       <button type="submit">Ajouter</button>
     </form>
     <ul id="plats" class="gestion-plats"></ul>
@@ -86,6 +88,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="/commun.js"></script>
+  <script src="/apps/cuisine/unites.js"></script>
   <script src="/apps/cuisine/reglages.js"></script>
 </body>
 </html>

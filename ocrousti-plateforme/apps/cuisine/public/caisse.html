@@ -13,10 +13,11 @@
   <title>Caisse</title>
   <link rel="stylesheet" href="/style.css">
 </head>
-<body class="page-caisse" data-sons="oui">
+<body class="page-caisse" data-sons="oui" data-taches="oui" data-planning="oui">
   <header class="topbar">
     <img class="logo" src="/logo-192.png" alt="O'Crousti Poulet">
     <h1>Caisse</h1>
+    <a class="btn-raccourci" href="/stocks" data-raccourci="stocks" hidden>📦 Stocks</a>
     <button type="button" id="btn-organiser" class="btn-secondaire" aria-pressed="false">Organiser les plats</button>
     <span id="statut" class="statut">Connexion…</span>
   </header>
@@ -30,18 +31,14 @@
     <section class="panneau" aria-label="Demande">
       <h2>Demande</h2>
       <p id="choix" class="choix vide">Touchez un plat</p>
+      <div id="mesures" class="choix-mesure" role="group" aria-label="Unité" hidden></div>
       <div class="quantite" aria-label="Quantité">
-        <button type="button" id="btn-moins" aria-label="Retirer un">−</button>
+        <button type="button" id="btn-moins" aria-label="Retirer">−</button>
         <output id="qte" aria-live="polite">1</output>
-        <button type="button" id="btn-plus" aria-label="Ajouter un">+</button>
+        <button type="button" id="btn-plus" aria-label="Ajouter">+</button>
       </div>
-      <div id="qte-rapide" class="qte-rapide" aria-label="Quantités rapides">
-        <button type="button" data-qte="1">1</button>
-        <button type="button" data-qte="2">2</button>
-        <button type="button" data-qte="3">3</button>
-        <button type="button" data-qte="5">5</button>
-        <button type="button" data-qte="10">10</button>
-      </div>
+      <p id="unite-qte" class="unite-qte"></p>
+      <div id="qte-rapide" class="qte-rapide" aria-label="Quantités rapides"></div>
       <button type="button" id="btn-urgent" class="btn-urgent" aria-pressed="false">URGENT</button>
       <button type="button" id="btn-envoyer" class="btn-envoyer" disabled>Envoyer en cuisine</button>
 
@@ -54,6 +51,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="/commun.js"></script>
+  <script src="/apps/cuisine/unites.js"></script>
   <script src="/apps/cuisine/caisse.js"></script>
 </body>
 </html>

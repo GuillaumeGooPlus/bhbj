@@ -14,7 +14,7 @@ const { ErreurClient } = require('./http');
 // Identifiants des sons intégrés (même liste que SONS dans public/commun.js).
 const SONS = [
   'double-bip', 'alarme', 'sirene', 'descendant', 'validation', 'carillon',
-  'cloche', 'gong', 'klaxon', 'arpege', 'notification', 'tic-tac',
+  'cloche', 'gong', 'klaxon', 'arpege', 'notification', 'tic-tac', 'poulet',
 ];
 
 const VOLUME_PAR_DEFAUT = 80;

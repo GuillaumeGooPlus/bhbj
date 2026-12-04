@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/logo-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/logo-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>Réglages · Stocks</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <img class="logo" src="/logo-192.png" alt="O'Crousti Poulet">
+    <h1>Réglages · Stocks</h1>
+    <button type="button" id="btn-verrouiller" class="btn-secondaire">Verrouiller</button>
+    <a class="btn-secondaire" href="/reglages">Réglages généraux</a>
+    <span id="statut" class="statut">Connexion…</span>
+  </header>
+
+  <main class="reglages" id="contenu" hidden>
+    <h2 class="titre-section">Articles suivis</h2>
+    <p class="note">Le <strong>seuil d'alerte</strong> déclenche « À commander » sur la caisse et la cuisine quand le stock descend à cette quantité. 0 = pas d'alerte.</p>
+    <form id="form-ajout" class="ajout-plat" autocomplete="off">
+      <label for="nouveau-nom" class="sr-only">Nom de l'article</label>
+      <input id="nouveau-nom" type="text" maxlength="40" placeholder="Nouvel article (ex. : Pots de sauce)" required>
+      <label for="nouvelle-unite" class="sr-only">Unité</label>
+      <input id="nouvelle-unite" class="champ-unite" type="text" maxlength="20" placeholder="Unité (ex. : cartons)">
+      <label for="nouveau-seuil" class="sr-only">Seuil d'alerte</label>
+      <input id="nouveau-seuil" class="champ-delai" type="number" min="0" step="1" placeholder="Seuil">
+      <button type="submit">Ajouter</button>
+    </form>
+    <ul id="articles" class="gestion-plats"></ul>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/commun.js"></script>
+  <script src="/apps/stocks/reglages.js"></script>
+</body>
+</html>

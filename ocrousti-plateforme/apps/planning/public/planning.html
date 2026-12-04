@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/logo-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/logo-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>Planning des corvées</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <img class="logo" src="/logo-192.png" alt="O'Crousti Poulet">
+    <h1>Planning des corvées</h1>
+    <button type="button" id="btn-verrouiller" class="btn-secondaire">Verrouiller</button>
+    <a class="btn-secondaire" href="/reglages">Réglages généraux</a>
+    <span id="statut" class="statut">Connexion…</span>
+  </header>
+
+  <main class="reglages planning" id="contenu" hidden>
+    <div class="nav-semaine">
+      <button type="button" id="semaine-prec" class="petit" aria-label="Semaine précédente">◀</button>
+      <h2 id="titre-semaine"></h2>
+      <button type="button" id="semaine-suiv" class="petit" aria-label="Semaine suivante">▶</button>
+      <button type="button" id="semaine-actuelle" class="petit">Cette semaine</button>
+    </div>
+    <p class="note">Tapez un prénom puis validez (Entrée ou touche suivante) : il s'enregistre aussitôt. Une même personne ne peut pas avoir deux corvées le même jour. Case vide = personne.</p>
+    <div class="tableau-planning-defile">
+      <table class="tableau-planning" id="tableau"></table>
+    </div>
+    <datalist id="equipe"></datalist>
+    <button type="button" id="copier" class="petit">Recopier la semaine précédente (cases vides)</button>
+
+    <h2 class="titre-section">Corvées</h2>
+    <form id="form-corvee" class="ajout-plat" autocomplete="off">
+      <label for="nouvelle-corvee" class="sr-only">Nouvelle corvée</label>
+      <input id="nouvelle-corvee" type="text" maxlength="30" placeholder="Nouvelle corvée (ex. : Cartons)" required>
+      <button type="submit">Ajouter</button>
+    </form>
+    <ul id="corvees" class="gestion-plats"></ul>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/commun.js"></script>
+  <script src="/apps/planning/planning.js"></script>
+</body>
+</html>
