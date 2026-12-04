@@ -318,6 +318,7 @@ const App = (() => {
       <section class="pave" aria-labelledby="titre-pin">
         <h2 id="titre-pin">Code PIN</h2>
         <p class="points" aria-live="polite" aria-label="Chiffres saisis">&nbsp;</p>
+        <button type="button" class="btn-voir-pin" aria-pressed="false">Afficher le code</button>
         <div class="touches">
           ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((c) => `<button type="button" data-chiffre="${c}">${c}</button>`).join('')}
           <button type="button" data-touche="effacer" aria-label="Effacer">⌫</button>
@@ -330,7 +331,15 @@ const App = (() => {
     const points = verrou.querySelector('.points');
     let saisie = '';
 
-    const afficherPoints = () => (points.textContent = saisie ? '●'.repeat(saisie.length) : '\u00a0');
+    let voirCode = false;
+    const afficherPoints = () => (points.textContent = saisie ? (voirCode ? saisie : '●'.repeat(saisie.length)) : '\u00a0');
+    const boutonVoir = verrou.querySelector('.btn-voir-pin');
+    boutonVoir.addEventListener('click', () => {
+      voirCode = !voirCode;
+      boutonVoir.setAttribute('aria-pressed', String(voirCode));
+      boutonVoir.textContent = voirCode ? 'Masquer le code' : 'Afficher le code';
+      afficherPoints();
+    });
 
     function verrouiller() {
       definirJeton(null);
@@ -596,7 +605,50 @@ const App = (() => {
     }
   }
 
+  /*
+   * Chaque champ mot de passe (ou code) reçoit un bouton « Afficher » pour vérifier la saisie.
+   * Les champs ajoutés plus tard dans la page (liste des comptes…) sont traités aussi.
+   */
+  function equiperMotDePasse(champ) {
+    if (champ.dataset.voir) return;
+    champ.dataset.voir = 'oui';
+    const enveloppe = document.createElement('span');
+    enveloppe.className = 'champ-mdp';
+    champ.before(enveloppe);
+    enveloppe.append(champ);
+    const bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.className = 'btn-voir-mdp';
+    bouton.textContent = 'Afficher';
+    bouton.setAttribute('aria-pressed', 'false');
+    bouton.setAttribute('aria-label', 'Afficher le mot de passe');
+    bouton.addEventListener('click', () => {
+      const visible = champ.type === 'password';
+      champ.type = visible ? 'text' : 'password';
+      bouton.textContent = visible ? 'Masquer' : 'Afficher';
+      bouton.setAttribute('aria-pressed', String(visible));
+      bouton.setAttribute('aria-label', visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+      champ.focus();
+    });
+    enveloppe.append(bouton);
+  }
+  function boutonsMotDePasse() {
+    const traiter = (racine) => {
+      if (racine.matches && racine.matches('input[type="password"]')) equiperMotDePasse(racine);
+      if (racine.querySelectorAll) racine.querySelectorAll('input[type="password"]').forEach(equiperMotDePasse);
+    };
+    traiter(document.body);
+    // Après l'envoi d'un formulaire, les mots de passe redeviennent masqués.
+    document.addEventListener('submit', (ev) => {
+      ev.target.querySelectorAll('.btn-voir-mdp[aria-pressed="true"]').forEach((b) => b.click());
+    }, true);
+    new MutationObserver((changements) => {
+      for (const c of changements) for (const n of c.addedNodes) if (n.nodeType === 1) traiter(n);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
   function initialiserPage() {
+    boutonsMotDePasse();
     bandeauConsignes();
     bandeauxPlateforme();
     boutonPleinEcran();

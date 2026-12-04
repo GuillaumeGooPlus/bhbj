@@ -1583,3 +1583,29 @@ body:has(.bandeau-planning:not([hidden])) .bandeau-retablir { bottom: 76px; }
   font-weight: 800;
   border: none;
 }
+
+/* Champ mot de passe avec bouton « Afficher » */
+.champ-mdp { display: flex; align-items: stretch; gap: 6px; width: 100%; }
+.champ-mdp input { flex: 1; min-width: 0; }
+.champ-mdp button.btn-voir-mdp {
+  flex: none;
+  min-width: 96px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 2px solid var(--bord);
+  background: var(--surface);
+  color: var(--texte);
+  font-weight: 700;
+}
+.champ-mdp button.btn-voir-mdp[aria-pressed="true"] { background: var(--primaire); color: #fff; border-color: var(--primaire); }
+.btn-voir-pin {
+  display: block;
+  margin: -4px auto 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--bord);
+  background: var(--surface);
+  color: var(--texte-doux);
+  font-weight: 700;
+}
+.btn-voir-pin[aria-pressed="true"] { color: var(--texte); border-color: var(--texte); }
