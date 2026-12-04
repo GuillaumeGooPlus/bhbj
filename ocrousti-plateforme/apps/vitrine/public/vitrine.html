@@ -18,6 +18,7 @@
     <img class="logo" src="/logo-192.png" alt="O'Crousti Poulet">
     <h1>Vitrine</h1>
     <button type="button" id="btn-ruptures" class="btn-secondaire">Ruptures</button>
+    <a class="btn-secondaire" href="/caisse" data-raccourci="cuisine" hidden>Caisse</a>
     <a class="btn-secondaire" href="/">Accueil</a>
     <span id="statut" class="statut">Connexion…</span>
   </header>
@@ -43,6 +44,44 @@
       </header>
       <p>Touchez un produit pour le signaler épuisé : il s'affiche sur l'écran TV de la salle. Remettre un bac en vitrine le rend de nouveau disponible.</p>
       <div id="liste-ruptures" class="liste-ruptures"></div>
+    </section>
+  </div>
+
+  <!-- Mise en vitrine : nombre de pièces du bac -->
+  <div id="feuille-ajout" class="overlay" hidden>
+    <section class="feuille" role="dialog" aria-modal="true" aria-labelledby="titre-ajout-bac">
+      <header>
+        <h2 id="titre-ajout-bac"></h2>
+        <button type="button" id="fermer-ajout" class="btn-fermer">Fermer</button>
+      </header>
+      <p>Combien de pièces dans le bac ? Toucher un nombre le met en vitrine.</p>
+      <div id="ajout-rapides" class="qte-rapide qte-rapide-vitrine"></div>
+      <div class="quantite" aria-label="Autre quantité">
+        <button type="button" id="ajout-moins" aria-label="Retirer un">−</button>
+        <input id="ajout-qte" class="champ-qte-stock" type="number" inputmode="numeric" min="1" max="500" step="1" aria-label="Nombre de pièces">
+        <button type="button" id="ajout-plus" aria-label="Ajouter un">+</button>
+      </div>
+      <button type="button" id="ajout-valider" class="btn-envoyer">Mettre en vitrine</button>
+      <button type="button" id="ajout-sans-compter" class="bouton-lien-sombre">Sans compter les pièces</button>
+    </section>
+  </div>
+
+  <!-- Retrait : pièces jetées, le reste est vendu -->
+  <div id="feuille-retrait" class="overlay" hidden>
+    <section class="feuille" role="dialog" aria-modal="true" aria-labelledby="titre-retrait">
+      <header>
+        <h2 id="titre-retrait"></h2>
+        <button type="button" id="fermer-retrait" class="btn-fermer">Fermer</button>
+      </header>
+      <p>Combien de pièces sont <strong>jetées</strong> ? Le reste est compté vendu.</p>
+      <div class="quantite" aria-label="Pièces jetées">
+        <button type="button" id="retrait-moins" aria-label="Une de moins">−</button>
+        <input id="retrait-jetes" class="champ-qte-stock" type="number" inputmode="numeric" min="0" step="1" aria-label="Pièces jetées">
+        <button type="button" id="retrait-plus" aria-label="Une de plus">+</button>
+      </div>
+      <div id="retrait-rapides" class="qte-rapide"></div>
+      <p id="retrait-bilan" class="bilan-retrait" aria-live="polite"></p>
+      <button type="button" id="retrait-valider" class="btn-envoyer">Valider</button>
     </section>
   </div>
 

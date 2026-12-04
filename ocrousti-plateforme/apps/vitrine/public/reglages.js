@@ -119,7 +119,8 @@
       const pct = (n, d) => (d ? `${Math.round((n / d) * 100)} %` : '–');
       el.tuiles.innerHTML = [
         ['Bacs mis en vitrine', t.bacs, ''],
-        ['Bacs jetés', t.jetes, t.bacs ? `${pct(t.jetes, t.bacs)} des bacs` : ''],
+        ['Pièces jetées', t.piecesJetees, t.pieces ? `${pct(t.piecesJetees, t.pieces)} des ${t.pieces} pièces comptées` : 'aucun bac compté'],
+        ['Bacs jetés en entier', t.jetes, t.bacs ? `${pct(t.jetes, t.bacs)} des bacs` : ''],
         ['Délai dépassé', t.depasses, t.bacs ? `${pct(t.depasses, t.bacs)} des bacs` : ''],
       ]
         .map(([titre, valeur, detail]) => `
@@ -128,8 +129,9 @@
       el.parProduit.innerHTML = st.parProduit.length
         ? st.parProduit
             .map((p) => `
-              <tr><th scope="row">${App.echapper(p.nom)}</th><td class="num">${p.bacs}</td><td class="num">${p.vendus}</td>
-              <td class="num">${p.jetes}</td><td class="num">${pct(p.jetes, p.bacs)}</td><td class="num">${p.depasses}</td></tr>`)
+              <tr><th scope="row">${App.echapper(p.nom)}</th><td class="num">${p.bacs}</td><td class="num">${p.pieces || '–'}</td>
+              <td class="num">${p.pieces ? p.piecesVendues : '–'}</td><td class="num">${p.pieces ? p.piecesJetees : '–'}</td>
+              <td class="num">${pct(p.piecesJetees, p.pieces)}</td><td class="num">${p.depasses}</td></tr>`)
             .join('')
         : '<tr><td colspan="6" class="vide">Aucun bac sur cette période.</td></tr>';
     } catch (e) {

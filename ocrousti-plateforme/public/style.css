@@ -1537,3 +1537,19 @@ body:has(.bandeau-planning:not([hidden])) .bandeau-retablir { bottom: 76px; }
 .tableau-planning input.enregistre { border-color: var(--succes); }
 .article-actions { margin-top: auto; }
 .reglages.planning, .reglages.stocks { width: min(1100px, 100%); }
+
+/* ---------- Vitrine : bacs comptés en pièces ---------- */
+.qte-rapide-vitrine { grid-template-columns: repeat(4, 1fr); }
+.qte-rapide-vitrine button { height: 64px; font-size: 1.5rem; }
+.bac .qte-bac {
+  display: inline-block;
+  min-width: 2.2em;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--marque);
+  color: #000;
+  text-align: center;
+}
+.bilan-retrait { margin: 0; text-align: center; font-size: 1.4rem; color: var(--texte) !important; }
+.bilan-retrait strong { font-size: 1.8rem; }
+.feuille > .btn-envoyer { width: 100%; }

@@ -47,19 +47,76 @@
       .join('');
   }
 
-  el.produits.addEventListener('click', async (ev) => {
-    const b = ev.target.closest('[data-produit]');
-    if (!b || b.disabled) return;
-    b.disabled = true;
+  /* ---------- Mise en vitrine : produit, puis nombre de pièces ---------- */
+
+  const QTE_MAX = 500;
+  const RAPIDES_AJOUT = [5, 10, 12, 15, 20, 25, 30, 40];
+  const CLE_DERNIERES = 'ocrousti-vitrine-quantites'; // dernière quantité par produit, sur cette tablette
+  const ajout = {
+    feuille: document.getElementById('feuille-ajout'),
+    titre: document.getElementById('titre-ajout-bac'),
+    rapides: document.getElementById('ajout-rapides'),
+    qte: document.getElementById('ajout-qte'),
+  };
+  let produitEnCours = null;
+  let envoiEnCours = false;
+
+  const lireDernieres = () => {
     try {
-      const bac = await App.api('POST', '/api/vitrine/bacs', { produitId: b.dataset.produit, idClient: App.nouvelId() });
-      App.toast(`Bac en vitrine : ${bac.nom} (${bac.delaiMin} min)`, 'succes');
+      return JSON.parse(localStorage.getItem(CLE_DERNIERES) || '{}');
+    } catch {
+      return {};
+    }
+  };
+  const entier = (v, min, max) => Math.min(max, Math.max(min, Math.round(Number(v) || 0)));
+
+  function ouvrirAjout(produit) {
+    produitEnCours = produit;
+    const derniere = lireDernieres()[produit.id];
+    ajout.titre.textContent = produit.nom;
+    ajout.qte.value = derniere || 10;
+    const valeurs = derniere && !RAPIDES_AJOUT.includes(derniere) ? [derniere, ...RAPIDES_AJOUT.slice(0, -1)] : RAPIDES_AJOUT;
+    ajout.rapides.innerHTML = valeurs
+      .map((q) => `<button type="button" data-qte="${q}" aria-pressed="${q === derniere}">${q}</button>`)
+      .join('');
+    ajout.feuille.hidden = false;
+  }
+
+  async function mettreEnVitrine(quantite) {
+    if (envoiEnCours || !produitEnCours) return;
+    envoiEnCours = true;
+    try {
+      const bac = await App.api('POST', '/api/vitrine/bacs', { produitId: produitEnCours.id, quantite, idClient: App.nouvelId() });
+      if (quantite) {
+        const d = lireDernieres();
+        d[produitEnCours.id] = quantite;
+        try {
+          localStorage.setItem(CLE_DERNIERES, JSON.stringify(d));
+        } catch { /* stockage indisponible */ }
+      }
+      ajout.feuille.hidden = true;
+      App.toast(`En vitrine : ${quantite ? `${quantite} ` : ''}${bac.nom} (${bac.delaiMin} min)`, 'succes');
     } catch (e) {
       App.toast(e.message, 'erreur');
     } finally {
-      b.disabled = false;
+      envoiEnCours = false;
     }
+  }
+
+  el.produits.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-produit]');
+    const p = b && produits.find((x) => x.id === b.dataset.produit);
+    if (p) ouvrirAjout(p);
   });
+  ajout.rapides.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-qte]');
+    if (b) mettreEnVitrine(Number(b.dataset.qte));
+  });
+  document.getElementById('ajout-moins').addEventListener('click', () => (ajout.qte.value = entier(ajout.qte.value - 1, 1, QTE_MAX)));
+  document.getElementById('ajout-plus').addEventListener('click', () => (ajout.qte.value = entier(Number(ajout.qte.value) + 1, 1, QTE_MAX)));
+  document.getElementById('ajout-valider').addEventListener('click', () => mettreEnVitrine(entier(ajout.qte.value, 1, QTE_MAX)));
+  document.getElementById('ajout-sans-compter').addEventListener('click', () => mettreEnVitrine(null));
+  document.getElementById('fermer-ajout').addEventListener('click', () => (ajout.feuille.hidden = true));
 
   /* ---------- Bacs ---------- */
 
@@ -86,14 +143,17 @@
         return `
           <li class="bac ${e.classe}" data-bac="${b.id}">
             <div class="bac-info">
-              <strong>${App.echapper(b.nom)}</strong>
+              <strong>${b.quantite ? `<span class="qte-bac">${b.quantite}</span> ` : ''}${App.echapper(b.nom)}</strong>
               <span>Mis à ${heure(b.misA)} · délai ${b.delaiMin} min${exemple(b) ? ' <span class="badge-exemple">exemple</span>' : ''}</span>
               <span class="barre-temps"><span style="width:${Math.round(e.part * 100)}%"></span></span>
             </div>
             <div class="bac-temps" aria-live="off">${e.texte}</div>
             <div class="bac-actions">
-              <button type="button" class="vendu" data-action="vendu" data-id="${b.id}">Vendu</button>
-              <button type="button" class="jete" data-action="jete" data-id="${b.id}">Jeté</button>
+              ${b.quantite
+                ? `<button type="button" class="vendu" data-action="vendu" data-id="${b.id}">Tout vendu</button>
+                   <button type="button" class="jete" data-retirer="${b.id}">Vendu / jeté…</button>`
+                : `<button type="button" class="vendu" data-action="vendu" data-id="${b.id}">Vendu</button>
+                   <button type="button" class="jete" data-action="jete" data-id="${b.id}">Jeté</button>`}
             </div>
           </li>`;
       })
@@ -126,13 +186,82 @@
     }
   }, 1000);
 
+  /* ---------- Retrait d'un bac compté : pièces jetées, le reste vendu ---------- */
+
+  const retrait = {
+    feuille: document.getElementById('feuille-retrait'),
+    titre: document.getElementById('titre-retrait'),
+    jetes: document.getElementById('retrait-jetes'),
+    rapides: document.getElementById('retrait-rapides'),
+    bilan: document.getElementById('retrait-bilan'),
+    valider: document.getElementById('retrait-valider'),
+  };
+  let bacEnCours = null;
+
+  function majBilan() {
+    const total = bacEnCours.quantite;
+    const j = entier(retrait.jetes.value, 0, total);
+    retrait.bilan.innerHTML = `Vendus : <strong>${total - j}</strong> · Jetés : <strong>${j}</strong>`;
+    for (const x of retrait.rapides.querySelectorAll('[data-jetes]')) x.setAttribute('aria-pressed', String(Number(x.dataset.jetes) === j));
+  }
+
+  function ouvrirRetrait(bac) {
+    bacEnCours = bac;
+    retrait.titre.textContent = `${bac.quantite} ${bac.nom}`;
+    retrait.jetes.max = bac.quantite;
+    retrait.jetes.value = 0;
+    const choix = [...new Set([0, 1, 2, 3, 5, Math.floor(bac.quantite / 2), bac.quantite])].filter((q) => q <= bac.quantite);
+    retrait.rapides.innerHTML = choix
+      .map((q) => `<button type="button" data-jetes="${q}">${q === bac.quantite ? 'Tout jeté' : q}</button>`)
+      .join('');
+    majBilan();
+    retrait.feuille.hidden = false;
+  }
+
+  retrait.rapides.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-jetes]');
+    if (!b) return;
+    retrait.jetes.value = b.dataset.jetes;
+    majBilan();
+  });
+  retrait.jetes.addEventListener('input', majBilan);
+  document.getElementById('retrait-moins').addEventListener('click', () => {
+    retrait.jetes.value = entier(retrait.jetes.value - 1, 0, bacEnCours.quantite);
+    majBilan();
+  });
+  document.getElementById('retrait-plus').addEventListener('click', () => {
+    retrait.jetes.value = entier(Number(retrait.jetes.value) + 1, 0, bacEnCours.quantite);
+    majBilan();
+  });
+  document.getElementById('fermer-retrait').addEventListener('click', () => (retrait.feuille.hidden = true));
+  retrait.valider.addEventListener('click', async () => {
+    if (!bacEnCours || retrait.valider.disabled) return;
+    const jetes = entier(retrait.jetes.value, 0, bacEnCours.quantite);
+    retrait.valider.disabled = true;
+    try {
+      const bac = await App.api('POST', `/api/vitrine/bacs/${bacEnCours.id}/terminer`, { jetes });
+      retrait.feuille.hidden = true;
+      App.toast(`${bac.nom} : ${bac.piecesVendues} vendus, ${bac.piecesJetees} jetés`, bac.piecesJetees ? 'info' : 'succes');
+    } catch (e) {
+      App.toast(e.message, 'erreur');
+    } finally {
+      retrait.valider.disabled = false;
+    }
+  });
+
   el.bacs.addEventListener('click', async (ev) => {
+    const r = ev.target.closest('[data-retirer]');
+    if (r) {
+      const bac = bacs.find((x) => x.id === r.dataset.retirer);
+      if (bac) ouvrirRetrait(bac);
+      return;
+    }
     const b = ev.target.closest('[data-action]');
     if (!b || b.disabled) return;
     b.disabled = true;
     try {
       const bac = await App.api('POST', `/api/vitrine/bacs/${b.dataset.id}/${b.dataset.action}`);
-      App.toast(b.dataset.action === 'vendu' ? `${bac.nom} : bac vendu` : `${bac.nom} : bac jeté`, b.dataset.action === 'vendu' ? 'succes' : 'info');
+      App.toast(b.dataset.action === 'vendu' ? `${bac.nom} : tout vendu` : `${bac.nom} : bac jeté`, b.dataset.action === 'vendu' ? 'succes' : 'info');
     } catch (e) {
       App.toast(e.message, 'erreur');
       b.disabled = false;
@@ -160,6 +289,7 @@
     produits = etat.produits;
     bacs = etat.bacs;
     for (const id of [...dejaDepasses]) if (!bacs.some((b) => b.id === id)) dejaDepasses.delete(id);
+    if (bacEnCours && !retrait.feuille.hidden && !bacs.some((b) => b.id === bacEnCours.id)) retrait.feuille.hidden = true;
     afficherProduits();
     afficherBacs();
   }, document.getElementById('statut'));

@@ -20,6 +20,15 @@ const DELAI_MIN = 5;
 const DELAI_MAX = 600;
 const NOM_MAX = 40;
 const BACS_MAX = 60;
+const QTE_MAX = 500; // pièces dans un bac
+
+// Nombre de pièces facultatif : null = bac « sans compter ».
+function quantiteValide(valeur, max = QTE_MAX, min = 1) {
+  if (valeur === undefined || valeur === null || valeur === '') return null;
+  const q = Number(valeur);
+  if (!Number.isInteger(q) || q < min || q > max) throw new Error(`Quantité entre ${min} et ${max}.`);
+  return q;
+}
 
 function slug(texte) {
   return texte
@@ -102,6 +111,12 @@ module.exports = {
       const existant = idClient && etat.bacs.find((b) => b.idClient === idClient);
       if (existant) return existant;
       if (etat.bacs.length >= BACS_MAX) throw new ErreurClient('Trop de bacs en vitrine.');
+      let quantite;
+      try {
+        quantite = quantiteValide(corps.quantite);
+      } catch (e) {
+        throw new ErreurClient(e.message);
+      }
       return modifier(() => {
         const maintenant = Date.now();
         const bac = {
@@ -111,6 +126,7 @@ module.exports = {
           nom: produit.nom,
           misA: maintenant,
           delaiMin: produit.delaiMin,
+          quantite,
         };
         etat.bacs.push(bac);
         // Remettre un bac en vitrine signifie que le produit est de nouveau disponible.
@@ -119,12 +135,33 @@ module.exports = {
       });
     }
 
-    function terminerBac(id, statut) {
+    /*
+     * Retrait d'un bac. Bac compté : « jetes » pièces jetées, le reste est vendu
+     * (15 tenders, 6 jetés → 9 vendus). Statut : vendu, jete ou partiel.
+     */
+    function terminerBac(id, statut, jetesDemandes) {
       const bac = etat.bacs.find((b) => b.id === id);
       if (!bac) throw new ErreurClient('Ce bac a déjà été retiré.', 404);
+      let piecesJetees = null;
+      let piecesVendues = null;
+      if (bac.quantite) {
+        if (jetesDemandes === undefined) piecesJetees = statut === 'jete' ? bac.quantite : 0;
+        else {
+          try {
+            piecesJetees = quantiteValide(jetesDemandes, bac.quantite, 0);
+          } catch {
+            throw new ErreurClient(`Pièces jetées : entre 0 et ${bac.quantite}.`);
+          }
+          if (piecesJetees === null) throw new ErreurClient('Indiquez le nombre de pièces jetées.');
+        }
+        piecesVendues = bac.quantite - piecesJetees;
+        statut = piecesJetees === 0 ? 'vendu' : piecesVendues === 0 ? 'jete' : 'partiel';
+      } else if (jetesDemandes !== undefined) {
+        throw new ErreurClient("Ce bac n'a pas de quantité : choisissez Vendu ou Jeté.");
+      }
       const fini = modifier(() => {
         etat.bacs = etat.bacs.filter((b) => b !== bac);
-        return { ...bac, finA: Date.now(), statut };
+        return { ...bac, finA: Date.now(), statut, piecesVendues, piecesJetees };
       });
       stockage.ajouterLigne('historique.jsonl', {
         id: fini.id,
@@ -135,6 +172,9 @@ module.exports = {
         delaiMin: fini.delaiMin,
         depasse: fini.finA - fini.misA > fini.delaiMin * 60000,
         statut,
+        quantite: fini.quantite || null,
+        piecesVendues,
+        piecesJetees,
       });
       return fini;
     }
@@ -219,12 +259,21 @@ module.exports = {
       });
       const parProduit = new Map();
       for (const l of lignes) {
-        const p = parProduit.get(l.produitId) || { nom: l.nom, bacs: 0, vendus: 0, jetes: 0, depasses: 0 };
+        const p = parProduit.get(l.produitId) || {
+          nom: l.nom, bacs: 0, vendus: 0, jetes: 0, partiels: 0, depasses: 0, pieces: 0, piecesVendues: 0, piecesJetees: 0,
+        };
         p.nom = l.nom;
         p.bacs += 1;
         if (l.statut === 'vendu') p.vendus += 1;
         if (l.statut === 'jete') p.jetes += 1;
+        if (l.statut === 'partiel') p.partiels += 1;
         if (l.depasse) p.depasses += 1;
+        // Bacs comptés en pièces (les anciens bacs et les bacs « sans compter » n'en ont pas).
+        if (l.quantite) {
+          p.pieces += l.quantite;
+          p.piecesVendues += l.piecesVendues || 0;
+          p.piecesJetees += l.piecesJetees || 0;
+        }
         parProduit.set(l.produitId, p);
       }
       const liste = [...parProduit.values()].sort((a, b) => b.bacs - a.bacs);
@@ -232,7 +281,10 @@ module.exports = {
       return {
         du,
         au,
-        totaux: { bacs: total('bacs'), vendus: total('vendus'), jetes: total('jetes'), depasses: total('depasses') },
+        totaux: {
+          bacs: total('bacs'), vendus: total('vendus'), jetes: total('jetes'), partiels: total('partiels'), depasses: total('depasses'),
+          pieces: total('pieces'), piecesVendues: total('piecesVendues'), piecesJetees: total('piecesJetees'),
+        },
         parProduit: liste,
       };
     }
@@ -242,7 +294,7 @@ module.exports = {
       const maintenant = Date.now();
       return etat.bacs
         .filter((b) => maintenant > b.misA + b.delaiMin * 60000)
-        .map((b) => ({ id: `vitrine:${b.id}`, niveau: 'alerte', son: 'bac-depasse', lien: '/vitrine', texte: `Bac dépassé : ${b.nom}` }));
+        .map((b) => ({ id: `vitrine:${b.id}`, niveau: 'alerte', son: 'bac-depasse', lien: '/vitrine', texte: `Bac dépassé : ${b.quantite ? `${b.quantite} ` : ''}${b.nom}` }));
     }
 
     return {
@@ -253,6 +305,7 @@ module.exports = {
         { methode: 'POST', chemin: '/bacs', statut: 201, gestion: ({ corps }) => nouveauBac(corps) },
         { methode: 'POST', chemin: '/bacs/:id/vendu', gestion: ({ params }) => terminerBac(params.id, 'vendu') },
         { methode: 'POST', chemin: '/bacs/:id/jete', gestion: ({ params }) => terminerBac(params.id, 'jete') },
+        { methode: 'POST', chemin: '/bacs/:id/terminer', gestion: ({ params, corps }) => terminerBac(params.id, 'partiel', corps.jetes ?? null) },
         { methode: 'POST', chemin: '/produits/:id/rupture', gestion: ({ params, corps }) => changerRupture(params.id, corps.epuise) },
         // Réglages (code PIN)
         { methode: 'POST', chemin: '/produits', protege: true, statut: 201, gestion: ({ corps }) => ajouterProduit(corps) },
