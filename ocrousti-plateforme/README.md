@@ -18,7 +18,7 @@ Applications disponibles (chacune s'active ou se désactive dans les Réglages g
 | Application | Adresse | En bref |
 |---|---|---|
 | **Demandes cuisine** | `/caisse`, `/cuisine` | La caisse demande des plats à la cuisine, qui les valide une fois prêts. |
-| **Minuteurs de vitrine** | `/vitrine` | Un minuteur par bac en vitrine (nombre de pièces facultatif), alerte à la fin du délai de maintien, au retrait : pièces vendues et jetées (15 tenders = 9 vendus + 6 jetés), ruptures, bilan des pertes. Raccourci « Vitrine » en haut de la caisse. |
+| **Minuteurs de vitrine** | `/vitrine` | Un minuteur par bac en vitrine (nombre de pièces facultatif), alerte à la fin du délai de maintien, au retrait : pièces vendues et jetées (15 tenders = 9 vendus + 6 jetés), ruptures, bilan des pertes. Raccourci « Vitrine » en haut de la caisse. Les produits de la vitrine reprennent les plats de la carte (bouton « Ajouter les plats de la carte manquants » dans ses réglages après l'ajout d'un plat). |
 | **Prévision de production** | `/prevision` | Combien préparer pour un jour donné : moyenne des 4 derniers mêmes jours, produit par produit et heure par heure. |
 | **Écran TV des ruptures** | `/ecran` | Page plein écran pour la TV de la salle : « Aujourd'hui, il n'y a plus de… ». Logo quand tout est disponible. |
 | **Suivi de l'huile** | `/huile` | Dernier changement d'huile de chaque friteuse, alerte quand il est temps de la changer, historique. |

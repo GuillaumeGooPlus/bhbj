@@ -94,6 +94,20 @@
     }
   });
 
+  // Plats ajoutés à la carte (Demandes cuisine) depuis : ajout en un appui, délai d'exemple à régler.
+  document.getElementById('btn-completer').addEventListener('click', async (ev) => {
+    const b = ev.currentTarget;
+    b.disabled = true;
+    try {
+      const { ajoutes } = await App.api('POST', '/api/vitrine/produits/completer');
+      App.toast(ajoutes.length ? `Ajouté : ${ajoutes.join(', ')}` : 'La vitrine a déjà tous les plats de la carte.', 'succes');
+    } catch (e) {
+      App.toast(e.message, 'erreur');
+    } finally {
+      b.disabled = false;
+    }
+  });
+
   el.formAjout.addEventListener('submit', async (ev) => {
     ev.preventDefault();
     try {

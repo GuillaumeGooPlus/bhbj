@@ -39,6 +39,22 @@ function slug(texte) {
     .replace(/^-|-$/g, '');
 }
 
+// Même produit sous deux noms proches : « Cuisses » / « Cuisses braisées », « Alloco » / « Allocos ».
+function racine(nom) {
+  return slug(nom)
+    .split('-')
+    .map((m) => m.replace(/s$/, ''))
+    .join('-');
+}
+function memeProduit(a, b) {
+  const ra = racine(a);
+  const rb = racine(b);
+  return ra === rb || ra.startsWith(`${rb}-`) || rb.startsWith(`${ra}-`);
+}
+
+// Version de la liste des produits : à la version 2, les plats de la carte sont ajoutés une fois.
+const VERSION_PRODUITS = 2;
+
 function jourLocal(ts = Date.now()) {
   const d = new Date(ts);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -70,6 +86,37 @@ module.exports = {
     if (!Array.isArray(etat.produits) || etat.produits.length === 0) etat.produits = produitsParDefaut();
 
     const sauvegarder = () => stockage.ecrireJson('etat.json', etat);
+
+    // Plats de la carte (Demandes cuisine) ; à défaut, la carte par défaut.
+    function platsDeLaCarte() {
+      const cuisine = ctx.lireDonneesDe('cuisine').lireJson('etat.json', {});
+      if (Array.isArray(cuisine.plats) && cuisine.plats.length) return cuisine.plats.map((p) => p.nom);
+      try {
+        const defaut = JSON.parse(fs.readFileSync(path.join(ctx.dossierApp, '..', 'cuisine', 'plats-par-defaut.json'), 'utf8'));
+        return defaut.map((p) => (typeof p === 'string' ? p : p.nom));
+      } catch {
+        return [];
+      }
+    }
+
+    // Ajoute à la vitrine les plats de la carte qui n'y sont pas (délai d'exemple, à régler).
+    function completerAvecCarte() {
+      const ajoutes = [];
+      for (const nom of platsDeLaCarte()) {
+        if (!nom || etat.produits.some((p) => memeProduit(p.nom, nom))) continue;
+        let id = slug(nom) || 'produit';
+        for (let n = 2; etat.produits.some((p) => p.id === id); n++) id = `${slug(nom) || 'produit'}-${n}`;
+        etat.produits.push({ id, nom: nom.slice(0, NOM_MAX), delaiMin: DELAI_EXEMPLE_MIN, delaiExemple: true });
+        ajoutes.push(nom);
+      }
+      return ajoutes;
+    }
+
+    if ((etat.versionProduits || 1) < VERSION_PRODUITS) {
+      const ajoutes = completerAvecCarte();
+      etat.versionProduits = VERSION_PRODUITS;
+      if (ajoutes.length) console.log(`Vitrine : plats de la carte ajoutés (${ajoutes.join(', ')}).`);
+    }
     sauvegarder();
 
     function modifier(fn) {
@@ -310,6 +357,12 @@ module.exports = {
         // Réglages (code PIN)
         { methode: 'POST', chemin: '/produits', protege: true, statut: 201, gestion: ({ corps }) => ajouterProduit(corps) },
         { methode: 'POST', chemin: '/produits/:id/modifier', protege: true, gestion: ({ params, corps }) => modifierProduit(params.id, corps) },
+        {
+          methode: 'POST',
+          chemin: '/produits/completer',
+          protege: true,
+          gestion: () => modifier(() => ({ ajoutes: completerAvecCarte() })),
+        },
         { methode: 'POST', chemin: '/produits/:id/supprimer', protege: true, gestion: ({ params }) => supprimerProduit(params.id) },
         {
           methode: 'GET',
