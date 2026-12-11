@@ -1609,3 +1609,4 @@ body:has(.bandeau-planning:not([hidden])) .bandeau-retablir { bottom: 76px; }
   font-weight: 700;
 }
 .btn-voir-pin[aria-pressed="true"] { color: var(--texte); border-color: var(--texte); }
+.actions-boutique button.danger { background: var(--surface); color: var(--urgent); border: 2px solid var(--urgent); }

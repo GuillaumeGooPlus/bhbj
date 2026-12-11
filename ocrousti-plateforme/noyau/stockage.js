@@ -44,6 +44,15 @@ function creerStockage(dossier) {
       }
     },
 
+    // Supprime un fichier (historique vidé) ; absent = déjà fait.
+    effacer(nom) {
+      try {
+        fs.unlinkSync(chemin(nom));
+      } catch (e) {
+        if (e.code !== 'ENOENT') throw e;
+      }
+    },
+
     // Les lignes abîmées (coupure pendant l'écriture) sont ignorées.
     lireLignes(nom) {
       let contenu = '';

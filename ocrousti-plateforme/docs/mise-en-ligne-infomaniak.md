@@ -118,6 +118,15 @@ l'administrateur et le franchiseur ont la vue d'ensemble.
 5. Une fois toutes les tablettes appairées, on peut cliquer sur **Nouveau code d'appairage** dans
    `/admin` : l'ancien code ne fonctionne plus, les tablettes déjà appairées ne sont pas touchées.
 
+**Mise en service après les essais** : `/admin` (compte administrateur) → boutique → **Gérer** →
+**Vider les données de test (mise en service)**, puis taper exactement le nom de la boutique.
+Une sauvegarde complète est faite juste avant. Sont effacés : commandes cuisine et leur historique
+(la numérotation repart à 1), bacs et historique de la vitrine, quantités en stock et commandes en
+cours (remises à 0), dates de changement d'huile, affectations du planning, consigne du jour.
+Sont conservés : carte et options, produits et délais de vitrine, articles et seuils de stock,
+friteuses, corvées et équipe, sons, code PIN, appareils appairés. Ensuite, saisir le stock réel
+avec **Corriger le stock** et remplir le planning.
+
 Tablette perdue ou volée : `/admin` → boutique → **Gérer** → **Retirer** l'appareil (deux appuis).
 Elle est déconnectée immédiatement et renvoyée vers la page d'appairage.
 

@@ -344,7 +344,17 @@ module.exports = {
         .map((b) => ({ id: `vitrine:${b.id}`, niveau: 'alerte', son: 'bac-depasse', lien: '/vitrine', texte: `Bac dépassé : ${b.quantite ? `${b.quantite} ` : ''}${b.nom}` }));
     }
 
+    // Mise en service : bacs, ruptures et pertes d'essai effacés, produits et délais gardés.
+    function viderActivite() {
+      modifier(() => {
+        etat.bacs = [];
+        etat.epuises = [];
+      });
+      stockage.effacer('historique.jsonl');
+    }
+
     return {
+      viderActivite,
       etat: etatPublic,
       taches,
       routes: [

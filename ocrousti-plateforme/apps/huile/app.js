@@ -115,7 +115,16 @@ module.exports = {
         }));
     }
 
+    // Mise en service : changements d'essai effacés (« Aucun changement enregistré »), friteuses et seuils gardés.
+    function viderActivite() {
+      modifier(() => {
+        for (const f of etat.friteuses) f.dernierChangement = null;
+      });
+      stockage.effacer('historique.jsonl');
+    }
+
     return {
+      viderActivite,
       etat: etatPublic,
       taches,
       routes: [

@@ -242,3 +242,8 @@ En mode en ligne, une mise à jour (`git pull` puis redémarrage dans le Manager
 - `data/historique.jsonl` : historique des demandes, pour les statistiques.
 
 Les numéros de demande et les ruptures repartent à zéro chaque jour. Sauvegarder le dossier `data/` suffit pour tout conserver.
+
+Mise en service d'une boutique en ligne après les essais : `/admin` → boutique → **Gérer** →
+**Vider les données de test** (administrateur uniquement, nom de la boutique à retaper, sauvegarde
+automatique avant). L'activité est effacée, les réglages sont conservés : voir
+`docs/mise-en-ligne-infomaniak.md`, étape 4.

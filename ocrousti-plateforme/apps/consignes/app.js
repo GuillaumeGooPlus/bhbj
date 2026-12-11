@@ -52,7 +52,15 @@ module.exports = {
       return etat;
     }
 
+    // Mise en service : consigne d'essai effacée.
+    function viderActivite() {
+      Object.assign(etat, { message: '', misA: null, jour: null });
+      sauvegarder();
+      ctx.publierEtat();
+    }
+
     return {
+      viderActivite,
       etat: () => {
         nettoyer();
         return { message: etat.message, misA: etat.misA, effacerLendemain: etat.effacerLendemain };

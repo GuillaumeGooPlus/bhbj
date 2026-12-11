@@ -517,7 +517,19 @@ module.exports = {
 
     /* ---------- Routes : /api/cuisine/... ---------- */
 
+    // Mise en service : demandes et statistiques d'essai effacées, plats et options gardés.
+    function viderActivite() {
+      modifier(() => {
+        etat.demandes = [];
+        etat.faites = [];
+        etat.epuises = [];
+        etat.prochainNumero = 1;
+      });
+      stockage.effacer('historique.jsonl');
+    }
+
     return {
+      viderActivite,
       etat: etatPublic,
       routes: [
         // Caisse et cuisine (sans code PIN)

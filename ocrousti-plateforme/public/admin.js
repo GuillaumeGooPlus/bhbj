@@ -117,6 +117,9 @@
             <button type="button" class="petit" data-action="nouveau-code" data-boutique="${b.id}">Nouveau code d'appairage</button>
             <button type="button" class="petit" data-action="reinitialiser-pin" data-boutique="${b.id}">Remettre le code PIN à 1234</button>
           </div>
+          <div class="actions-boutique reserve-admin" ${estAdmin() ? '' : 'hidden'}>
+            <button type="button" class="petit danger" data-action="vider-activite" data-boutique="${b.id}" data-nom="${e(b.nom)}">Vider les données de test (mise en service)</button>
+          </div>
           <p class="note-admin">Applications actives : ${e(b.applicationsActives.join(', ') || 'aucune')} · créée le ${e(dateCourte(b.creeeA))} · identifiant : ${e(b.id)}</p>
         </div>
       </article>`;
@@ -271,6 +274,17 @@
       if (ouvertes.has(boutique)) ouvertes.delete(boutique);
       else ouvertes.add(boutique);
       return afficher();
+    }
+    if (action === 'vider-activite') {
+      const saisie = window.prompt(`Effacer toute l'activité de « ${b.dataset.nom} » (commandes, vitrine, mouvements de stock, huile, planning, consigne) ?\nLes réglages, la carte, les appareils et le PIN sont conservés. Une sauvegarde est faite avant.\n\nPour confirmer, tapez exactement le nom de la boutique :`);
+      if (saisie === null) return;
+      try {
+        const r = await appel('POST', `/api/admin/boutiques/${boutique}/vider-activite`, { confirmation: saisie });
+        App.toast(`Données de test effacées (${(r.videes || []).join(', ') || 'rien à vider'}). Pensez à recompter le stock.`, 'succes');
+      } catch (err) {
+        App.toast(err.message, 'erreur');
+      }
+      return charger();
     }
     const libelles = {
       'retirer-appareil': 'Confirmer le retrait',

@@ -142,7 +142,20 @@ module.exports = {
           : { id: `stocks:${a.id}:commande`, niveau: 'info', lien: '/stocks', texte: `Commandé : ${a.nom} (le ${date(a.commande.a)}${a.commande.par ? `, ${a.commande.par}` : ''})` }));
     }
 
+    // Mise en service : quantités remises à 0 (à recompter avec « Corriger le stock »), commandes et
+    // mouvements d'essai effacés ; articles, unités et seuils gardés.
+    function viderActivite() {
+      modifier(() => {
+        for (const a of etat.articles) {
+          a.quantite = 0;
+          a.commande = null;
+        }
+      });
+      stockage.effacer('historique.jsonl');
+    }
+
     return {
+      viderActivite,
       etat: etatPublic,
       taches,
       routes: [

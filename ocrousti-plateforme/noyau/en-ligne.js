@@ -505,6 +505,17 @@ function creerEnLigne({ dossierDonnees, dossierSauvegardes, definitions, dossier
       sauverRegistre();
       return envoyerJson(res, 200, ficheComplete(fiche, compte));
     }
+    // Mise en service : sauvegarde complète, puis effacement des données d'essai de CETTE boutique.
+    // Le nom de la boutique doit être retapé : aucune erreur de bouton possible.
+    if (action === 'vider-activite') {
+      if (String(corps.confirmation || '').trim().toLowerCase() !== fiche.nom.trim().toLowerCase()) {
+        throw new ErreurClient(`Pour confirmer, tapez exactement le nom de la boutique : ${fiche.nom}`);
+      }
+      sauvegarder();
+      const videes = boutiques.get(fiche.id).viderActivite();
+      console.log(`Données d'essai effacées : ${fiche.nom} (${videes.join(', ')}), par ${compte.identifiant}.`);
+      return envoyerJson(res, 200, { ...ficheComplete(fiche, compte), videes });
+    }
     if (action === 'reinitialiser-pin') {
       boutiques.get(fiche.id).reinitialiserPin();
       return envoyerJson(res, 200, ficheComplete(fiche, compte));

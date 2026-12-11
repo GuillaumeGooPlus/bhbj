@@ -131,7 +131,15 @@ module.exports = {
       return etat.corvees.map((c) => ({ libelle: c.nom, valeur: jour[c.id] || '', manquant: !jour[c.id] }));
     }
 
+    // Mise en service : prénoms d'essai effacés, corvées gardées.
+    function viderActivite() {
+      modifier(() => {
+        etat.affectations = {};
+      });
+    }
+
     return {
+      viderActivite,
       etat: etatPublic,
       rappels,
       routes: [

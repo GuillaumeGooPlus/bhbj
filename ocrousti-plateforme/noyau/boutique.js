@@ -111,6 +111,8 @@ function creerBoutique({ id, dossier, definitions, dossierPublic, version, resta
     // Facultatif : tâches du bandeau « À faire » et rappels du bas des écrans caisse et cuisine.
     entree.taches = instance.taches || null;
     entree.rappels = instance.rappels || null;
+    // Facultatif : efface l'activité (demandes, historiques…) en gardant les réglages.
+    entree.viderActivite = instance.viderActivite || null;
     entree.routes = (instance.routes || []).map((r) => ({ ...r, ...compilerChemin(r.chemin) }));
     applications.set(appId, entree);
 
@@ -294,6 +296,22 @@ function creerBoutique({ id, dossier, definitions, dossierPublic, version, resta
     for (const app of applications.values()) app.canal.fermer();
   }
 
+  /*
+   * Mise en service d'une boutique : efface les données d'essai (demandes, bacs, mouvements de stock,
+   * changements d'huile, planning, consigne, statistiques). Les RÉGLAGES sont gardés : plats et unités,
+   * produits et délais, articles et seuils, friteuses, corvées, options, sons, code PIN, tablettes.
+   */
+  function viderActivite() {
+    const videes = [];
+    for (const [appId, app] of applications) {
+      if (!app.viderActivite) continue;
+      app.viderActivite();
+      videes.push(appId);
+    }
+    publierPlateforme();
+    return videes;
+  }
+
   function reinitialiserPin() {
     config.pin = null;
     securite.fermerSessions();
@@ -342,7 +360,9 @@ function creerBoutique({ id, dossier, definitions, dossierPublic, version, resta
         ? (huile.friteuses || []).filter((f) => f.dernierChangement && maintenant - f.dernierChangement > f.seuilJours * 86400000).map((f) => f.nom)
         : [],
       consigne: consignes ? consignes.message || '' : '',
-      aCommander: stocks ? (stocks.articles || []).filter((a) => a.statut === 'a-commander').map((a) => a.nom) : [],
+      aCommander: stocks
+        ? (stocks.articles || []).filter((a) => a.seuil > 0 && a.quantite <= a.seuil && !a.commande).map((a) => a.nom)
+        : [],
     };
   }
 
@@ -354,6 +374,7 @@ function creerBoutique({ id, dossier, definitions, dossierPublic, version, resta
     servirPage,
     fermerConnexions,
     reinitialiserPin,
+    viderActivite,
     modifierRestaurant,
     resume,
   };
