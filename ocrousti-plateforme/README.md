@@ -234,6 +234,7 @@ En mode en ligne, une mise à jour (`git pull` puis redémarrage dans le Manager
 ### Plein écran
 
 - Bouton en haut à droite de chaque page (en bas de l'accueil) : la page occupe tout l'écran, sans barre du navigateur. Le navigateur quitte le plein écran à chaque changement de page : il revient au premier appui sur la page suivante. Échap ou le geste « retour » le quitte.
+- Sur la caisse et la cuisine, les raccourcis du haut (Vitrine, Stocks, Huile) et les liens du bandeau « À faire » s'ouvrent dans un **panneau par-dessus l'écran** : la page ne change pas, donc le plein écran reste (indispensable sur les tablettes Android). Le bandeau jaune « ← Retour » ou le bouton Caisse / Cuisine du panneau le referme. L'écran de dessous continue de recevoir les demandes et de sonner.
 - Sur iPad et iPhone, le bouton n'apparaît pas toujours : Safari → Partager → « Sur l'écran d'accueil », puis ouvrir l'application depuis l'icône.
 - Sur les PC : touche F11.
 

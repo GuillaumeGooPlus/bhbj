@@ -571,7 +571,7 @@ function creerEnLigne({ dossierDonnees, dossierSauvegardes, definitions, dossier
     // Sécurité de base pour un service exposé sur Internet.
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'same-origin');
-    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN'); // panneau superposé de la caisse et de la cuisine
     if (estHttps(req)) res.setHeader('Strict-Transport-Security', 'max-age=15552000');
 
     // Surveillance (ex. : service de supervision) : aucune donnée sensible.

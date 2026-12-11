@@ -664,11 +664,91 @@ const App = (() => {
     }).observe(document.body, { childList: true, subtree: true });
   }
 
+
+  /*
+   * Panneau superposé : sur la caisse ou la cuisine, les raccourcis (Vitrine, Stocks, Huile…)
+   * et les liens du bandeau « À faire » s'ouvrent par-dessus la page au lieu de la remplacer.
+   * Sur tablette Android, changer de page fait quitter le plein écran : avec le panneau, la page
+   * ne change pas et le plein écran reste. La page de dessous continue de tourner (alertes, sons).
+   * Dans le panneau, un lien vers la page de dessous (ex. : « Caisse ») ferme simplement le panneau.
+   */
+  const dansPanneau = window.self !== window.top;
+  function cheminDe(href) {
+    try {
+      const u = new URL(href, location.href);
+      return u.origin === location.origin ? u.pathname : null;
+    } catch { return null; }
+  }
+  function panneauSuperpose() {
+    const corps = document.body.dataset;
+    if (dansPanneau || (corps.taches !== 'oui' && !document.querySelector('[data-raccourci]'))) return;
+    const ici = location.pathname;
+    let fond = null;
+
+    function fermer() {
+      if (!fond) return;
+      fond.remove();
+      fond = null;
+      document.body.classList.remove('panneau-ouvert');
+    }
+    function ouvrir(chemin) {
+      if (!fond) {
+        fond = document.createElement('div');
+        fond.className = 'panneau-superpose';
+        const retour = document.createElement('button');
+        retour.type = 'button';
+        retour.className = 'btn-retour-panneau';
+        const titre = (document.querySelector('.topbar h1') || {}).textContent || 'l’écran';
+        retour.textContent = `← Retour : ${titre.trim()}`;
+        retour.addEventListener('click', fermer);
+        const cadre = document.createElement('iframe');
+        cadre.title = 'Page ouverte';
+        fond.append(retour, cadre);
+        document.body.append(fond);
+        document.body.classList.add('panneau-ouvert');
+      }
+      fond.querySelector('iframe').src = chemin;
+    }
+    // Liens de la page elle-même (raccourcis en haut, bandeau « À faire »).
+    document.addEventListener('click', (ev) => {
+      const lien = ev.target.closest && ev.target.closest('a[data-raccourci], .bandeau-taches a.tache');
+      if (!lien || ev.defaultPrevented) return;
+      const chemin = cheminDe(lien.getAttribute('href'));
+      if (!chemin || chemin === '/' || chemin === ici) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      ouvrir(chemin);
+    }, true);
+    // Liens touchés dans le panneau.
+    window.addEventListener('message', (ev) => {
+      if (ev.origin !== location.origin || !ev.data || typeof ev.data.panneau !== 'string') return;
+      const chemin = ev.data.panneau;
+      if (chemin === ici || chemin === 'fermer') fermer();
+      else if (chemin === '/') location.href = '/';
+      else ouvrir(chemin);
+    });
+  }
+  // Page affichée dans le panneau : ses liens sont confiés à la page de dessous.
+  function liensDansPanneau() {
+    if (!dansPanneau) return;
+    document.documentElement.classList.add('dans-panneau');
+    document.addEventListener('click', (ev) => {
+      const lien = ev.target.closest && ev.target.closest('a[href]');
+      if (!lien || ev.defaultPrevented || lien.target || lien.hasAttribute('download')) return;
+      const chemin = cheminDe(lien.getAttribute('href'));
+      if (!chemin) return;
+      ev.preventDefault();
+      window.parent.postMessage({ panneau: chemin }, location.origin);
+    }, true);
+  }
+
   function initialiserPage() {
     boutonsMotDePasse();
     bandeauConsignes();
     bandeauxPlateforme();
-    boutonPleinEcran();
+    if (!dansPanneau) boutonPleinEcran();
+    panneauSuperpose();
+    liensDansPanneau();
     // Pages qui jouent des alertes : <body data-sons="oui">.
     if (document.body.dataset.sons === 'oui') {
       chargerSons();
