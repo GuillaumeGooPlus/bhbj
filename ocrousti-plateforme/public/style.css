@@ -1634,3 +1634,15 @@ body:has(.bandeau-planning:not([hidden])) .bandeau-retablir { bottom: 76px; }
 /* Caisse : boutons de plats un peu plus compacts, pour voir plus de plats sans faire défiler. */
 .caisse .grille { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; }
 .caisse .plat { min-height: 84px; padding: 10px; font-size: 1.15rem; }
+
+/* Caisse : panneau de commande un peu plus compact (même logique que les boutons de plats). */
+.page-caisse .panneau { gap: 10px; }
+.page-caisse .choix { padding: 10px; font-size: 1.35rem; }
+.page-caisse .choix.vide { font-size: 1.1rem; }
+.page-caisse .quantite { gap: 14px; }
+.page-caisse .quantite button { width: 60px; height: 60px; font-size: 1.9rem; }
+.page-caisse .quantite output { min-width: 70px; font-size: 2.5rem; }
+.page-caisse .qte-rapide button { height: 46px; font-size: 1.15rem; }
+.page-caisse .choix-mesure button { min-height: 44px; font-size: 1rem; }
+.page-caisse .btn-urgent { padding: 10px; font-size: 1.1rem; }
+.page-caisse .btn-envoyer { padding: 14px; font-size: 1.35rem; }
