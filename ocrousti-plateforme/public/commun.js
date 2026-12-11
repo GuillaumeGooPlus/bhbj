@@ -585,10 +585,27 @@ const App = (() => {
         entrer();
       }
     });
-    // Sortie par la touche Échap ou le geste « retour » : le choix est oublié.
+    /*
+     * Sortie par la touche Échap ou le geste « retour » : le choix est oublié.
+     * Mais en changeant de page (bouton Vitrine, Stocks…), le navigateur quitte aussi le plein
+     * écran : là, le choix doit être gardé. On attend donc un instant : si la page est en train
+     * d'être quittée, le minuteur ne se déclenche jamais.
+     */
+    let depart = false;
+    const partir = () => { depart = true; };
+    window.addEventListener('pagehide', partir);
+    window.addEventListener('beforeunload', partir);
+    document.addEventListener('click', (ev) => {
+      const lien = ev.target.closest && ev.target.closest('a[href]');
+      if (lien && !lien.target && !ev.defaultPrevented) partir();
+    }, true);
+    window.addEventListener('pageshow', () => { depart = false; });
     const changement = () => {
       majBouton();
-      if (!actif()) memoriser(false);
+      if (actif()) return;
+      setTimeout(() => {
+        if (!depart && !actif() && document.visibilityState === 'visible') memoriser(false);
+      }, 800);
     };
     document.addEventListener('fullscreenchange', changement);
     document.addEventListener('webkitfullscreenchange', changement);
