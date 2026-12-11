@@ -30,6 +30,7 @@ const OPTIONS = {
   relance: { defaut: false },
   ruptures: { defaut: false },
   regroupement: { defaut: false },
+  vu: { defaut: true },
   delaiRelance: { defaut: 10, valeurs: [5, 10, 15] }, // minutes
 };
 
@@ -233,6 +234,7 @@ module.exports = {
         return modifier(() => {
           enAttente.qte = Math.min(Unites.MESURES[mesure].max * FACTEUR_REGROUPEMENT, enAttente.qte + qte);
           enAttente.nom = plat.nom;
+          enAttente.vuA = null; // la quantité a changé : la cuisine doit la revoir
           if (idClient) enAttente.idsClients = [...(enAttente.idsClients || []), idClient].slice(-50);
           if (corps.urgent === true && !enAttente.urgent) {
             enAttente.urgent = true;
@@ -257,6 +259,7 @@ module.exports = {
           complement,
           urgent,
           urgentAt: urgent ? maintenant : null,
+          vuA: null,
           creeeA: maintenant,
         };
         etat.demandes.push(demande);
@@ -284,11 +287,23 @@ module.exports = {
       return faite;
     }
 
+    // « VU » : la cuisine confirme à la caisse qu'elle a pris la demande en compte.
+    function marquerVue(id) {
+      const demande = trouverEnAttente(id);
+      if (demande.vuA) return demande;
+      return modifier(() => {
+        demande.vuA = Date.now();
+        return demande;
+      });
+    }
+
     function changerUrgence(id, urgent) {
       const demande = trouverEnAttente(id);
       return modifier(() => {
+        const devientUrgente = urgent === true && !demande.urgent;
         demande.urgent = urgent === true;
         demande.urgentAt = demande.urgent ? Date.now() : null;
+        if (devientUrgente) demande.vuA = null; // l'urgence doit, elle aussi, être vue
         return demande;
       });
     }
@@ -535,6 +550,7 @@ module.exports = {
         // Caisse et cuisine (sans code PIN)
         { methode: 'POST', chemin: '/demandes', statut: 201, gestion: ({ corps }) => creerDemande(corps) },
         { methode: 'POST', chemin: '/demandes/:id/fait', gestion: ({ params }) => terminerDemande(params.id) },
+        { methode: 'POST', chemin: '/demandes/:id/vu', gestion: ({ params }) => marquerVue(params.id) },
         { methode: 'POST', chemin: '/demandes/:id/urgent', gestion: ({ params, corps }) => changerUrgence(params.id, corps.urgent) },
         { methode: 'POST', chemin: '/demandes/:id/retablir', gestion: ({ params }) => retablirDemande(params.id) },
         { methode: 'POST', chemin: '/demandes/:id/annuler', gestion: ({ params }) => annulerDemande(params.id) },

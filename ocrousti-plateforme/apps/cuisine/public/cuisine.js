@@ -86,7 +86,11 @@
           ${d.complement ? '<div class="quoi-bloc">' : ''}
           <p class="quoi"><span class="q">${Unites.nombre(d.qte)}</span>${motMesure(d)}${App.echapper(nomCuisine(d.platId, d.nom))}</p>
           ${d.complement ? `<p class="quoi complement"><span class="plus-grille">+</span><span class="q">½</span><span class="mesure">grille</span>${App.echapper(nomCuisine(d.complement.platId, d.complement.nom))}</p></div>` : ''}
+          <div class="actions-carte">
+          ${options.vu && !d.vuA ? `<button type="button" class="btn-vu" data-vu="${d.id}" aria-label="Vu : ${Unites.texteQuantite(d.qte, d.mesure)} ${App.echapper(d.nom)}">VU</button>` : ''}
+          ${options.vu && d.vuA ? '<span class="vu-ok" aria-label="Vu">Vu ✓</span>' : ''}
           <button type="button" class="btn-fait" data-fait="${d.id}" aria-label="Terminé : ${Unites.texteQuantite(d.qte, d.mesure)} ${App.echapper(d.nom)}${App.echapper(suffixeComplement(d))}">FAIT</button>
+          </div>
         </li>`
       )
       .join('');
@@ -117,6 +121,19 @@
   }, 1000);
 
   el.liste.addEventListener('click', async (ev) => {
+    const vu = ev.target.closest('[data-vu]');
+    if (vu && !vu.disabled) {
+      vu.disabled = true;
+      vu.textContent = '…';
+      try {
+        await App.api('POST', `/api/cuisine/demandes/${vu.dataset.vu}/vu`);
+      } catch (e) {
+        App.toast(e.message, 'erreur');
+        vu.disabled = false;
+        vu.textContent = 'VU';
+      }
+      return;
+    }
     const b = ev.target.closest('[data-fait]');
     if (!b || b.disabled) return;
     b.disabled = true;

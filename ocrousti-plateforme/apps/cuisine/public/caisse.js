@@ -249,7 +249,7 @@
           <li class="${d.urgent ? 'urgent' : ''}">
             <span class="resume">
               <strong>${texteQuantite(d.qte, d.mesure)} ${App.echapper(d.nom)}${App.echapper(texteComplement(d.complement))}</strong>
-              <span>n°${d.numero} · <span data-depuis="${d.creeeA}">${App.duree(App.maintenant() - d.creeeA)}</span></span>
+              <span>n°${d.numero} · <span data-depuis="${d.creeeA}">${App.duree(App.maintenant() - d.creeeA)}</span>${options.vu ? (d.vuA ? ' · <b class="etat-vu vu">Vu en cuisine ✓</b>' : ' · <b class="etat-vu">Pas encore vu</b>') : ''}</span>
             </span>
             <button type="button" data-urgent="${d.id}" aria-pressed="${d.urgent}">
               ${d.urgent ? 'Urgent ✓' : 'Urgent'}

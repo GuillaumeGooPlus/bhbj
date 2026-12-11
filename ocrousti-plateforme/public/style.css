@@ -876,6 +876,24 @@ body.page-cuisine {
   font-weight: 900;
 }
 
+.actions-carte { display: flex; gap: 10px; align-items: center; }
+
+.btn-vu {
+  min-width: 110px;
+  min-height: 90px;
+  padding: 0 16px;
+  border-radius: var(--rayon);
+  background: #2563eb;
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 900;
+}
+
+.vu-ok { font-size: 1.1rem; font-weight: 800; color: #86efac; white-space: nowrap; }
+
+.attente .resume .etat-vu { color: var(--alerte); font-weight: 800; }
+.attente .resume .etat-vu.vu { color: var(--succes); }
+
 .vide-cuisine { margin-top: 20vh; text-align: center; font-size: 1.8rem; color: var(--texte-doux); }
 
 .btn-ruptures {
@@ -1013,6 +1031,8 @@ body.page-cuisine {
   .carte .info { flex-direction: row; align-items: center; flex-wrap: wrap; }
   .carte .quoi { font-size: 2rem; }
   .btn-fait { width: 100%; min-height: 70px; }
+  .actions-carte .btn-fait { flex: 1; width: auto; }
+  .btn-vu { min-height: 70px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
