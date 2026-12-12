@@ -36,8 +36,26 @@
    * O'Crousti. Un plat ajouté plus tard sans visuel s'affiche simplement sans image.
    */
   const VISUELS = new Set(['poulet-entier', 'cuisses', 'pilons', 'ailes', 'blanc-de-poulet', 'tenders', 'saucisses',
-    'donuts-poulet-cheese', 'nems', 'bricks', 'riz-oriental', 'riz-crousti', 'pates-cremo', 'potatoes', 'patates-sautees', 'allocos']);
-  const urlVisuel = (platId) => (VISUELS.has(platId) ? `/apps/cuisine/visuels/${platId}.webp` : null);
+    'donuts-poulet-cheese', 'nems', 'bricks', 'riz-oriental', 'riz-crousti', 'pates-cremo', 'potatoes', 'patates-sautees', 'allocos',
+    'frites', 'riz-tasty-thai', 'riz-tasty-curry', 'frites-de-patate-douce']);
+  // Plats créés par le gérant : on reconnaît le visuel à des mots du nom (l'identifiant vient du nom).
+  const ALIAS_VISUELS = [
+    [/patates?-douces?|sweet/, 'frites-de-patate-douce'],
+    [/thai/, 'riz-tasty-thai'],
+    [/curry/, 'riz-tasty-curry'],
+    [/sautee/, 'patates-sautees'],
+  ];
+  function fichierVisuel(platId) {
+    if (!platId) return null;
+    const id = String(platId).replace(/-\d+$/, '');
+    if (VISUELS.has(id)) return id;
+    const alias = ALIAS_VISUELS.find(([motif]) => motif.test(id));
+    return alias ? alias[1] : null;
+  }
+  const urlVisuel = (platId) => {
+    const fichier = fichierVisuel(platId);
+    return fichier ? `/apps/cuisine/visuels/${fichier}.webp` : null;
+  };
   function visuel(d) {
     const principal = urlVisuel(d.platId);
     const second = d.complement ? urlVisuel(d.complement.platId) : null;
