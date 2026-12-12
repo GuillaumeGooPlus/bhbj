@@ -110,8 +110,11 @@ l'administrateur et le franchiseur ont la vue d'ensemble.
    - la page **Appairer cet appareil** s'affiche : saisir le code et un nom (ex. : *Caisse*,
      *Cuisine*, *TV salle*) → **Valider** ;
    - l'accueil de la boutique s'affiche : choisir le poste (Caisse, Cuisine…) ;
-   - menu du navigateur → **Ajouter à l'écran d'accueil** (en HTTPS, l'application s'ouvre ensuite
-     en plein écran, sans barre du navigateur).
+   - menu ⋮ de Chrome → **Installer l'application** (selon la version : « Ajouter à l'écran
+     d'accueil » → « Installer »). L'icône **O'Crousti** apparaît sur l'écran d'accueil : fermer
+     Chrome et toujours lancer l'application depuis cette icône. Elle s'ouvre en plein écran, sans
+     barre du navigateur, rouvre directement le dernier poste utilisé (caisse, cuisine, vitrine…)
+     et affiche « Connexion perdue » avec nouvel essai automatique si le Wi-Fi coupe.
 4. Dans **Réglages** de la boutique (code 1234), **changer le code PIN** et vérifier le nom affiché.
    Le gérant y règle aussi les **sons des alertes** : son, volume, répétitions ou son coupé, avec un
    bouton **Écouter**. Les tablettes appliquent le changement en moins d'une minute.

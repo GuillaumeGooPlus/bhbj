@@ -228,7 +228,7 @@ En mode en ligne, une mise à jour (`git pull` puis redémarrage dans le Manager
 
 1. Se connecter au Wi-Fi principal (pas au Wi-Fi invité).
 2. Ouvrir Chrome sur `http://ADRESSE-DU-PC/caisse` ou `/cuisine`.
-3. Menu de Chrome → « Ajouter à l'écran d'accueil ».
+3. Menu ⋮ de Chrome → « Installer l'application » : l'icône O'Crousti apparaît sur l'écran d'accueil. Lancée depuis l'icône, l'application est en plein écran sans barre du navigateur et rouvre le dernier poste utilisé (bouton Accueil pour en changer). Si le Wi-Fi coupe, elle affiche « Connexion perdue » et réessaie seule toutes les 5 secondes.
 4. En cuisine : toucher « Toucher pour démarrer » à chaque ouverture, pour activer le son.
 5. Options développeur Android → « Rester activé » pour que l'écran ne se mette pas en veille pendant la charge.
 

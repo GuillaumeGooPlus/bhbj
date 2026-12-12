@@ -742,7 +742,32 @@ const App = (() => {
     }, true);
   }
 
+
+  /*
+   * Application installée (Chrome → « Installer l'application ») :
+   *   - le service worker affiche « Connexion perdue » au lieu de la page d'erreur du navigateur ;
+   *   - chaque tablette rouvre directement son poste (caisse, cuisine, vitrine…) au lancement
+   *     depuis l'icône. Le bouton « Accueil » reste utilisable pour changer de poste.
+   */
+  const CLE_DERNIER_POSTE = 'ocrousti-dernier-poste';
+  const POSTES = ['page-caisse', 'page-cuisine', 'page-vitrine', 'page-ecran', 'page-stocks'];
+  function applicationInstallee() {
+    if ('serviceWorker' in navigator && window.isSecureContext && !dansPanneau) {
+      navigator.serviceWorker.register('/sw.js').catch(() => { /* sans service worker, tout fonctionne quand même */ });
+    }
+    if (dansPanneau) return;
+    try {
+      if (POSTES.some((c) => document.body.classList.contains(c))) {
+        localStorage.setItem(CLE_DERNIER_POSTE, location.pathname);
+      } else if (location.pathname === '/' && new URLSearchParams(location.search).get('source') === 'app') {
+        const poste = localStorage.getItem(CLE_DERNIER_POSTE);
+        if (poste && /^\/[a-z0-9-]+$/.test(poste)) location.replace(poste);
+      }
+    } catch { /* stockage indisponible : l'accueil s'affiche */ }
+  }
+
   function initialiserPage() {
+    applicationInstallee();
     boutonsMotDePasse();
     bandeauConsignes();
     bandeauxPlateforme();

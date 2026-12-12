@@ -39,6 +39,7 @@ const SAUVEGARDES_MAJ_CONSERVEES = 10; // sauvegardes faites juste avant une mis
 // Fichiers accessibles sans appareil appairé (page d'appairage, administration, ressources communes).
 const FICHIERS_PUBLICS = new Set([
   '/style.css', '/commun.js', '/logo.png', '/logo-192.png', '/manifest.webmanifest',
+  '/sw.js', '/icone-192.png', '/icone-512.png', '/icone-masquable-192.png', '/icone-masquable-512.png',
   '/appairage.js', '/admin.js', '/favicon.ico',
 ]);
 
