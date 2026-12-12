@@ -31,6 +31,23 @@
     return mot ? `<span class="mesure">${mot}</span>` : '';
   };
   // Grille partagée : « + ½ Ailes » pour finir la grille.
+  /*
+   * Visuels détourés des plats (apps/cuisine/public/visuels/<id du plat>.webp), repris de la carte
+   * O'Crousti. Un plat ajouté plus tard sans visuel s'affiche simplement sans image.
+   */
+  const VISUELS = new Set(['poulet-entier', 'cuisses', 'pilons', 'ailes', 'blanc-de-poulet', 'tenders', 'saucisses',
+    'donuts-poulet-cheese', 'nems', 'bricks', 'riz-oriental', 'riz-crousti', 'pates-cremo', 'potatoes', 'patates-sautees', 'allocos']);
+  const urlVisuel = (platId) => (VISUELS.has(platId) ? `/apps/cuisine/visuels/${platId}.webp` : null);
+  function visuel(d) {
+    const principal = urlVisuel(d.platId);
+    const second = d.complement ? urlVisuel(d.complement.platId) : null;
+    if (!principal && !second) return '<div class="visuel vide" aria-hidden="true"></div>';
+    return `<div class="visuel${second ? ' double' : ''}" aria-hidden="true">
+      ${principal ? `<img src="${principal}" alt="" loading="lazy" decoding="async">` : ''}
+      ${second ? `<img class="visuel-complement" src="${second}" alt="" loading="lazy" decoding="async">` : ''}
+    </div>`;
+  }
+
   const suffixeComplement = (d) => (d.complement ? ` + ½ ${nomCuisine(d.complement.platId, d.complement.nom)}` : '');
   let derniereFaite = null;
   let minuteurBandeau;
@@ -83,6 +100,7 @@
             ${d.urgent ? '<span class="badge-urgent">URGENT</span>' : ''}
             <span class="temps">${App.duree(App.maintenant() - d.creeeA)}</span>
           </div>
+          ${visuel(d)}
           ${d.complement ? '<div class="quoi-bloc">' : ''}
           <p class="quoi"><span class="q">${Unites.nombre(d.qte)}</span>${motMesure(d)}${App.echapper(nomCuisine(d.platId, d.nom))}</p>
           ${d.complement ? `<p class="quoi complement"><span class="plus-grille">+</span><span class="q">½</span><span class="mesure">grille</span>${App.echapper(nomCuisine(d.complement.platId, d.complement.nom))}</p></div>` : ''}

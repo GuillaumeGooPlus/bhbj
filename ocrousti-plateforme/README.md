@@ -116,6 +116,7 @@ La page n'affiche jamais d'erreur aux clients : si le serveur ou une application
 - Chronomètre sur chaque demande : orange après 5 minutes, rouge après 10 minutes (réglable en haut de `apps/cuisine/public/cuisine.js`).
 - Son et flash de l'écran à chaque nouvelle demande, alerte différente pour une demande urgente.
 - Bouton **VU** (bleu) : la cuisine confirme à la caisse qu'elle a pris la demande en compte. Une quantité ajoutée par regroupement ou une demande passée en urgent redemande un VU. Option active par défaut, désactivable dans les réglages de l'application.
+- **Visuel détouré** de chaque plat dans la ligne (repris de la carte O'Crousti, fichiers `apps/cuisine/public/visuels/<id du plat>.webp`). Pour une grille partagée, le visuel du complément s'ajoute en petit. Frites, Riz Tasty Thaï, Riz Tasty Curry et les plats ajoutés plus tard n'ont pas de visuel : il suffit de déposer un fichier `.webp` détouré (fond transparent, carré) au nom de l'identifiant du plat et de l'ajouter à la liste `VISUELS` de `cuisine.js`.
 - Gros bouton **FAIT** pour valider.
 - Bouton **Huile** en haut : raccourci vers le suivi de l'huile. Même bandeau **À faire** et même planning du jour que la caisse.
 - Son par défaut d'une nouvelle demande : **Poulet (caquètement)**, modifiable dans Réglages généraux → Sons des alertes.
