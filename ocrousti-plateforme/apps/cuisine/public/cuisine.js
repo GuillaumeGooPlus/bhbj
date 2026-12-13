@@ -38,27 +38,31 @@
   const VISUELS = new Set(['poulet-entier', 'cuisses', 'pilons', 'ailes', 'blanc-de-poulet', 'tenders', 'saucisses',
     'donuts-poulet-cheese', 'nems', 'bricks', 'riz-oriental', 'riz-crousti', 'pates-cremo', 'potatoes', 'patates-sautees', 'allocos',
     'frites', 'riz-tasty-thai', 'riz-tasty-curry', 'frites-de-patate-douce']);
-  // Plats créés par le gérant : on reconnaît le visuel à des mots du nom (l'identifiant vient du nom).
+  // Plats créés ou renommés par le gérant : on reconnaît le visuel à des mots du nom affiché,
+  // avant l'identifiant (un plat renommé garde son ancien identifiant).
   const ALIAS_VISUELS = [
-    [/patates?-douces?|sweet/, 'frites-de-patate-douce'],
+    [/douce|sweet|batata/, 'frites-de-patate-douce'],
     [/thai/, 'riz-tasty-thai'],
     [/curry/, 'riz-tasty-curry'],
     [/sautee/, 'patates-sautees'],
   ];
-  function fichierVisuel(platId) {
+  const motsDe = (texte) => String(texte || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const parAlias = (texte) => (ALIAS_VISUELS.find(([motif]) => motif.test(texte)) || [])[1] || null;
+  function fichierVisuel(platId, nom) {
+    const parNom = parAlias(motsDe(nom));
+    if (parNom) return parNom;
     if (!platId) return null;
     const id = String(platId).replace(/-\d+$/, '');
-    if (VISUELS.has(id)) return id;
-    const alias = ALIAS_VISUELS.find(([motif]) => motif.test(id));
-    return alias ? alias[1] : null;
+    return VISUELS.has(id) ? id : parAlias(id);
   }
-  const urlVisuel = (platId) => {
-    const fichier = fichierVisuel(platId);
+  const urlVisuel = (platId, nom) => {
+    const fichier = fichierVisuel(platId, nom);
     return fichier ? `/apps/cuisine/visuels/${fichier}.webp` : null;
   };
   function visuel(d) {
-    const principal = urlVisuel(d.platId);
-    const second = d.complement ? urlVisuel(d.complement.platId) : null;
+    const principal = urlVisuel(d.platId, d.nom);
+    const second = d.complement ? urlVisuel(d.complement.platId, d.complement.nom) : null;
     if (!principal && !second) return '<div class="visuel vide" aria-hidden="true"></div>';
     return `<div class="visuel${second ? ' double' : ''}" aria-hidden="true">
       ${principal ? `<img src="${principal}" alt="" loading="lazy" decoding="async">` : ''}

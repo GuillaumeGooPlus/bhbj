@@ -16,7 +16,7 @@ const Unites = require('./public/unites.js');
 const NB_FAITES_CONSERVEES = 30;
 const FACTEUR_REGROUPEMENT = 10; // une demande regroupée peut atteindre 10 fois le maximum d'une demande
 // Version de la carte par défaut : à chaque nouvelle version, les plats manquants sont ajoutés aux boutiques.
-const VERSION_CARTE = 2;
+const VERSION_CARTE = 3;
 const DELAI_RETABLIR_MS = 60000; // une demande validée peut être rétablie pendant 1 minute
 const NOM_MAX = 40;
 // Nom affiché seulement sur l'écran cuisine, par exemple en plusieurs langues (« Frites - بطاطس مقلية - ফ্রাই »).
@@ -87,13 +87,15 @@ module.exports = {
       const entrees = JSON.parse(fs.readFileSync(path.join(ctx.dossierApp, 'plats-par-defaut.json'), 'utf8'));
       return entrees
         .map((e) => (typeof e === 'string' ? { nom: e } : e))
-        .map((e) => ({ nom: String(e.nom || '').trim(), nomCuisine: String(e.cuisine || '').trim(), unite: e.unite }))
+        .map((e) => ({ nom: String(e.nom || '').trim(), nomCuisine: String(e.cuisine || '').trim(), unite: e.unite, reconnu: e.reconnu }))
         .filter((e) => e.nom)
         .map((e) => ({
           id: slug(e.nom),
           nom: e.nom,
           nomCuisine: e.nomCuisine,
           unite: Unites.UNITES_PLAT[e.unite] ? e.unite : Unites.uniteParDefaut(e.nom),
+          // Mots qui désignent le même plat s'il a déjà été créé sous un autre nom (non enregistré).
+          reconnu: e.reconnu ? new RegExp(e.reconnu) : null,
         }));
     }
 
@@ -106,15 +108,15 @@ module.exports = {
     );
     // La liste des plats se gère dans les Réglages ; le fichier par défaut ne sert qu'au premier démarrage.
     if (!Array.isArray(etat.plats) || etat.plats.length === 0) {
-      etat.plats = platsParDefaut();
+      etat.plats = platsParDefaut().map(({ reconnu, ...p }) => p);
       etat.versionCarte = VERSION_CARTE;
     }
     // Plats créés avant les unités : unité devinée d'après le nom (modifiable dans les Réglages).
     for (const p of etat.plats) if (!Unites.UNITES_PLAT[p.unite]) p.unite = Unites.uniteParDefaut(p.nom);
     // Nouvelle carte par défaut : ajout des plats manquants, une seule fois (un plat supprimé ne revient pas).
     if ((etat.versionCarte || 1) < VERSION_CARTE) {
-      for (const p of platsParDefaut()) {
-        if (etat.plats.some((x) => x.id === p.id || memePlat(x.nom, p.nom))) continue;
+      for (const { reconnu, ...p } of platsParDefaut()) {
+        if (etat.plats.some((x) => x.id === p.id || memePlat(x.nom, p.nom) || (reconnu && reconnu.test(slug(x.nom))))) continue;
         etat.plats.push(p);
       }
       etat.versionCarte = VERSION_CARTE;
